@@ -23,8 +23,9 @@
 
 ```text
 .
-├── config-rule.yaml    # 主配置文件，直接导入 FlClash 使用
-└── my-ad.yaml          # 自定义广告拦截规则集（可选启用）
+├── config-rule.yaml         # 主配置文件，直接导入 FlClash 使用
+├── Chunlion_7_Gemini.yaml   # 进阶多场景分流配置（含倍率/家宽分组、WebRTC 防泄露、Tailscale 直连等，已去敏）
+└── my-ad.yaml               # 自定义广告拦截规则集（可选启用）
 ```
 
 ---
