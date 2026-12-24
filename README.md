@@ -6,10 +6,12 @@
 
 ## 📁 文件说明与选型对比
 
-| 文件 | 适用场景 | 核心特点 |
+| 文件 | 类型 / 适用场景 | 核心特点 |
 | :--- | :--- | :--- |
-| **`config-rule.yaml`** | 日常轻量推荐（手机/电脑通用） | 显式 `use` 绑定订阅、原生 Rust 正则、三重广告直拒（OISD + AdGuard + AWAvenue MRS）、零废弃键告警，兼容 Concord & Mihomo |
-| **`Chunlion_7_Gemini.yaml`** | 进阶多场景 / 旁路由 / OpenClash | 6 地区自动测速 + 低/高倍率/家宽节点自动分类、WebRTC 防泄露、Tailscale 直连、VoWiFi / Emby / Steam / Crypto / Streaming 细分、全量 `.mrs` 规则集 + 图标（已去敏） |
+| **`config-rule.yaml`** | 静态配置 · 日常轻量推荐 | 显式 `use` 绑定订阅、原生 Rust 正则、三重广告直拒（OISD + AdGuard + AWAvenue MRS）、零废弃键告警，兼容 Concord & Mihomo |
+| **`Chunlion_7_Gemini.yaml`** | 静态配置 · 进阶多场景 / 旁路由 | 6 地区自动测速 + 低/高倍率/家宽节点自动分类、WebRTC 防泄露、Tailscale 直连、VoWiFi / Emby / Steam / Crypto 细分、全量 `.mrs` 规则集 + 图标（已去敏） |
+| **`scripts/config-rule.js`** | **拓展脚本 · FlClash & BettBox** | 对应 `config-rule.yaml` 的覆写脚本，直接作用于机场订阅，原生支持 BettBox 图形化开关与图标、保留节点私有 DNS、支持 Concord `smart` 开关 |
+| **`scripts/Chunlion_7_Gemini.js`** | **拓展脚本 · FlClash & BettBox** | 对应 `Chunlion_7_Gemini.yaml` 的覆写脚本，保留倍率/家宽/WebRTC/Tailscale/全量 MRS 规则，同时移除 Concord 告警键并支持 BettBox 可视化开关 |
 | **`my-ad.yaml`** | 自定义广告规则（可选） | Classical YAML 格式个人补充广告规则，按需在 `config-rule.yaml` 中取消注释启用 |
 
 ---
@@ -38,7 +40,24 @@
 ### 1️⃣ 下载客户端
 - 从 [FlClash Releases](https://github.com/concord-net/FlClash/releases) 下载适合您设备的最新版本（Android 推荐 `arm64`，Windows/macOS/Linux 亦支持）。
 
-### 2️⃣ 导入配置文件
+### 2️⃣ 导入配置文件或拓展脚本
+
+#### 方式 A：使用拓展脚本（推荐，直接覆写机场订阅）
+无需手动把订阅链接填进 YAML，订阅更新后规则自动保留：
+- **轻量版脚本**：`scripts/config-rule.js`
+- **进阶版脚本**：`scripts/Chunlion_7_Gemini.js`
+
+**FlClash 导入步骤**：
+1. 先正常添加并选中你的机场订阅；
+2. 进入该订阅的 **编辑 / 扩展** → 模式选择 **脚本** → 进入脚本管理导入上述 `.js` 文件并绑定；
+3. 在 **网络 → DNS 覆写项** 中保持留空，重新应用即可。
+
+**BettBox 导入步骤**：
+1. 打开 **设置 → 高级设置 → 脚本 → 添加**，导入上述 `.js` 文件（保存后 BettBox 会自动识别 `Compatible_With_Bettbox` 与图标）；
+2. 进入 **配置 → 选中订阅 → 覆写**，模式选 **脚本** 并勾选该脚本，即可在客户端 UI 中直接可视化开关各策略组与进阶功能；
+3. 在 **设置 → 网络** 中关闭 **覆写 DNS** 与 **追加系统 DNS**。
+
+#### 方式 B：直接导入静态 YAML 配置
 - 打开 FlClash → **配置** → **导入**，按需导入 `config-rule.yaml` 或 `Chunlion_7_Gemini.yaml`，选中并激活。
 
 ### 3️⃣ 填写机场订阅链接
@@ -110,6 +129,7 @@ FlClash v0.9.6+ 的 Concord 内核原生支持 `type: smart` 智能选路（结�
 
 ### 客户端、内核与面板
 - [concord-net/FlClash](https://github.com/concord-net/FlClash) — 多平台代理客户端（原 `chen08209/FlClash`）
+- [appshubcc/Bettbox](https://github.com/appshubcc/Bettbox) — 跨平台 Mihomo 网络工具箱（脚本 UI 可视化开关规范参考）
 - [concord-net/concord](https://github.com/concord-net/concord) — FlClash v0.9.6+ 内置的高性能 Rust 代理内核
 - [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) — Clash.Meta / Mihomo 代理内核
 - [Zephyruso/zashboard](https://github.com/Zephyruso/zashboard) — 现代 Web 控制面板

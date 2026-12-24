@@ -1,0 +1,728 @@
+const Compatible_With_Bettbox = {
+  ruleOptionsEnable: true,
+  policyGroupOptions: [
+    '📹 YouTube',
+    '🍀 Google',
+    '🤖 ChatGPT',
+    '👨🏿‍💻 GitHub',
+    '🐬 OneDrive',
+    '🪟 Microsoft',
+    '🎵 TikTok',
+    '📲 Telegram',
+    '🎥 NETFLIX',
+    '💶 PayPal',
+    '🇭🇰 香港',
+    '🇯🇵 日本',
+    '🇸🇬 狮城',
+    '🇺🇲 美国',
+  ],
+};
+
+/**
+ * FlClash & BettBox 深度适配覆写脚本（轻量防泄露 + 三重广告拦截版）
+ * ------------------------------------------------------------------
+ * 基于 config-rule.yaml 改写，结合 FlClash（Concord）与 BettBox 源码深度适配：
+ *   - 首行 2000 字符内声明 Compatible_With_Bettbox + policyGroupOptions，原生支持 BettBox 图形化开关分类
+ *   - 顶层声明 serviceConfigs，BettBox 自动提取 SVG 图标渲染到脚本选项面板
+ *   - 全文不使用动态时间/随机函数，满足 BettBox volatile=false 缓存加速条件
+ *   - 自动保留 BettBox 的 x-node-dns 与 FlClash 订阅自带的私有节点 DNS / hosts
+ *   - 零宽字符净化、防重名冲突、dialer-proxy 链完整性保护、自动补全 UDP
+ *   - 不触碰客户端托管的端口/面板/TUN 栈键，FlClash Concord 校验零告警
+ *
+ * 使用方法：
+ *   - FlClash：配置 → 选中订阅 → 编辑 → 扩展模式选「脚本」→ 导入本脚本
+ *   - BettBox：设置 → 高级设置 → 脚本 → 添加本脚本 → 配置 → 覆写选「脚本」
+ *
+ * 客户端 DNS 设置提醒：
+ *   - FlClash v0.9+：网络 →「DNS 覆写项」保持留空
+ *   - BettBox：设置 → 网络 → 关闭「覆写 DNS」与「追加系统 DNS」
+ */
+
+const ruleOptionsEnable = {
+  // ── 服务分流策略组（BettBox 一级面板展示）──
+  '📹 YouTube': true,
+  '🍀 Google': true,
+  '🤖 ChatGPT': true,
+  '👨🏿‍💻 GitHub': true,
+  '🐬 OneDrive': true,
+  '🪟 Microsoft': true,
+  '🎵 TikTok': true,
+  '📲 Telegram': true,
+  '🎥 NETFLIX': true,
+  '💶 PayPal': true,
+
+  // ── 地区节点分组（BettBox 一级面板展示）──
+  '🇭🇰 香港': true,
+  '🇯🇵 日本': true,
+  '🇸🇬 狮城': true,
+  '🇺🇲 美国': true,
+
+  // ── 功能与内核选项（BettBox 自动归入「其他设置」二级菜单）──
+  极简国内外分流模式: false,
+  广告拦截: true,
+  启用故障转移组: true,
+  启用自动测速组: true,
+  过滤非地区节点: true,
+  屏蔽境外QUIC: false,
+  启用Concord智能选路: false, // 仅 FlClash v0.9.6+ Concord 内核可用（开启后自动测速组使用 type: smart）
+  覆盖DNS配置: true,
+  覆盖嗅探配置: true,
+};
+
+const TEST_URL = 'https://www.gstatic.com/generate_204';
+const ICON_BASE = 'https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/';
+
+const SERVICE_DEFS = [
+  { optKey: '📹 YouTube', name: '📹 YouTube', icon: `${ICON_BASE}YouTube.svg`, domainRule: 'youtube_domain', ipRule: null },
+  { optKey: '🍀 Google', name: '🍀 Google', icon: `${ICON_BASE}Google.svg`, domainRule: 'google_domain', ipRule: 'google_ip' },
+  { optKey: '🤖 ChatGPT', name: '🤖 ChatGPT', icon: `${ICON_BASE}OpenAI.svg`, domainRule: 'ai', ipRule: null },
+  { optKey: '👨🏿‍💻 GitHub', name: '👨🏿‍💻 GitHub', icon: `${ICON_BASE}GitHub.svg`, domainRule: 'github_domain', ipRule: null },
+  { optKey: '🐬 OneDrive', name: '🐬 OneDrive', icon: `${ICON_BASE}Microsoft.svg`, domainRule: 'onedrive_domain', ipRule: null },
+  { optKey: '🪟 Microsoft', name: '🪟 Microsoft', icon: `${ICON_BASE}Microsoft.svg`, domainRule: 'microsoft_domain', ipRule: null },
+  { optKey: '🎵 TikTok', name: '🎵 TikTok', icon: `${ICON_BASE}TikTok.svg`, domainRule: 'tiktok_domain', ipRule: null },
+  { optKey: '📲 Telegram', name: '📲 Telegram', icon: `${ICON_BASE}Telegram.svg`, domainRule: 'telegram_domain', ipRule: 'telegram_ip' },
+  { optKey: '🎥 NETFLIX', name: '🎥 NETFLIX', icon: `${ICON_BASE}Netflix.svg`, domainRule: 'netflix_domain', ipRule: 'netflix_ip' },
+  { optKey: '💶 PayPal', name: '💶 PayPal', icon: `${ICON_BASE}PayPal.svg`, domainRule: 'paypal_domain', ipRule: null },
+];
+
+const REGION_DEFS = [
+  {
+    optKey: '🇭🇰 香港',
+    selectName: '🇭🇰 香港节点',
+    fallbackName: '🔯 香港故转',
+    autoName: '♻️ 香港自动',
+    icon: `${ICON_BASE}HongKong.svg`,
+    filter: '(?i)港|hk|hongkong|hong kong',
+    excludeFilter: '(?i)台|日|韩|新|美|到期|流量|官网|重置|过期|剩余|套餐',
+    includeRegex: /港|\bhk\b|hong\s?kong|🇭🇰/i,
+    excludeRegex: /台|日|韩|新|美/i,
+  },
+  {
+    optKey: '🇯🇵 日本',
+    selectName: '🇯🇵 日本节点',
+    fallbackName: '🔯 日本故转',
+    autoName: '♻️ 日本自动',
+    icon: `${ICON_BASE}Japan.svg`,
+    filter: '(?i)日|jp|japan|东京|大阪',
+    excludeFilter: '(?i)港|台|韩|新|美|到期|流量|官网|重置|过期|剩余|套餐',
+    includeRegex: /日|\bjp\b|japan|东京|大阪|🇯🇵/i,
+    excludeRegex: /港|台|韩|新|美/i,
+  },
+  {
+    optKey: '🇸🇬 狮城',
+    selectName: '🇸🇬 狮城节点',
+    fallbackName: '🔯 狮城故转',
+    autoName: '♻️ 狮城自动',
+    icon: `${ICON_BASE}Singapore.svg`,
+    filter: '(?i)新加坡|坡|狮城|sg|singapore',
+    excludeFilter: '(?i)港|台|日|韩|美|到期|流量|官网|重置|过期|剩余|套餐',
+    includeRegex: /新加坡|坡|狮城|\bsg\b|singapore|🇸🇬/i,
+    excludeRegex: /港|台|日|韩|美/i,
+  },
+  {
+    optKey: '🇺🇲 美国',
+    selectName: '🇺🇲 美国节点',
+    fallbackName: '🔯 美国故转',
+    autoName: '♻️ 美国自动',
+    icon: `${ICON_BASE}America.svg`,
+    filter: '(?i)美|us|united states|america|洛杉矶|硅谷|西雅图',
+    excludeFilter: '(?i)港|台|日|韩|新|到期|流量|官网|重置|过期|剩余|套餐',
+    includeRegex: /美|\bus\b|\busa\b|united\s?states|america|洛杉矶|硅谷|西雅图|🇺🇸|🇺🇲/i,
+    excludeRegex: /港|台|日|韩|新/i,
+  },
+];
+
+// 供 BettBox script_options UI 自动提取每个开关对应的图标
+const serviceConfigs = [].concat(
+  SERVICE_DEFS.map((s) => ({ name: s.optKey, icon: s.icon })),
+  REGION_DEFS.map((r) => ({ name: r.optKey, icon: r.icon })),
+  [
+    { name: '广告拦截', icon: `${ICON_BASE}AdBlock.svg` },
+    { name: '启用自动测速组', icon: `${ICON_BASE}Auto.svg` },
+    { name: '启用故障转移组', icon: `${ICON_BASE}Static.svg` },
+    { name: '启用Concord智能选路', icon: `${ICON_BASE}Smart.svg` },
+  ]
+);
+
+const INVISIBLE_CHARS_REGEX = /[\u200B\u200E\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g;
+const INFO_NODE_FILTER =
+  '群|返利|循环|官网|客服|网站|网址|获取|订阅|流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|地址|频道|电报|说明|提示|教程|关注|更新|作者|加入|优惠|福利|邀请|剩余|重置|套餐|续费|expire|traffic|reset|remaining';
+const INFO_NODE_REGEX = new RegExp(INFO_NODE_FILTER, 'i');
+
+const UDP_OPTIONAL_TYPES = new Set([
+  'ss',
+  'ssr',
+  'socks5',
+  'vmess',
+  'vless',
+  'trojan',
+  'wireguard',
+  'gost-relay',
+  'mieru',
+  'anytls',
+  'masque',
+  'trusttunnel',
+]);
+
+const RP_DOMAIN = { type: 'http', interval: 86400, behavior: 'domain', format: 'mrs' };
+const RP_IP = { type: 'http', interval: 86400, behavior: 'ipcidr', format: 'mrs' };
+const RP_CLASS_TEXT = { type: 'http', interval: 86400, behavior: 'classical', format: 'text' };
+const RP_DOMAIN_TEXT = { type: 'http', interval: 86400, behavior: 'domain', format: 'text' };
+const RP_CLASS_YAML = { type: 'http', interval: 86400, behavior: 'classical', format: 'yaml' };
+
+function makeProvider(base, url) {
+  return Object.assign({}, base, { url });
+}
+
+function cleanName(name) {
+  return typeof name === 'string' ? name.replace(INVISIBLE_CHARS_REGEX, '').trim() : '';
+}
+
+function uniqueList(list) {
+  const seen = new Set();
+  const out = [];
+  for (let i = 0; i < list.length; i++) {
+    const item = list[i];
+    if (item && !seen.has(item)) {
+      seen.add(item);
+      out.push(item);
+    }
+  }
+  return out;
+}
+
+function resolveDialerTarget(target, renameMap, proxyNameSet, singleMembers) {
+  const seen = new Set();
+  let current = target;
+  while (current && !seen.has(current)) {
+    seen.add(current);
+    if (renameMap.has(current)) return renameMap.get(current);
+    if (proxyNameSet.has(current)) return current;
+    current = singleMembers.get(current);
+  }
+  return null;
+}
+
+function sanitizeProxies(config, reservedNames) {
+  const rawProxies = Array.isArray(config.proxies) ? config.proxies : [];
+  const rawNames = new Set();
+  const usedNames = new Set();
+  const renameMap = new Map();
+  const proxies = [];
+
+  for (let i = 0; i < rawProxies.length; i++) {
+    const proxy = rawProxies[i];
+    if (!proxy || typeof proxy !== 'object' || proxy.name == null) continue;
+    const type = String(proxy.type || '').toLowerCase();
+    const rawName = String(proxy.name);
+    if (type === 'direct' || type === 'reject' || type === 'rematch' || rawNames.has(rawName)) {
+      continue;
+    }
+
+    const matchable = cleanName(rawName);
+    if (ruleOptionsEnable.过滤非地区节点 && INFO_NODE_REGEX.test(matchable)) {
+      continue;
+    }
+
+    rawNames.add(rawName);
+    let finalName = matchable || '节点';
+    let suffix = 2;
+    while (usedNames.has(finalName) || reservedNames.has(finalName)) {
+      finalName = `${matchable || '节点'} ${suffix}`;
+      suffix++;
+    }
+    if (finalName !== rawName) {
+      renameMap.set(rawName, finalName);
+    }
+    usedNames.add(finalName);
+
+    const needsUdp =
+      proxy.udp == null &&
+      ((UDP_OPTIONAL_TYPES.has(type) &&
+        !(type === 'masque' && String(proxy.network || '').toLowerCase() === 'h3-l4proxy')) ||
+        (type === 'snell' && Number(proxy.version) >= 3));
+
+    if (finalName !== proxy.name || needsUdp) {
+      const cloned = Object.assign({}, proxy, { name: finalName });
+      if (needsUdp) cloned.udp = true;
+      proxies.push(cloned);
+    } else {
+      proxies.push(proxy);
+    }
+  }
+
+  // 修复并验证 dialer-proxy 链，防止中转节点被过滤或重命名后导致 Concord 拒绝配置
+  if (proxies.some((p) => p['dialer-proxy'] != null && p['dialer-proxy'] !== '')) {
+    const singleMembers = new Map();
+    const origGroups = Array.isArray(config['proxy-groups']) ? config['proxy-groups'] : [];
+    for (let i = 0; i < origGroups.length; i++) {
+      const g = origGroups[i];
+      if (g && g.name != null && Array.isArray(g.proxies) && g.proxies.length === 1) {
+        singleMembers.set(String(g.name), String(g.proxies[0]));
+      }
+    }
+
+    let kept = [];
+    for (let i = 0; i < proxies.length; i++) {
+      const p = proxies[i];
+      if (p['dialer-proxy'] == null || p['dialer-proxy'] === '') {
+        kept.push(p);
+        continue;
+      }
+      const target = resolveDialerTarget(
+        String(p['dialer-proxy']),
+        renameMap,
+        usedNames,
+        singleMembers
+      );
+      if (!target) continue;
+      kept.push(
+        target === p['dialer-proxy'] ? p : Object.assign({}, p, { 'dialer-proxy': target })
+      );
+    }
+    while (true) {
+      const validSet = new Set(kept.map((p) => p.name));
+      const next = kept.filter((p) => !p['dialer-proxy'] || validSet.has(p['dialer-proxy']));
+      if (next.length === kept.length) break;
+      kept = next;
+    }
+    return kept;
+  }
+
+  return proxies;
+}
+
+function mergeNodeDnsAndHosts(config) {
+  const nodeDns =
+    config['x-node-dns'] && typeof config['x-node-dns'] === 'object' ? config['x-node-dns'] : {};
+  const origDns = config.dns && typeof config.dns === 'object' ? config.dns : {};
+  const origHosts = config.hosts && typeof config.hosts === 'object' ? config.hosts : {};
+
+  const proxyServerPolicy = Object.assign(
+    {},
+    origDns['proxy-server-nameserver-policy'] || {},
+    nodeDns['proxy-server-nameserver-policy'] || {}
+  );
+  const extraFakeIpFilter = Array.isArray(nodeDns['fake-ip-filter'])
+    ? nodeDns['fake-ip-filter']
+    : [];
+  const mergedHosts = Object.assign({}, origHosts, nodeDns.hosts || {});
+
+  return { proxyServerPolicy, extraFakeIpFilter, mergedHosts };
+}
+
+function main(config) {
+  if (!config || typeof config !== 'object') {
+    return config;
+  }
+
+  // 1. 移除废弃与不兼容键（避免 FlClash Concord 产生告警）
+  delete config['global-client-fingerprint'];
+  delete config['external-ui'];
+  delete config['external-ui-url'];
+
+  // 2. 收集保留名称，清洗节点与检测 proxy-providers
+  const reservedNames = new Set([
+    'GLOBAL',
+    'DIRECT',
+    'REJECT',
+    'REJECT-DROP',
+    'PASS',
+    'COMPATIBLE',
+    'TAILSCALE',
+    '直连',
+    '🚀 默认代理',
+    '🐟 漏网之鱼',
+    '♻️ 自动选择',
+    '🌐 全部节点',
+  ]);
+  for (let i = 0; i < SERVICE_DEFS.length; i++) reservedNames.add(SERVICE_DEFS[i].name);
+  for (let i = 0; i < REGION_DEFS.length; i++) {
+    reservedNames.add(REGION_DEFS[i].selectName);
+    reservedNames.add(REGION_DEFS[i].fallbackName);
+    reservedNames.add(REGION_DEFS[i].autoName);
+  }
+
+  const providerNames =
+    config['proxy-providers'] && typeof config['proxy-providers'] === 'object'
+      ? Object.keys(config['proxy-providers'])
+      : [];
+  const cleanProxies = sanitizeProxies(config, reservedNames);
+  const allNodeNames = cleanProxies.map((p) => p.name);
+
+  if (allNodeNames.length === 0 && providerNames.length === 0) {
+    return config;
+  }
+
+  // 追加「直连」出站供策略组与规则引用
+  config.proxies = cleanProxies.concat([{ name: '直连', type: 'direct' }]);
+
+  // 3. 安全通用选项（不覆盖客户端托管的端口、allow-lan、external-controller 与 TUN 栈）
+  config['unified-delay'] = true;
+  config['tcp-concurrent'] = true;
+  config.profile = Object.assign({}, config.profile, {
+    'store-selected': true,
+    'store-fake-ip': true,
+  });
+
+  // 清理原有 tun 中会在非 Linux Concord 平台告警的键
+  if (config.tun && typeof config.tun === 'object') {
+    delete config.tun['auto-redirect'];
+    delete config.tun['endpoint-independent-nat'];
+  }
+
+  // 4. 嗅探配置
+  if (ruleOptionsEnable.覆盖嗅探配置) {
+    config.sniffer = {
+      enable: true,
+      'force-dns-mapping': true,
+      'parse-pure-ip': true,
+      'override-destination': true,
+      sniff: {
+        HTTP: { ports: ['80', '8080-8880'], 'override-destination': true },
+        TLS: { ports: ['443', '8443'] },
+        QUIC: { ports: ['443', '8443'] },
+      },
+      'skip-domain': ['Mijia Cloud', '+.push.apple.com'],
+    };
+  }
+
+  // 5. DNS 防泄露配置（保留 BettBox x-node-dns 及订阅私有节点 DNS/hosts，不抢占 dns.listen 端口）
+  const { proxyServerPolicy, extraFakeIpFilter, mergedHosts } = mergeNodeDnsAndHosts(config);
+  if (Object.keys(mergedHosts).length > 0) {
+    config.hosts = mergedHosts;
+  }
+
+  if (ruleOptionsEnable.覆盖DNS配置) {
+    const dnsConfig = {
+      enable: true,
+      'cache-algorithm': 'arc',
+      ipv6: false,
+      'respect-rules': true,
+      'enhanced-mode': 'fake-ip',
+      'fake-ip-range': '198.18.0.1/16',
+      'fake-ip-filter-mode': 'blacklist',
+      'default-nameserver': [
+        'https://223.5.5.5/dns-query',
+        'https://1.12.12.12/dns-query',
+      ],
+      'proxy-server-nameserver': [
+        'https://dns.alidns.com/dns-query',
+        'https://doh.pub/dns-query',
+      ],
+      'direct-nameserver': [
+        'https://dns.alidns.com/dns-query',
+        'https://doh.pub/dns-query',
+      ],
+      nameserver: [
+        'https://8.8.8.8/dns-query',
+        'https://1.1.1.1/dns-query',
+      ],
+      'fake-ip-filter': uniqueList(
+        ['+.lan', '+.local', 'rule-set:fakeipfilter_domain'].concat(extraFakeIpFilter)
+      ),
+    };
+    if (Object.keys(proxyServerPolicy).length > 0) {
+      dnsConfig['proxy-server-nameserver-policy'] = proxyServerPolicy;
+    }
+    config.dns = dnsConfig;
+  }
+
+  // 6. 构建策略组
+  const autoGroupType = ruleOptionsEnable.启用Concord智能选路 ? 'smart' : 'url-test';
+  const minimalMode = !!ruleOptionsEnable.极简国内外分流模式;
+
+  const allBaseGroup = { 'exclude-type': 'direct|reject' };
+  if (allNodeNames.length > 0) allBaseGroup.proxies = allNodeNames;
+  if (providerNames.length > 0) {
+    allBaseGroup.use = providerNames;
+    allBaseGroup['exclude-filter'] = ruleOptionsEnable.过滤非地区节点
+      ? `(?i)直连|拒绝|${INFO_NODE_FILTER}`
+      : '(?i)直连|拒绝';
+  }
+
+  const globalAutoGroup = Object.assign(
+    {
+      name: '♻️ 自动选择',
+      type: autoGroupType,
+      url: TEST_URL,
+      interval: 300,
+      tolerance: 20,
+      lazy: true,
+      icon: `${ICON_BASE}Auto.svg`,
+    },
+    allBaseGroup
+  );
+  const allNodesGroup = Object.assign(
+    {
+      name: '🌐 全部节点',
+      type: 'select',
+      icon: `${ICON_BASE}Static.svg`,
+    },
+    allBaseGroup
+  );
+
+  const regionSelectGroups = [];
+  const regionFallbackGroups = [];
+  const regionAutoGroups = [];
+
+  if (!minimalMode) {
+    for (let i = 0; i < REGION_DEFS.length; i++) {
+      const region = REGION_DEFS[i];
+      if (!ruleOptionsEnable[region.optKey]) continue;
+
+      const matchedStatic = allNodeNames.filter((name) => {
+        const cleaned = cleanName(name);
+        return region.includeRegex.test(cleaned) && !region.excludeRegex.test(cleaned);
+      });
+      if (matchedStatic.length === 0 && providerNames.length === 0) continue;
+
+      const baseRegion = { 'exclude-type': 'direct|reject' };
+      if (matchedStatic.length > 0) baseRegion.proxies = matchedStatic;
+      if (providerNames.length > 0) {
+        baseRegion.use = providerNames;
+        baseRegion.filter = region.filter;
+        baseRegion['exclude-filter'] = region.excludeFilter;
+      }
+
+      regionSelectGroups.push(
+        Object.assign(
+          { name: region.selectName, type: 'select', icon: region.icon },
+          baseRegion
+        )
+      );
+
+      if (ruleOptionsEnable.启用故障转移组) {
+        regionFallbackGroups.push(
+          Object.assign(
+            {
+              name: region.fallbackName,
+              type: 'fallback',
+              url: TEST_URL,
+              interval: 300,
+              lazy: true,
+              icon: region.icon,
+            },
+            baseRegion
+          )
+        );
+      }
+
+      if (ruleOptionsEnable.启用自动测速组) {
+        regionAutoGroups.push(
+          Object.assign(
+            {
+              name: region.autoName,
+              type: autoGroupType,
+              url: TEST_URL,
+              interval: 300,
+              tolerance: 20,
+              lazy: true,
+              icon: region.icon,
+            },
+            baseRegion
+          )
+        );
+      }
+    }
+  }
+
+  const fallbackNames = regionFallbackGroups.map((g) => g.name);
+  const autoNames = regionAutoGroups.map((g) => g.name);
+  const selectNames = regionSelectGroups.map((g) => g.name);
+
+  const usFirst = (arr) => {
+    const us = arr.filter((n) => n.indexOf('美国') !== -1);
+    const rest = arr.filter((n) => n.indexOf('美国') === -1);
+    return us.concat(rest);
+  };
+
+  const defaultProxyChoices = uniqueList(
+    [].concat(fallbackNames, autoNames, ['♻️ 自动选择'], selectNames, ['🌐 全部节点', '直连'])
+  );
+  const serviceProxyChoices = uniqueList(
+    [].concat(
+      usFirst(fallbackNames),
+      usFirst(autoNames),
+      ['♻️ 自动选择'],
+      selectNames,
+      ['🌐 全部节点', '直连']
+    )
+  );
+  const finalChoices = uniqueList(['🚀 默认代理'].concat(serviceProxyChoices));
+
+  const serviceGroups = [];
+  if (!minimalMode) {
+    for (let i = 0; i < SERVICE_DEFS.length; i++) {
+      const svc = SERVICE_DEFS[i];
+      if (!ruleOptionsEnable[svc.optKey]) continue;
+      serviceGroups.push({
+        name: svc.name,
+        type: 'select',
+        proxies: serviceProxyChoices.slice(),
+        icon: svc.icon,
+      });
+    }
+  }
+
+  config['proxy-groups'] = [].concat(
+    [
+      {
+        name: '🚀 默认代理',
+        type: 'select',
+        proxies: defaultProxyChoices,
+        icon: `${ICON_BASE}Proxy.svg`,
+      },
+    ],
+    serviceGroups,
+    [
+      {
+        name: '🐟 漏网之鱼',
+        type: 'select',
+        proxies: finalChoices,
+        icon: `${ICON_BASE}Stack.svg`,
+      },
+    ],
+    regionSelectGroups,
+    regionFallbackGroups,
+    regionAutoGroups,
+    [globalAutoGroup, allNodesGroup]
+  );
+
+  // 7. 规则集（按启用项按需挂载）
+  const ruleProviders = {
+    fakeipfilter_domain: makeProvider(
+      RP_DOMAIN,
+      'https://raw.githubusercontent.com/wwqgtxx/clash-rules/release/fakeip-filter.mrs'
+    ),
+    private_domain: makeProvider(
+      RP_DOMAIN,
+      'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs'
+    ),
+    private_ip: makeProvider(
+      RP_IP,
+      'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/private.mrs'
+    ),
+    proxylite: makeProvider(
+      RP_CLASS_TEXT,
+      'https://raw.githubusercontent.com/qichiyuhub/rule/refs/heads/main/rules/proxy.list'
+    ),
+    apple_domain: makeProvider(
+      RP_DOMAIN,
+      'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.mrs'
+    ),
+    apple_ip: makeProvider(
+      RP_IP,
+      'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo-lite/geoip/apple.mrs'
+    ),
+    'geolocation-!cn': makeProvider(
+      RP_DOMAIN,
+      'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/geolocation-!cn.mrs'
+    ),
+    cn_domain: makeProvider(
+      RP_DOMAIN,
+      'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs'
+    ),
+    cn_ip: makeProvider(
+      RP_IP,
+      'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs'
+    ),
+  };
+
+  if (ruleOptionsEnable.广告拦截) {
+    ruleProviders.adblock = makeProvider(
+      RP_DOMAIN_TEXT,
+      'https://raw.githubusercontent.com/zzzt27/clash-AdsBlock/main/oisd_small.txt'
+    );
+    ruleProviders.AdGuard = makeProvider(
+      RP_CLASS_YAML,
+      'https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/AdGuardSDNSFilter/AdGuardSDNSFilter_Classical.yaml'
+    );
+    ruleProviders.AWAvenue = makeProvider(
+      RP_DOMAIN,
+      'https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Clash.mrs'
+    );
+  }
+
+  const serviceProviderUrls = {
+    ai: [RP_DOMAIN, 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.mrs'],
+    youtube_domain: [RP_DOMAIN, 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.mrs'],
+    google_domain: [RP_DOMAIN, 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.mrs'],
+    google_ip: [RP_IP, 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/google.mrs'],
+    github_domain: [RP_DOMAIN, 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.mrs'],
+    telegram_domain: [RP_DOMAIN, 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.mrs'],
+    telegram_ip: [RP_IP, 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/telegram.mrs'],
+    netflix_domain: [RP_DOMAIN, 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.mrs'],
+    netflix_ip: [RP_IP, 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/netflix.mrs'],
+    paypal_domain: [RP_DOMAIN, 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/paypal.mrs'],
+    onedrive_domain: [RP_DOMAIN, 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/onedrive.mrs'],
+    microsoft_domain: [RP_DOMAIN, 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs'],
+    tiktok_domain: [RP_DOMAIN, 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/tiktok.mrs'],
+  };
+
+  if (!minimalMode) {
+    for (let i = 0; i < SERVICE_DEFS.length; i++) {
+      const svc = SERVICE_DEFS[i];
+      if (!ruleOptionsEnable[svc.optKey]) continue;
+      const dEntry = serviceProviderUrls[svc.domainRule];
+      if (dEntry) ruleProviders[svc.domainRule] = makeProvider(dEntry[0], dEntry[1]);
+      if (svc.ipRule && serviceProviderUrls[svc.ipRule]) {
+        const iEntry = serviceProviderUrls[svc.ipRule];
+        ruleProviders[svc.ipRule] = makeProvider(iEntry[0], iEntry[1]);
+      }
+    }
+  }
+
+  config['rule-providers'] = ruleProviders;
+
+  // 8. 分流规则（MATCH 始终位于最后，杜绝 Concord rule_unreachable 告警）
+  const rules = [];
+
+  if (ruleOptionsEnable.广告拦截) {
+    rules.push(
+      'RULE-SET,adblock,REJECT',
+      'RULE-SET,AdGuard,REJECT',
+      'RULE-SET,AWAvenue,REJECT'
+    );
+  }
+
+  if (ruleOptionsEnable.屏蔽境外QUIC) {
+    rules.push(
+      'AND,((NETWORK,UDP),(DST-PORT,443),(NOT,((OR,((RULE-SET,cn_domain),(RULE-SET,private_domain),(RULE-SET,private_ip,no-resolve),(RULE-SET,cn_ip,no-resolve)))))),REJECT'
+    );
+  }
+
+  rules.push(
+    'RULE-SET,private_ip,直连,no-resolve',
+    'RULE-SET,private_domain,直连',
+    'RULE-SET,proxylite,🚀 默认代理'
+  );
+
+  if (!minimalMode) {
+    for (let i = 0; i < SERVICE_DEFS.length; i++) {
+      const svc = SERVICE_DEFS[i];
+      if (!ruleOptionsEnable[svc.optKey]) continue;
+      rules.push(`RULE-SET,${svc.domainRule},${svc.name}`);
+    }
+  }
+
+  rules.push('RULE-SET,apple_domain,直连', 'RULE-SET,apple_ip,直连,no-resolve');
+
+  if (!minimalMode) {
+    for (let i = 0; i < SERVICE_DEFS.length; i++) {
+      const svc = SERVICE_DEFS[i];
+      if (!ruleOptionsEnable[svc.optKey] || !svc.ipRule) continue;
+      rules.push(`RULE-SET,${svc.ipRule},${svc.name},no-resolve`);
+    }
+  }
+
+  rules.push(
+    'RULE-SET,geolocation-!cn,🚀 默认代理',
+    'RULE-SET,cn_domain,直连',
+    'RULE-SET,cn_ip,直连',
+    'MATCH,🐟 漏网之鱼'
+  );
+
+  config.rules = rules;
+  return config;
+}
