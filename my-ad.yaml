@@ -1,2 +1,7 @@
-# 你的自定义规则也可以通过镜像加速
-my_custom_ad: { <<: *ad_yaml, url: "https://hub.mirrors.2020818.xyz/https://raw.githubusercontent.com/yudong820/Flclash-rule/main/my-ad.yaml" }
+# 自定义广告拦截规则集（Classical YAML 格式）
+# 在 config-rule.yaml 中取消 my_custom_ad 相关注释即可启用
+payload:
+  # 示例：按需添加你想屏蔽的广告域名
+  # - DOMAIN-SUFFIX,example-ad.com
+  # - DOMAIN-KEYWORD,adservice
+  - DOMAIN,ad.invalid
