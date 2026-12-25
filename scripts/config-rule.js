@@ -292,23 +292,228 @@ function sanitizeProxies(config, reservedNames) {
   return proxies;
 }
 
-function mergeNodeDnsAndHosts(config) {
+const PUBLIC_DNS_HOSTS = new Set([
+  '223.5.5.5', '223.6.6.6', '2400:3200::1', '2400:3200:baba::1',
+  '119.29.29.29', '119.28.28.28', '182.254.116.116', '182.254.118.118',
+  '1.12.12.12', '120.53.53.53', '2402:4e00::', '2402:4e00:1::',
+  '114.114.114.114', '114.114.115.115', '180.76.76.76', '1.2.4.8', '210.2.4.8',
+  '180.184.1.1', '180.184.2.2', '101.6.6.6', '101.101.101.101',
+  '1.1.1.1', '1.0.0.1', '8.8.8.8', '8.8.4.4', '9.9.9.9', '149.112.112.112',
+  '208.67.222.222', '208.67.220.220', '127.0.0.1', '::1', 'localhost', '0.0.0.0',
+]);
+const PUBLIC_DNS_KEYWORDS = [
+  'alidns', 'doh.pub', 'dot.pub', 'dns.pub', 'dnspod', 'dns.baidu',
+  'doh.360', 'dot.360', 'dns.360', 'onedns.net', 'tuna.tsinghua',
+  'cloudflare-dns.com', 'dns.google', 'dns.quad9.net', 'opendns.com', 'dns.sb',
+];
+
+function isIpLiteral(host) {
+  if (!host) return false;
+  if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(host)) return true;
+  return host.indexOf(':') !== -1;
+}
+
+function extractDnsHost(server) {
+  let s = String(server || '').trim().toLowerCase();
+  const hashIdx = s.indexOf('#');
+  if (hashIdx !== -1) s = s.slice(0, hashIdx);
+  const schemeIdx = s.indexOf('://');
+  if (schemeIdx !== -1) s = s.slice(schemeIdx + 3);
+  const slashIdx = s.indexOf('/');
+  if (slashIdx !== -1) s = s.slice(0, slashIdx);
+  const atIdx = s.lastIndexOf('@');
+  if (atIdx !== -1) s = s.slice(atIdx + 1);
+  if (s.startsWith('[')) {
+    const end = s.indexOf(']');
+    return end > 0 ? s.slice(1, end) : s;
+  }
+  const colonIdx = s.indexOf(':');
+  return colonIdx !== -1 && s.indexOf(':', colonIdx + 1) === -1 ? s.slice(0, colonIdx) : s;
+}
+
+function isPublicDnsServer(server) {
+  const s = String(server || '').trim().toLowerCase();
+  if (!s || s === 'system' || s.startsWith('system://') || s.startsWith('dhcp://') || s.startsWith('rcode://')) {
+    return true;
+  }
+  const host = extractDnsHost(s);
+  if (!host || PUBLIC_DNS_HOSTS.has(host)) return true;
+  for (let i = 0; i < PUBLIC_DNS_KEYWORDS.length; i++) {
+    if (host.indexOf(PUBLIC_DNS_KEYWORDS[i]) !== -1) return true;
+  }
+  return false;
+}
+
+function normalizeDirectDns(server) {
+  const raw = String(server || '').trim();
+  if (!raw) return '';
+  const hashIdx = raw.indexOf('#');
+  const base = hashIdx === -1 ? raw : raw.slice(0, hashIdx).trim();
+  if (!base) return '';
+  const lower = base.toLowerCase();
+  if (lower === 'system' || lower.startsWith('system://') || lower.startsWith('dhcp://') || lower.startsWith('rcode://')) {
+    return base;
+  }
+  const params = [];
+  if (hashIdx !== -1) {
+    const parts = raw.slice(hashIdx + 1).split('&');
+    for (let i = 0; i < parts.length; i++) {
+      const part = parts[i].trim();
+      if (part && part.indexOf('=') !== -1) {
+        params.push(part);
+      }
+    }
+  }
+  return params.length > 0 ? `${base}#DIRECT&${params.join('&')}` : `${base}#DIRECT`;
+}
+
+function toStringArray(val) {
+  if (Array.isArray(val)) return val.map((v) => String(v || '').trim()).filter(Boolean);
+  if (typeof val === 'string' && val.trim()) return [val.trim()];
+  return [];
+}
+
+function collectNodeDomains(proxies, origHosts) {
+  const domains = new Set();
+  if (!Array.isArray(proxies)) return [];
+  for (let i = 0; i < proxies.length; i++) {
+    const p = proxies[i];
+    if (!p || typeof p !== 'object') continue;
+    const candidates = [];
+    if (typeof p.server === 'string') candidates.push(p.server);
+    if (Array.isArray(p.peers)) {
+      for (let j = 0; j < p.peers.length; j++) {
+        if (p.peers[j] && typeof p.peers[j].server === 'string') {
+          candidates.push(p.peers[j].server);
+        }
+      }
+    }
+    for (let k = 0; k < candidates.length; k++) {
+      const d = candidates[k].trim().toLowerCase();
+      if (d && !isIpLiteral(d)) domains.add(d);
+    }
+  }
+  // 若 hosts 将节点域名映射到另一个域名（CNAME），一并纳入节点域名集合
+  if (origHosts && typeof origHosts === 'object') {
+    const hostKeys = Object.keys(origHosts);
+    const current = Array.from(domains);
+    for (let i = 0; i < hostKeys.length; i++) {
+      const pat = hostKeys[i];
+      if (!current.some((d) => domainMatchesPattern(d, pat))) continue;
+      const targets = toStringArray(origHosts[pat]);
+      for (let j = 0; j < targets.length; j++) {
+        const t = targets[j].toLowerCase();
+        if (t && !isIpLiteral(t) && t.indexOf('/') === -1) domains.add(t);
+      }
+    }
+  }
+  return Array.from(domains);
+}
+
+function domainMatchesPattern(domain, pattern) {
+  const p = String(pattern || '').trim().toLowerCase();
+  if (!p || p.indexOf(':') !== -1) return false;
+  if (p.startsWith('+.')) {
+    const suf = p.slice(2);
+    return domain === suf || domain.endsWith(`.${suf}`);
+  }
+  if (p.startsWith('.')) {
+    return domain.endsWith(p);
+  }
+  if (p.indexOf('*') !== -1) {
+    const escaped = p.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^.]+');
+    return new RegExp(`^${escaped}$`, 'i').test(domain);
+  }
+  return domain === p;
+}
+
+function mergeNodeDnsAndHosts(config, activeProxies) {
   const nodeDns =
     config['x-node-dns'] && typeof config['x-node-dns'] === 'object' ? config['x-node-dns'] : {};
   const origDns = config.dns && typeof config.dns === 'object' ? config.dns : {};
   const origHosts = config.hosts && typeof config.hosts === 'object' ? config.hosts : {};
+  const nodeDomains = collectNodeDomains(activeProxies, origHosts);
+  const origProxyNs = toStringArray(origDns['proxy-server-nameserver']);
+  const origNs = toStringArray(origDns.nameserver);
 
-  const proxyServerPolicy = Object.assign(
-    {},
-    origDns['proxy-server-nameserver-policy'] || {},
-    nodeDns['proxy-server-nameserver-policy'] || {}
+  const proxyServerPolicy = {};
+  const addPolicy = (pattern, servers) => {
+    const cleaned = uniqueList(toStringArray(servers).map(normalizeDirectDns).filter(Boolean));
+    if (cleaned.length > 0 && !proxyServerPolicy[pattern]) {
+      proxyServerPolicy[pattern] = cleaned;
+    }
+  };
+
+  // 1. 保留 BettBox 托管导出 x-node-dns 与订阅原有 proxy-server-nameserver-policy
+  const explicitSources = [
+    nodeDns['proxy-server-nameserver-policy'],
+    origDns['proxy-server-nameserver-policy'],
+  ];
+  for (let s = 0; s < explicitSources.length; s++) {
+    const src = explicitSources[s];
+    if (!src || typeof src !== 'object') continue;
+    const keys = Object.keys(src);
+    for (let i = 0; i < keys.length; i++) {
+      const parts = keys[i].split(',');
+      for (let j = 0; j < parts.length; j++) {
+        const pat = parts[j].trim();
+        if (pat && pat.indexOf(':') === -1) addPolicy(pat, src[keys[i]]);
+      }
+    }
+  }
+
+  // 2. 保留订阅原有 nameserver-policy 中命中节点域名的私有策略
+  if (origDns['nameserver-policy'] && typeof origDns['nameserver-policy'] === 'object') {
+    const np = origDns['nameserver-policy'];
+    const keys = Object.keys(np);
+    for (let i = 0; i < keys.length; i++) {
+      const servers = toStringArray(np[keys[i]]);
+      const hasPrivate = servers.some((sv) => !isPublicDnsServer(sv));
+      if (!hasPrivate && origProxyNs.length > 0) continue;
+      const parts = keys[i].split(',');
+      for (let j = 0; j < parts.length; j++) {
+        const pat = parts[j].trim();
+        if (!pat || pat.indexOf(':') !== -1) continue;
+        if (nodeDomains.some((d) => domainMatchesPattern(d, pat))) {
+          addPolicy(pat, servers);
+        }
+      }
+    }
+  }
+
+  // 3. 自动提取订阅原 dns.proxy-server-nameserver（若空则回退 dns.nameserver）中的私有 DoH/DNS，
+  //    并按节点域名写入 proxy-server-nameserver-policy（修复 BettBox 合并订阅 + 覆写脚本时私有 DoH 丢失导致超时）
+  const fallbackSource = origProxyNs.length > 0 ? origProxyNs : origNs;
+  const privateServers = uniqueList(
+    fallbackSource.filter((sv) => !isPublicDnsServer(sv)).map(normalizeDirectDns).filter(Boolean)
   );
-  const extraFakeIpFilter = Array.isArray(nodeDns['fake-ip-filter'])
-    ? nodeDns['fake-ip-filter']
-    : [];
-  const mergedHosts = Object.assign({}, origHosts, nodeDns.hosts || {});
+  if (privateServers.length > 0 && nodeDomains.length > 0) {
+    const existingPatterns = Object.keys(proxyServerPolicy);
+    for (let i = 0; i < nodeDomains.length; i++) {
+      const d = nodeDomains[i];
+      const alreadyCovered = existingPatterns.some((pat) => domainMatchesPattern(d, pat));
+      if (!alreadyCovered) {
+        proxyServerPolicy[d] = privateServers.slice();
+      }
+    }
+  }
 
-  return { proxyServerPolicy, extraFakeIpFilter, mergedHosts };
+  // 4. 保留命中节点域名的 fake-ip-filter 与 hosts
+  const extraFakeIpFilter = [].concat(
+    Array.isArray(nodeDns['fake-ip-filter']) ? nodeDns['fake-ip-filter'] : [],
+    Array.isArray(origDns['fake-ip-filter'])
+      ? origDns['fake-ip-filter'].filter(
+          (pat) => typeof pat === 'string' && nodeDomains.some((d) => domainMatchesPattern(d, pat))
+        )
+      : []
+  );
+  const mergedHosts = Object.assign({}, origHosts, nodeDns.hosts || {}, {
+    'dns.alidns.com': ['223.5.5.5', '223.6.6.6'],
+    'doh.pub': ['1.12.12.12', '120.53.53.53'],
+    'services.googleapis.cn': ['services.googleapis.com'],
+  });
+
+  return { proxyServerPolicy, privateServers, extraFakeIpFilter, mergedHosts };
 }
 
 function main(config) {
@@ -388,12 +593,22 @@ function main(config) {
   }
 
   // 5. DNS 防泄露配置（保留 BettBox x-node-dns 及订阅私有节点 DNS/hosts，不抢占 dns.listen 端口）
-  const { proxyServerPolicy, extraFakeIpFilter, mergedHosts } = mergeNodeDnsAndHosts(config);
+  const { proxyServerPolicy, privateServers, extraFakeIpFilter, mergedHosts } =
+    mergeNodeDnsAndHosts(config, cleanProxies);
   if (Object.keys(mergedHosts).length > 0) {
     config.hosts = mergedHosts;
   }
 
   if (ruleOptionsEnable.覆盖DNS配置) {
+    const baseProxyServerNs = [
+      'https://dns.alidns.com/dns-query',
+      'https://doh.pub/dns-query',
+    ];
+    const proxyServerNs =
+      providerNames.length > 0 && privateServers.length > 0
+        ? uniqueList(privateServers.concat(baseProxyServerNs))
+        : baseProxyServerNs;
+
     const dnsConfig = {
       enable: true,
       'cache-algorithm': 'arc',
@@ -406,10 +621,7 @@ function main(config) {
         'https://223.5.5.5/dns-query',
         'https://1.12.12.12/dns-query',
       ],
-      'proxy-server-nameserver': [
-        'https://dns.alidns.com/dns-query',
-        'https://doh.pub/dns-query',
-      ],
+      'proxy-server-nameserver': proxyServerNs,
       'direct-nameserver': [
         'https://dns.alidns.com/dns-query',
         'https://doh.pub/dns-query',
