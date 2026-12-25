@@ -1,39 +1,38 @@
 # ================================================================
-# FlClash 分流配置 - 防泄露 + 广告拦截（适配 FlClash 最新 Concord 内核 & Mihomo 1.19+）
+# FlClash & BettBox 轻量分流配置 - 防泄露 + 三重广告拦截
+# 适配最新 FlClash（v0.9.6+ Concord Rust 内核）与 Mihomo 1.19+
 # 广告规则：OISD Small + AdGuard DNS Filter + AWAvenue-Ads-Rule（MRS）
-# 广告规则全部直接 REJECT，低内存、高效率
 # ================================================================
 
 # -------- 订阅绑定锚点（多订阅只需在此追加名称，例如 [Airport1, Airport2]）--------
 proxy-use: &proxy_use
   - Airport1
 
+# 订阅源过滤锚点（在拉取阶段提前过滤机场提示信息节点，兼容 Concord 原生 Rust 正则）
+provider-common: &provider_common
+  type: http
+  interval: 86400
+  proxy: DIRECT
+  exclude-filter: "(?i)到期|流量|官网|网站|网址|重置|过期|剩余|套餐|续费|群|客服|工单|通知|更新|邀请|返利|expire|traffic|reset|remaining"
+  health-check:
+    enable: true
+    url: "https://www.gstatic.com/generate_204"
+    interval: 300
+    lazy: true
+    expected-status: 204
+
 # -------- 机场订阅 --------
 proxy-providers:
   Airport1:
-    type: http
+    <<: *provider_common
     url: "https://你的订阅链接1"        # 替换为真实订阅链接
     path: ./providers/airport1.yaml
-    interval: 86400
-    health-check:
-      enable: true
-      url: "https://www.gstatic.com/generate_204"
-      interval: 300
-      lazy: true
-    proxy: DIRECT
 
-  # 如需添加第二个机场订阅，取消下方注释，并在顶部 proxy-use 中添加 Airport2
+  # 如需添加第二个机场订阅，取消下方注释，并在顶部 proxy-use 中追加 Airport2
   # Airport2:
-  #   type: http
+  #   <<: *provider_common
   #   url: "https://你的订阅链接2"
   #   path: ./providers/airport2.yaml
-  #   interval: 86400
-  #   health-check:
-  #     enable: true
-  #     url: "https://www.gstatic.com/generate_204"
-  #     interval: 300
-  #     lazy: true
-  #   proxy: DIRECT
 
 # -------- 基础代理 --------
 proxies:
@@ -55,6 +54,12 @@ profile:
   store-selected: true
   store-fake-ip: true
 
+# -------- Hosts 引导 --------
+hosts:
+  dns.alidns.com: ['223.5.5.5', '223.6.6.6']
+  doh.pub: ['1.12.12.12', '120.53.53.53']
+  'services.googleapis.cn': ['services.googleapis.com']
+
 # -------- 流量嗅探 --------
 sniffer:
   enable: true
@@ -72,9 +77,19 @@ sniffer:
   skip-domain:
     - "Mijia Cloud"
     - "+.push.apple.com"
+  skip-dst-address:
+    - 127.0.0.0/8
+    - 10.0.0.0/8
+    - 172.16.0.0/12
+    - 192.168.0.0/16
+    - 169.254.0.0/16
+    - 100.64.0.0/10
+    - ::1/128
+    - fc00::/7
+    - fe80::/10
 
 # -------- TUN 模式 --------
-# 注：FlClash v0.9.6+ Concord 内核使用内置 Rust TUN 栈，stack 参数仅为兼容旧版 Mihomo 保留（Concord 会静默忽略）
+# 注：FlClash v0.9.6+ Concord 内核使用内置 Rust TUN 栈，stack 参数仅为兼容 Mihomo 保留（Concord 会静默忽略）
 tun:
   enable: true
   stack: mixed
@@ -83,9 +98,11 @@ tun:
   auto-detect-interface: true
 
 # -------- DNS 防泄漏 --------
-# 注：在 FlClash v0.9+ 中，请将「网络 -> DNS 覆写项」留空，以免覆写本配置的防泄漏 DNS 方案
+# 注：在 FlClash v0.9+ 中，请将「网络 -> DNS 覆写项」留空；BettBox 请关闭「覆写 DNS」
 dns:
   enable: true
+  use-hosts: true
+  use-system-hosts: true
   cache-algorithm: arc
   listen: 0.0.0.0:1053
   ipv6: false
@@ -97,8 +114,12 @@ dns:
     - https://223.5.5.5/dns-query
     - https://1.12.12.12/dns-query
   proxy-server-nameserver:
-    - https://dns.alidns.com/dns-query
-    - https://doh.pub/dns-query
+    - https://dns.alidns.com/dns-query#DIRECT
+    - https://doh.pub/dns-query#DIRECT
+  # 若有私有机场 DoH，可取消注释并按节点域名配置（切勿上传含私有 token 的配置到公开仓库）：
+  # proxy-server-nameserver-policy:
+  #   '+.你的节点域名':
+  #     - 'https://你的私有DoH/dns-query/你的token#DIRECT'
   direct-nameserver:
     - https://dns.alidns.com/dns-query
     - https://doh.pub/dns-query
@@ -108,6 +129,8 @@ dns:
   fake-ip-filter:
     - "+.lan"
     - "+.local"
+    - "+.msftconnecttest.com"
+    - "+.msftncsi.com"
     - "rule-set:fakeipfilter_domain"
 
 # -------- 策略组模板锚点 --------
@@ -133,19 +156,28 @@ group-anchor: &group_anchor
   select_nodes: &select_nodes
     type: select
     use: *proxy_use
+    empty-fallback: REJECT
     exclude-type: "direct|reject"
   fallback_nodes: &fallback_nodes
     type: fallback
     use: *proxy_use
     url: "https://www.gstatic.com/generate_204"
+    expected-status: 204
     interval: 300
+    timeout: 5000
+    max-failed-times: 3
+    empty-fallback: REJECT
     lazy: true
     exclude-type: "direct|reject"
   url_test_nodes: &url_test_nodes
     type: url-test
     use: *proxy_use
     url: "https://www.gstatic.com/generate_204"
+    expected-status: 204
     interval: 300
+    timeout: 5000
+    max-failed-times: 2
+    empty-fallback: REJECT
     tolerance: 20
     lazy: true
     exclude-type: "direct|reject"
@@ -153,40 +185,40 @@ group-anchor: &group_anchor
 # -------- 策略组 --------
 # 所有节点池均显式使用 use 绑定 proxy-providers，并使用标准 filter + exclude-filter（适配 Concord 原生 Rust 正则引擎）
 proxy-groups:
-  - {name: 🚀 默认代理, type: select, proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}
+  - {name: 🚀 默认代理, type: select, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg", proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}
 
   # 服务专属
-  - {name: 📹 YouTube, type: select, proxies: *service_proxies}
-  - {name: 🍀 Google, type: select, proxies: *service_proxies}
-  - {name: 🤖 ChatGPT, type: select, proxies: *service_proxies}
-  - {name: 👨🏿‍💻 GitHub, type: select, proxies: *service_proxies}
-  - {name: 🐬 OneDrive, type: select, proxies: *service_proxies}
-  - {name: 🪟 Microsoft, type: select, proxies: *service_proxies}
-  - {name: 🎵 TikTok, type: select, proxies: *service_proxies}
-  - {name: 📲 Telegram, type: select, proxies: *service_proxies}
-  - {name: 🎥 NETFLIX, type: select, proxies: *service_proxies}
-  - {name: 💶 PayPal, type: select, proxies: *service_proxies}
-  - {name: 🐟 漏网之鱼, type: select, proxies: [🚀 默认代理, 🔯 美国故转, 🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, ♻️ 美国自动, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}
+  - {name: 📹 YouTube, type: select, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/YouTube.svg", proxies: *service_proxies}
+  - {name: 🍀 Google, type: select, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Google.svg", proxies: *service_proxies}
+  - {name: 🤖 ChatGPT, type: select, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/OpenAI.svg", proxies: *service_proxies}
+  - {name: 👨🏿‍💻 GitHub, type: select, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/GitHub.svg", proxies: *service_proxies}
+  - {name: 🐬 OneDrive, type: select, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Microsoft.svg", proxies: *service_proxies}
+  - {name: 🪟 Microsoft, type: select, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Microsoft.svg", proxies: *service_proxies}
+  - {name: 🎵 TikTok, type: select, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/TikTok.svg", proxies: *service_proxies}
+  - {name: 📲 Telegram, type: select, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Telegram.svg", proxies: *service_proxies}
+  - {name: 🎥 NETFLIX, type: select, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Netflix.svg", proxies: *service_proxies}
+  - {name: 💶 PayPal, type: select, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/PayPal.svg", proxies: *service_proxies}
+  - {name: 🐟 漏网之鱼, type: select, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Stack.svg", proxies: [🚀 默认代理, 🔯 美国故转, 🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, ♻️ 美国自动, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}
 
   # 地域节点池
-  - {<<: *select_nodes, name: 🇭🇰 香港节点, filter: "(?i)港|hk|hongkong|hong kong", exclude-filter: "(?i)台|日|韩|新|美|到期|流量|官网|重置|过期|剩余|套餐"}
-  - {<<: *select_nodes, name: 🇯🇵 日本节点, filter: "(?i)日|jp|japan|东京|大阪", exclude-filter: "(?i)港|台|韩|新|美|到期|流量|官网|重置|过期|剩余|套餐"}
-  - {<<: *select_nodes, name: 🇸🇬 狮城节点, filter: "(?i)新加坡|坡|狮城|sg|singapore", exclude-filter: "(?i)港|台|日|韩|美|到期|流量|官网|重置|过期|剩余|套餐"}
-  - {<<: *select_nodes, name: 🇺🇲 美国节点, filter: "(?i)美|us|united states|america|洛杉矶|硅谷|西雅图", exclude-filter: "(?i)港|台|日|韩|新|到期|流量|官网|重置|过期|剩余|套餐"}
+  - {<<: *select_nodes, name: 🇭🇰 香港节点, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg", filter: "(?i)港|hk|hongkong|hong kong|🇭🇰", exclude-filter: "(?i)台|日|韩|新|美"}
+  - {<<: *select_nodes, name: 🇯🇵 日本节点, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg", filter: "(?i)日|jp|japan|东京|大阪|🇯🇵", exclude-filter: "(?i)港|台|韩|新|美"}
+  - {<<: *select_nodes, name: 🇸🇬 狮城节点, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Singapore.svg", filter: "(?i)新加坡|坡|狮城|sg|singapore|🇸🇬", exclude-filter: "(?i)港|台|日|韩|美"}
+  - {<<: *select_nodes, name: 🇺🇲 美国节点, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg", filter: "(?i)美|us|united states|america|洛杉矶|硅谷|西雅图|🇺🇸|🇺🇲", exclude-filter: "(?i)港|台|日|韩|新"}
 
   # 故障转移
-  - {<<: *fallback_nodes, name: 🔯 香港故转, filter: "(?i)港|hk|hongkong|hong kong", exclude-filter: "(?i)台|日|韩|新|美|到期|流量|官网|重置|过期|剩余|套餐"}
-  - {<<: *fallback_nodes, name: 🔯 日本故转, filter: "(?i)日|jp|japan|东京|大阪", exclude-filter: "(?i)港|台|韩|新|美|到期|流量|官网|重置|过期|剩余|套餐"}
-  - {<<: *fallback_nodes, name: 🔯 狮城故转, filter: "(?i)新加坡|坡|狮城|sg|singapore", exclude-filter: "(?i)港|台|日|韩|美|到期|流量|官网|重置|过期|剩余|套餐"}
-  - {<<: *fallback_nodes, name: 🔯 美国故转, filter: "(?i)美|us|united states|america|洛杉矶|硅谷|西雅图", exclude-filter: "(?i)港|台|日|韩|新|到期|流量|官网|重置|过期|剩余|套餐"}
+  - {<<: *fallback_nodes, name: 🔯 香港故转, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg", filter: "(?i)港|hk|hongkong|hong kong|🇭🇰", exclude-filter: "(?i)台|日|韩|新|美"}
+  - {<<: *fallback_nodes, name: 🔯 日本故转, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg", filter: "(?i)日|jp|japan|东京|大阪|🇯🇵", exclude-filter: "(?i)港|台|韩|新|美"}
+  - {<<: *fallback_nodes, name: 🔯 狮城故转, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Singapore.svg", filter: "(?i)新加坡|坡|狮城|sg|singapore|🇸🇬", exclude-filter: "(?i)港|台|日|韩|美"}
+  - {<<: *fallback_nodes, name: 🔯 美国故转, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg", filter: "(?i)美|us|united states|america|洛杉矶|硅谷|西雅图|🇺🇸|🇺🇲", exclude-filter: "(?i)港|台|日|韩|新"}
 
   # 自动测速
-  - {<<: *url_test_nodes, name: ♻️ 香港自动, filter: "(?i)港|hk|hongkong|hong kong", exclude-filter: "(?i)台|日|韩|新|美|到期|流量|官网|重置|过期|剩余|套餐"}
-  - {<<: *url_test_nodes, name: ♻️ 日本自动, filter: "(?i)日|jp|japan|东京|大阪", exclude-filter: "(?i)港|台|韩|新|美|到期|流量|官网|重置|过期|剩余|套餐"}
-  - {<<: *url_test_nodes, name: ♻️ 狮城自动, filter: "(?i)新加坡|坡|狮城|sg|singapore", exclude-filter: "(?i)港|台|日|韩|美|到期|流量|官网|重置|过期|剩余|套餐"}
-  - {<<: *url_test_nodes, name: ♻️ 美国自动, filter: "(?i)美|us|united states|america|洛杉矶|硅谷|西雅图", exclude-filter: "(?i)港|台|日|韩|新|到期|流量|官网|重置|过期|剩余|套餐"}
-  - {<<: *url_test_nodes, name: ♻️ 自动选择, exclude-filter: "(?i)直连|拒绝|到期|流量|官网|重置|过期|剩余|套餐"}
-  - {<<: *select_nodes, name: 🌐 全部节点, exclude-filter: "(?i)直连|拒绝|到期|流量|官网|重置|过期|剩余|套餐"}
+  - {<<: *url_test_nodes, name: ♻️ 香港自动, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg", filter: "(?i)港|hk|hongkong|hong kong|🇭🇰", exclude-filter: "(?i)台|日|韩|新|美"}
+  - {<<: *url_test_nodes, name: ♻️ 日本自动, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg", filter: "(?i)日|jp|japan|东京|大阪|🇯🇵", exclude-filter: "(?i)港|台|韩|新|美"}
+  - {<<: *url_test_nodes, name: ♻️ 狮城自动, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Singapore.svg", filter: "(?i)新加坡|坡|狮城|sg|singapore|🇸🇬", exclude-filter: "(?i)港|台|日|韩|美"}
+  - {<<: *url_test_nodes, name: ♻️ 美国自动, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg", filter: "(?i)美|us|united states|america|洛杉矶|硅谷|西雅图|🇺🇸|🇺🇲", exclude-filter: "(?i)港|台|日|韩|新"}
+  - {<<: *url_test_nodes, name: ♻️ 自动选择, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg", exclude-filter: "(?i)直连|拒绝"}
+  - {<<: *select_nodes, name: 🌐 全部节点, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg", exclude-filter: "(?i)直连|拒绝"}
 
 # -------- 分流规则（广告永远在最前）--------
 rules:
@@ -196,6 +228,9 @@ rules:
   - RULE-SET,AWAvenue,REJECT
   # 如需启用自定义广告规则，取消下方注释并同时取消 rule-providers 中 my_custom_ad 的注释
   # - RULE-SET,my_custom_ad,REJECT
+
+  # 可选：屏蔽境外 UDP 443（QUIC），减少部分节点的 QUIC 断流问题
+  # - AND,((NETWORK,UDP),(DST-PORT,443),(NOT,((OR,((RULE-SET,cn_domain),(RULE-SET,private_domain),(RULE-SET,private_ip,no-resolve),(RULE-SET,cn_ip,no-resolve)))))),REJECT
 
   # 局域网与私有地址
   - RULE-SET,private_ip,直连,no-resolve
