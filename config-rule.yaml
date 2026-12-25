@@ -1,6 +1,6 @@
 # ================================================================
-# FlClash & BettBox 轻量分流配置 - 防泄露 + 三重广告拦截
-# 适配最新 FlClash（v0.9.6+ Concord Rust 内核）与 Mihomo 1.19+
+# FlClash / BettBox / OpenClash 轻量分流配置 - 防泄露 + 三重广告拦截
+# 适配 FlClash（v0.9.6+ Concord Rust 内核）、BettBox、OpenClash 与 Mihomo 1.19+
 # 广告规则：OISD Small + AdGuard DNS Filter + AWAvenue-Ads-Rule（MRS）
 # ================================================================
 
@@ -26,13 +26,13 @@ proxy-providers:
   Airport1:
     <<: *provider_common
     url: "https://你的订阅链接1"        # 替换为真实订阅链接
-    path: ./providers/airport1.yaml
+    path: ./proxy_provider/airport1.yaml
 
   # 如需添加第二个机场订阅，取消下方注释，并在顶部 proxy-use 中追加 Airport2
   # Airport2:
   #   <<: *provider_common
   #   url: "https://你的订阅链接2"
-  #   path: ./providers/airport2.yaml
+  #   path: ./proxy_provider/airport2.yaml
 
 # -------- 基础代理 --------
 proxies:
@@ -114,8 +114,8 @@ dns:
     - https://223.5.5.5/dns-query
     - https://1.12.12.12/dns-query
   proxy-server-nameserver:
-    - https://dns.alidns.com/dns-query#DIRECT
-    - https://doh.pub/dns-query#DIRECT
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
   # 若有私有机场 DoH，可取消注释并按节点域名配置（切勿上传含私有 token 的配置到公开仓库）：
   # proxy-server-nameserver-policy:
   #   '+.你的节点域名':

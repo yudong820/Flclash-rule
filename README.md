@@ -1,6 +1,6 @@
-# 📱 FlClash 防泄露 + 广告拦截配置
+# 📱 FlClash / BettBox / OpenClash 防泄露 + 广告拦截配置
 
-适用于最新 **FlClash（v0.9.6+ Concord Rust 内核）**，同时向下兼容 **Mihomo（Clash.Meta v1.19+）** 的完整分流配置仓库。提供**轻量通用版**与**进阶多场景版**两套配置，支持多订阅聚合、地区自动分组、服务专属策略组、DNS 防泄露以及高效广告拦截。
+适用于最新 **FlClash（v0.9.6+ Concord Rust 内核）**、**BettBox**、**OpenClash（OpenWrt 软路由 / 旁路由）**，同时兼容 **Mihomo（Clash.Meta v1.19+）** 的完整分流配置仓库。提供**轻量通用版**与**进阶多场景版**两套配置，支持多订阅聚合、地区自动分组、服务专属策略组、DNS 防泄露以及高效广告拦截。
 
 ---
 
@@ -8,10 +8,13 @@
 
 | 文件 | 类型 / 适用场景 | 核心特点 |
 | :--- | :--- | :--- |
-| **`config-rule.yaml`** | 静态配置 · 日常轻量推荐 | 显式 `use` 绑定订阅、原生 Rust 正则、三重广告直拒（OISD + AdGuard + AWAvenue MRS）、零废弃键告警，兼容 Concord & Mihomo |
+| **`config-rule.yaml`** | 静态配置 · 日常轻量推荐 | 显式 `use` 绑定订阅、原生 Rust 正则、三重广告直拒（OISD + AdGuard + AWAvenue MRS）、零废弃键告警，兼容 Concord / BettBox / OpenClash / Mihomo |
 | **`Chunlion_7_Gemini.yaml`** | 静态配置 · 进阶多场景 / 旁路由 | 6 地区自动测速 + 低/高倍率/家宽节点自动分类、WebRTC 防泄露、Tailscale 直连、VoWiFi / Emby / Steam / Crypto 细分、全量 `.mrs` 规则集 + 图标（已去敏） |
-| **`scripts/config-rule.js`** | **拓展脚本 · FlClash & BettBox** | 对应 `config-rule.yaml` 的覆写脚本，直接作用于机场订阅，原生支持 BettBox 图形化开关与图标、保留节点私有 DNS、支持 Concord `smart` 开关 |
-| **`scripts/Chunlion_7_Gemini.js`** | **拓展脚本 · FlClash & BettBox** | 对应 `Chunlion_7_Gemini.yaml` 的覆写脚本，保留倍率/家宽/WebRTC/Tailscale/全量 MRS 规则，同时移除 Concord 告警键并支持 BettBox 可视化开关 |
+| **`scripts/config-rule.js`** | **拓展脚本 · FlClash & BettBox** | 对应 `config-rule.yaml` 的覆写脚本，直接作用于机场订阅，原生支持 BettBox 图形化开关与图标、自动保留合并订阅私有 DoH、支持 Concord `smart` 开关 |
+| **`scripts/Chunlion_7_Gemini.js`** | **拓展脚本 · FlClash & BettBox** | 对应 `Chunlion_7_Gemini.yaml` 的覆写脚本，保留倍率/家宽/WebRTC/Tailscale/全量 MRS 规则，自动保留合并订阅私有 DoH，支持 BettBox 可视化开关 |
+| **`openclash/config-rule.conf`** | **覆写模块 · OpenClash（模板一键模式）** | OpenClash 官方三段式覆写模块，自动配置推荐插件参数 + 定时拉取 `config-rule.yaml` + 通过参数 `SUB_URL1` 注入订阅并显示流量 |
+| **`openclash/Chunlion_7_Gemini.conf`** | **覆写模块 · OpenClash（模板一键模式）** | 对应 `Chunlion_7_Gemini.yaml` 的 OpenClash 覆写模块，自动放行 VoWiFi ePDG 大陆绕过例外与路由器 NTP 校时 |
+| **`openclash/config-rule-overwrite.conf`** | **覆写模块 · OpenClash（现有订阅纯覆写）** | 不替换现有配置文件，直接套用在已有的 OpenClash 机场订阅上，自动归类节点 + 三重去广告 + 防泄露 DNS（保留原订阅节点与私有 DoH） |
 | **`my-ad.yaml`** | 自定义广告规则（可选） | Classical YAML 格式个人补充广告规则，按需在 `config-rule.yaml` 中取消注释启用 |
 
 ---
@@ -98,6 +101,46 @@
 
 打开 FlClash / BettBox → **配置** → **导入（URL）**，粘贴上方直链导入并激活，再按步骤 3 替换机场订阅链接。
 
+#### 方式 C：OpenClash（OpenWrt 软路由 / 旁路由）覆写模块
+> OpenClash 使用原生三段式覆写模块（`[General]` / `[Overwrite]` / `[YAML]`），**不支持 `.js` 脚本**。请通过以下入口导入 `.conf` 模块：
+
+**操作路径**：
+1. 打开 OpenClash **运行状态页**，点击顶部的 **「覆写模块」按钮**（与启动/重启并列，非菜单中的「覆写设置」）；
+2. 在弹出的编辑器左侧底部点击 **「+ 添加新模块」→「订阅链接」**（也可下载 `.conf` 文件通过「本地模块」上传）；
+3. 粘贴下方对应模块的 Raw 或 jsDelivr 链接，**匹配配置文件**填写 `all`；
+4. 若使用**模板一键模式**，在模块 **参数（`param`）** 中填写 `SUB_URL1=https://你的机场订阅链接`；若使用**纯覆写模式**，参数留空即可；
+5. 保存后在左侧列表**打开该模块的启用开关**，最后点击运行状态页的 **「重启」按钮** 生效（仅重载防火墙不会重跑覆写模块）。
+
+- **轻量版 · 模板一键模式（`openclash/config-rule.conf`）**：
+  - GitHub Raw 直链：
+    ```text
+    https://raw.githubusercontent.com/yudong820/Flclash-rule/main/openclash/config-rule.conf
+    ```
+  - jsDelivr 加速链接：
+    ```text
+    https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/openclash/config-rule.conf
+    ```
+- **进阶版 · 模板一键模式（`openclash/Chunlion_7_Gemini.conf`）**：
+  - GitHub Raw 直链：
+    ```text
+    https://raw.githubusercontent.com/yudong820/Flclash-rule/main/openclash/Chunlion_7_Gemini.conf
+    ```
+  - jsDelivr 加速链接：
+    ```text
+    https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/openclash/Chunlion_7_Gemini.conf
+    ```
+- **轻量版 · 现有订阅纯覆写模式（`openclash/config-rule-overwrite.conf`，不替换原订阅文件）**：
+  - GitHub Raw 直链：
+    ```text
+    https://raw.githubusercontent.com/yudong820/Flclash-rule/main/openclash/config-rule-overwrite.conf
+    ```
+  - jsDelivr 加速链接：
+    ```text
+    https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/openclash/config-rule-overwrite.conf
+    ```
+
+> 也可以直接在 OpenClash **配置管理** 中上传 `config-rule.yaml` 或 `Chunlion_7_Gemini.yaml`（已通过 OpenClash 上传预检、对齐 `./proxy_provider/` 路径，并规避了 `yml_change.sh` 对 `#DIRECT` 的误判）。
+
 ### 3️⃣ 填写机场订阅链接
 - **使用 `config-rule.yaml`**：
   编辑 `proxy-providers` 下的 `Airport1.url`，填入您的真实订阅链接：
@@ -168,6 +211,7 @@ FlClash v0.9.6+ 的 Concord 内核原生支持 `type: smart` 智能选路（结�
 ### 客户端、内核与面板
 - [concord-net/FlClash](https://github.com/concord-net/FlClash) — 多平台代理客户端（原 `chen08209/FlClash`）
 - [appshubcc/Bettbox](https://github.com/appshubcc/Bettbox) — 跨平台 Mihomo 网络工具箱（脚本 UI 可视化开关规范参考）
+- [vernesong/OpenClash](https://github.com/vernesong/OpenClash) — OpenWrt 平台 Clash/Mihomo 代理插件（覆写模块与运行脚本适配参考）
 - [concord-net/concord](https://github.com/concord-net/concord) — FlClash v0.9.6+ 内置的高性能 Rust 代理内核
 - [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) — Clash.Meta / Mihomo 代理内核
 - [Zephyruso/zashboard](https://github.com/Zephyruso/zashboard) — 现代 Web 控制面板
