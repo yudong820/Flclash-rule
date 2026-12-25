@@ -64,9 +64,39 @@ const ruleOptionsEnable = {
   启用自动测速组: true,
   过滤非地区节点: true,
   屏蔽境外QUIC: false,
+  启用链式家宽落地: false, // 开启后请在下方 HOME_CHAIN_CONFIG 填入家宽节点、家宽订阅或节点名关键词
   启用Concord智能选路: false, // 仅 FlClash v0.9.6+ Concord 内核可用（开启后自动测速组使用 type: smart）
   覆盖DNS配置: true,
   覆盖嗅探配置: true,
+};
+
+// ================================================================
+// 可选：链式家宽落地配置（需将上方「启用链式家宽落地」设为 true）
+// 流量路径：本机 → 🚀 前置中转（机场节点） → 🏠 链式家宽落地 → 目标网站
+// 支持三种接入方式（可任选其一或混用）；切勿将真实账号密码或订阅链接提交到公开仓库！
+// ================================================================
+const HOME_CHAIN_CONFIG = {
+  frontGroupName: '🚀 前置中转',
+  landingGroupName: '🏠 链式家宽落地',
+  // 方式 A：单条或多条静态家宽（支持 socks5 / http / ss / trojan / vless / vmess 等标准 Clash 节点）
+  // 取消下方注释并替换为真实 IP、端口、账号密码即可：
+  nodes: [
+    // {
+    //   name: '🏠 美国静态家宽',
+    //   type: 'socks5',          // 或 'http' / 'ss' / 'trojan' / 'vless' / 'vmess'
+    //   server: '1.2.3.4',
+    //   port: 10808,
+    //   username: '你的账号',     // 无密码时可删除 username 与 password 两行
+    //   password: '你的密码',
+    //   udp: false,              // 家宽商明确支持 UDP 再改为 true
+    // },
+  ],
+  // 方式 B：整份家宽订阅链接（通过 proxy-providers 自动套上前置中转）
+  providerUrl: '',
+  providerName: 'HomeIP_Landing',
+  providerPrefix: '🏠家宽落地 ',
+  // 方式 C：若家宽节点已存在当前订阅或 BettBox 合并订阅中，填节点名正则关键词（如 '静态家宽|住宅IP'）自动抽离并套上前置中转
+  matchExistingPattern: '',
 };
 
 const TEST_URL = 'https://www.gstatic.com/generate_204';
@@ -138,6 +168,7 @@ const serviceConfigs = [].concat(
   REGION_DEFS.map((r) => ({ name: r.optKey, icon: r.icon })),
   [
     { name: '广告拦截', icon: `${ICON_BASE}AdBlock.svg` },
+    { name: '启用链式家宽落地', icon: `${ICON_BASE}Home.svg` },
     { name: '启用自动测速组', icon: `${ICON_BASE}Auto.svg` },
     { name: '启用故障转移组', icon: `${ICON_BASE}Static.svg` },
     { name: '启用Concord智能选路', icon: `${ICON_BASE}Smart.svg` },
@@ -516,6 +547,106 @@ function mergeNodeDnsAndHosts(config, activeProxies) {
   return { proxyServerPolicy, privateServers, extraFakeIpFilter, mergedHosts };
 }
 
+function prepareHomeChain(config, cleanProxies, reservedNames) {
+  const cfg = HOME_CHAIN_CONFIG || {};
+  const frontGroupName = cfg.frontGroupName || '🚀 前置中转';
+  const landingGroupName = cfg.landingGroupName || '🏠 链式家宽落地';
+  const result = {
+    active: false,
+    frontGroupName,
+    landingGroupName,
+    extraChainProxies: [],
+    landingNodeNames: [],
+    hasChainProvider: false,
+    providerName: cfg.providerName || 'HomeIP_Landing',
+    remainingProxies: cleanProxies,
+  };
+
+  if (!ruleOptionsEnable.启用链式家宽落地) {
+    return result;
+  }
+
+  const usedNames = new Set(reservedNames);
+  for (let i = 0; i < cleanProxies.length; i++) usedNames.add(cleanProxies[i].name);
+
+  // 方式 C：从现有订阅节点中按关键词抽离家宽落地节点（同时从前置池剔除，杜绝闭环死锁）
+  const patternStr = typeof cfg.matchExistingPattern === 'string' ? cfg.matchExistingPattern.trim() : '';
+  if (patternStr) {
+    let matchRe = null;
+    try {
+      matchRe = new RegExp(patternStr, 'i');
+    } catch (_err) {
+      matchRe = null;
+    }
+    if (matchRe) {
+      const rest = [];
+      for (let i = 0; i < cleanProxies.length; i++) {
+        const p = cleanProxies[i];
+        if (matchRe.test(p.name)) {
+          const cloned = Object.assign({}, p, { 'dialer-proxy': frontGroupName });
+          result.extraChainProxies.push(cloned);
+          result.landingNodeNames.push(cloned.name);
+        } else {
+          rest.push(p);
+        }
+      }
+      result.remainingProxies = rest;
+    }
+  }
+
+  // 方式 A：静态家宽节点（SOCKS5 / HTTP / SS / Trojan / VLESS / VMess 等）
+  if (Array.isArray(cfg.nodes)) {
+    for (let i = 0; i < cfg.nodes.length; i++) {
+      const raw = cfg.nodes[i];
+      if (!raw || typeof raw !== 'object' || !raw.type || !raw.server || !raw.port) continue;
+      let nodeName = cleanName(raw.name || `🏠 家宽落地 ${i + 1}`);
+      if (!nodeName) nodeName = `🏠 家宽落地 ${i + 1}`;
+      if (usedNames.has(nodeName)) {
+        let seq = 2;
+        while (usedNames.has(`${nodeName} #${seq}`)) seq += 1;
+        nodeName = `${nodeName} #${seq}`;
+      }
+      usedNames.add(nodeName);
+      const node = Object.assign({}, raw, {
+        name: nodeName,
+        'dialer-proxy': raw['dialer-proxy'] || frontGroupName,
+      });
+      result.extraChainProxies.push(node);
+      result.landingNodeNames.push(nodeName);
+    }
+  }
+
+  // 方式 B：整份家宽订阅链接（proxy-providers）
+  const pUrl = typeof cfg.providerUrl === 'string' ? cfg.providerUrl.trim() : '';
+  if (/^https?:\/\//i.test(pUrl)) {
+    if (!config['proxy-providers'] || typeof config['proxy-providers'] !== 'object') {
+      config['proxy-providers'] = {};
+    }
+    config['proxy-providers'][result.providerName] = {
+      type: 'http',
+      url: pUrl,
+      interval: 86400,
+      proxy: 'DIRECT',
+      'exclude-filter': `(?i)${INFO_NODE_FILTER}`,
+      override: {
+        'additional-prefix': cfg.providerPrefix || '🏠家宽落地 ',
+        'dialer-proxy': frontGroupName,
+      },
+      'health-check': {
+        enable: true,
+        url: TEST_URL,
+        interval: 600,
+        lazy: true,
+        'expected-status': '204',
+      },
+    };
+    result.hasChainProvider = true;
+  }
+
+  result.active = result.landingNodeNames.length > 0 || result.hasChainProvider;
+  return result;
+}
+
 function main(config) {
   if (!config || typeof config !== 'object') {
     return config;
@@ -540,6 +671,8 @@ function main(config) {
     '🐟 漏网之鱼',
     '♻️ 自动选择',
     '🌐 全部节点',
+    HOME_CHAIN_CONFIG.frontGroupName,
+    HOME_CHAIN_CONFIG.landingGroupName,
   ]);
   for (let i = 0; i < SERVICE_DEFS.length; i++) reservedNames.add(SERVICE_DEFS[i].name);
   for (let i = 0; i < REGION_DEFS.length; i++) {
@@ -552,15 +685,17 @@ function main(config) {
     config['proxy-providers'] && typeof config['proxy-providers'] === 'object'
       ? Object.keys(config['proxy-providers'])
       : [];
-  const cleanProxies = sanitizeProxies(config, reservedNames);
+  const rawCleanProxies = sanitizeProxies(config, reservedNames);
+  const homeChain = prepareHomeChain(config, rawCleanProxies, reservedNames);
+  const cleanProxies = homeChain.remainingProxies;
   const allNodeNames = cleanProxies.map((p) => p.name);
 
   if (allNodeNames.length === 0 && providerNames.length === 0) {
     return config;
   }
 
-  // 追加「直连」出站供策略组与规则引用
-  config.proxies = cleanProxies.concat([{ name: '直连', type: 'direct' }]);
+  // 追加「直连」出站及链式家宽落地节点（家宽节点不放入前置池，杜绝循环死锁）
+  config.proxies = cleanProxies.concat(homeChain.extraChainProxies, [{ name: '直连', type: 'direct' }]);
 
   // 3. 安全通用选项（不覆盖客户端托管的端口、allow-lan、external-controller 与 TUN 栈）
   config['unified-delay'] = true;
@@ -594,7 +729,7 @@ function main(config) {
 
   // 5. DNS 防泄露配置（保留 BettBox x-node-dns 及订阅私有节点 DNS/hosts，不抢占 dns.listen 端口）
   const { proxyServerPolicy, privateServers, extraFakeIpFilter, mergedHosts } =
-    mergeNodeDnsAndHosts(config, cleanProxies);
+    mergeNodeDnsAndHosts(config, rawCleanProxies);
   if (Object.keys(mergedHosts).length > 0) {
     config.hosts = mergedHosts;
   }
@@ -761,7 +896,33 @@ function main(config) {
       ['🌐 全部节点', '直连']
     )
   );
+  if (homeChain.active) {
+    defaultProxyChoices.splice(1, 0, homeChain.landingGroupName);
+    serviceProxyChoices.splice(1, 0, homeChain.landingGroupName);
+  }
   const finalChoices = uniqueList(['🚀 默认代理'].concat(serviceProxyChoices));
+
+  const homeChainGroups = [];
+  if (homeChain.active) {
+    const landingGroup = {
+      name: homeChain.landingGroupName,
+      type: 'select',
+      icon: `${ICON_BASE}Home.svg`,
+    };
+    if (homeChain.landingNodeNames.length > 0) landingGroup.proxies = homeChain.landingNodeNames;
+    if (homeChain.hasChainProvider) landingGroup.use = [homeChain.providerName];
+
+    const frontCandidates = uniqueList(
+      [].concat(autoNames, fallbackNames, ['♻️ 自动选择'], selectNames, ['🌐 全部节点'])
+    );
+    const frontGroup = {
+      name: homeChain.frontGroupName,
+      type: 'select',
+      proxies: frontCandidates,
+      icon: `${ICON_BASE}Proxy.svg`,
+    };
+    homeChainGroups.push(landingGroup, frontGroup);
+  }
 
   const serviceGroups = [];
   if (!minimalMode) {
@@ -786,6 +947,7 @@ function main(config) {
         icon: `${ICON_BASE}Proxy.svg`,
       },
     ],
+    homeChainGroups,
     serviceGroups,
     [
       {
