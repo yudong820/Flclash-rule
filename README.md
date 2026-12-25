@@ -41,7 +41,19 @@
 ## 🚀 快速上手
 
 ### 1️⃣ 下载客户端
-- 从 [FlClash Releases](https://github.com/concord-net/FlClash/releases) 下载适合您设备的最新版本（Android 推荐 `arm64`，Windows/macOS/Linux 亦支持）。
+
+本项目支持所有基于 **Concord / Mihomo（Clash.Meta）** 内核的主流客户端，按设备选择合适的客户端下载即可：
+
+| 客户端 | 支持平台 | 支持导入本项目文件 | 官方下载 |
+| :--- | :--- | :--- | :--- |
+| **FlClash**（推荐） | Windows / macOS / Linux / Android（推荐 `arm64`） | `*.yaml`、`scripts/*.js`（原生 Concord 内核，支持 `smart`） | [FlClash Releases](https://github.com/concord-net/FlClash/releases) |
+| **BettBox**（推荐） | Windows / macOS / Linux / Android | `*.yaml`、`scripts/*.js`（原生可视化开关、图标与合并订阅私有 DoH） | [BettBox Releases](https://github.com/appshubcc/Bettbox/releases) |
+| **OpenClash**（软路由） | OpenWrt 路由 / 旁路由 | `openclash/*.conf` 覆写模块、`*.yaml` | [OpenClash Releases](https://github.com/vernesong/OpenClash/releases) |
+| **Clash Verge Rev** | Windows / macOS / Linux | `*.yaml`、`scripts/*.js`（扩展脚本 `main(config)` 通用） | [Clash Verge Rev Releases](https://github.com/clash-verge-rev/clash-verge-rev/releases) |
+| **Clash Party**（原 Mihomo Party） | Windows / macOS / Linux | `*.yaml`、`scripts/*.js`（覆写脚本 `main(config)` 通用） | [Clash Party Releases](https://github.com/mihomo-party-org/clash-party/releases) |
+| **Clash Meta for Android** | Android | `*.yaml` | [CMFA Releases](https://github.com/MetaCubeX/ClashMetaForAndroid/releases) |
+
+> 💡 **iOS / macOS 补充**：App Store 上的 **Stash** 等支持 Clash/Mihomo 规则集格式的客户端也可直接导入本项目的静态 `*.yaml` 配置文件（部分 Mihomo/Concord 专属字段会被客户端自动忽略）。
 
 ### 2️⃣ 导入配置文件或拓展脚本
 
