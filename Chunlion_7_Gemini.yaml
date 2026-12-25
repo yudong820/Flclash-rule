@@ -110,17 +110,17 @@ proxy-providers:
   Provider1:
     <<: *Anchor_PR
     url: 'https://你的订阅链接1'
-    path: ./proxy_provider/provider1.yaml
+    path: ./providers/provider1.yaml
     override: {additional-prefix: 'Provider1 '}
   # Provider2:
   #   <<: *Anchor_PR
   #   url: 'https://你的订阅链接2'
-  #   path: ./proxy_provider/provider2.yaml
+  #   path: ./providers/provider2.yaml
   #   override: {additional-prefix: 'Provider2 '}
   # Provider3:
   #   <<: *Anchor_PR
   #   url: 'https://你的订阅链接3'
-  #   path: ./proxy_provider/provider3.yaml
+  #   path: ./providers/provider3.yaml
   #   override: {additional-prefix: 'Provider3 '}
 
 # ── 核心配置 ──
@@ -251,8 +251,8 @@ dns:
     - 223.5.5.5
     - 119.29.29.29
   proxy-server-nameserver:
-    - 'https://dns.alidns.com/dns-query'
-    - 'https://doh.pub/dns-query'
+    - 'https://dns.alidns.com/dns-query#DIRECT'
+    - 'https://doh.pub/dns-query#DIRECT'
   # 如需为私有机场按节点域名配置私有 DoH，请仅在本机取消注释并填写：
   # proxy-server-nameserver-policy:
   #   '+.你的节点域名':
