@@ -163,23 +163,21 @@
 >   - Raw：`https://raw.githubusercontent.com/yudong820/Flclash-rule/main/openclash/Chunlion_7_Gemini.yaml`
 >   - jsDelivr：`https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/openclash/Chunlion_7_Gemini.yaml`
 
-### 3️⃣ 填写机场订阅链接
-- **使用 `config-rule.yaml`**：
-  编辑 `proxy-providers` 下的 `Airport1.url`，填入您的真实订阅链接：
+### 3️⃣ 填写机场订阅链接（支持任意自定义机场名、自由增删多订阅）
+所有静态 YAML 的节点策略组均已改用 `include-all-providers: true`（FlClash Concord、BettBox、OpenClash、Mihomo 全端原生支持），**且省略了 `path:` 由内核自动按名称/链接隔离缓存**：
+- 可以直接把 `Airport1` / `Provider1` 改成你自己的机场名，**复制整块即可无限追加多订阅**，不会出现 `'Provider1' not found` 或多个订阅写入同一缓存文件互相覆盖的问题：
   ```yaml
   proxy-providers:
-    Airport1:
-      type: http
+    你的机场A:
+      <<: *Anchor_PR     # config-rule.yaml 中为 *provider_common
       url: "https://你的订阅链接1"
+      override: {additional-prefix: "你的机场A "}
+    你的机场B:
+      <<: *Anchor_PR
+      url: "https://你的订阅链接2"
+      override: {additional-prefix: "你的机场B "}
   ```
-  如需多订阅，取消 `Airport2` 注释并在顶部 `proxy-use` 锚点追加：
-  ```yaml
-  proxy-use: &proxy_use
-    - Airport1
-    - Airport2
-  ```
-- **使用 `Chunlion_7_Gemini.yaml`**：
-  编辑 `proxy-providers` 下的 `Provider1` / `Provider2` / `Provider3`，将 `https://x.com` 等占位链接替换为您的订阅链接，不需要的条目直接注释或删除。
+- 如果你手工保留了 `path:` 字段，**切记每个机场必须填写不同的文件名**（例如 `./proxy_provider/a.yaml`、`./proxy_provider/b.yaml`），不要共用同一个 `provider1.yaml`。
 
 ### 4️⃣ 配套设置（FlClash v0.9+ 重要）
 - **保留配置 DNS 控制权**：在 FlClash v0.9+ 中，进入 **网络 → DNS 覆写项**，保持覆写项留空，避免覆盖配置文件自带的防泄露 DNS 方案。

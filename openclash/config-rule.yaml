@@ -21,18 +21,18 @@ provider-common: &provider_common
     lazy: true
     expected-status: 204
 
-# -------- 机场订阅（使用 include-all-providers 自动收录全部订阅，可自由改名或增删，不会报 not found）--------
+# -------- 机场订阅（使用 include-all-providers 自动收录全部订阅，可自由改名、复制增删；省略 path 由 OpenClash 自动按名称生成独立缓存 ./proxy_provider/<名称>，防止复制时互相覆盖）--------
 proxy-providers:
   Airport1:
     <<: *provider_common
     url: "https://你的订阅链接1"        # 替换为真实订阅链接
-    path: ./proxy_provider/airport1.yaml
+    override: {additional-prefix: "Airport1 "}
 
-  # 如需添加第二个机场订阅，直接取消下方注释并填入链接即可（名称可任意修改）
+  # 如需添加更多机场订阅，直接复制上方 4 行并修改名称、url 与 additional-prefix 即可（无需填写 path）：
   # Airport2:
   #   <<: *provider_common
   #   url: "https://你的订阅链接2"
-  #   path: ./proxy_provider/airport2.yaml
+  #   override: {additional-prefix: "Airport2 "}
 
 # -------- 基础代理 --------
 proxies:
