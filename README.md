@@ -43,9 +43,28 @@
 ### 2️⃣ 导入配置文件或拓展脚本
 
 #### 方式 A：使用拓展脚本（推荐，直接覆写机场订阅）
-无需手动把订阅链接填进 YAML，订阅更新后规则自动保留：
-- **轻量版脚本**：`scripts/config-rule.js`
-- **进阶版脚本**：`scripts/Chunlion_7_Gemini.js`
+无需手动把订阅链接填进 YAML，订阅更新后规则自动保留。
+
+> ⚠️ **注意**：在客户端「通过 URL 导入」时，**务必使用下方 Raw 原始直链**，切勿直接复制浏览器地址栏的 `github.com/.../blob/...` 网页链接（否则下载的是 HTML 网页，会报错 `unexpected token in expression: '<'`）。
+
+- **轻量版脚本（`scripts/config-rule.js`）**：
+  - GitHub Raw 直链：
+    ```text
+    https://raw.githubusercontent.com/yudong820/Flclash-rule/main/scripts/config-rule.js
+    ```
+  - jsDelivr 加速链接（若 GitHub Raw 访问慢）：
+    ```text
+    https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/scripts/config-rule.js
+    ```
+- **进阶版脚本（`scripts/Chunlion_7_Gemini.js`）**：
+  - GitHub Raw 直链：
+    ```text
+    https://raw.githubusercontent.com/yudong820/Flclash-rule/main/scripts/Chunlion_7_Gemini.js
+    ```
+  - jsDelivr 加速链接（若 GitHub Raw 访问慢）：
+    ```text
+    https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/scripts/Chunlion_7_Gemini.js
+    ```
 
 **FlClash 导入步骤**：
 1. 先正常添加并选中你的机场订阅；
