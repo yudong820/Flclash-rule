@@ -15,6 +15,8 @@
 | **`openclash/config-rule.conf`** | **覆写模块 · OpenClash（模板一键模式）** | OpenClash 官方三段式覆写模块，自动配置推荐插件参数 + 定时拉取 `config-rule.yaml` + 通过参数 `SUB_URL1` 注入订阅并显示流量 |
 | **`openclash/Chunlion_7_Gemini.conf`** | **覆写模块 · OpenClash（模板一键模式）** | 对应 `Chunlion_7_Gemini.yaml` 的 OpenClash 覆写模块，自动放行 VoWiFi ePDG 大陆绕过例外与路由器 NTP 校时 |
 | **`openclash/config-rule-overwrite.conf`** | **覆写模块 · OpenClash（现有订阅纯覆写）** | 不替换现有配置文件，直接套用在已有的 OpenClash 机场订阅上，自动归类节点 + 三重去广告 + 防泄露 DNS（保留原订阅节点与私有 DoH） |
+| **`openclash/Private_DoH.conf`** | **覆写模块 · OpenClash（私有 DoH 补充）** | 独立本地补充模块，按节点域名为私有机场单独配置 `proxy-server-nameserver-policy+`，避免多订阅或 `proxy-providers` 模式下节点 `timeout` |
+| **`openclash/Multi_Sub.conf`** | **覆写模块 · OpenClash（多订阅追加）** | 独立本地补充模块，通过 `proxy-groups*:` 自动将第 2/3 个机场订阅追加到全部地区与自动策略组，主模块远程更新不丢失 |
 | **`my-ad.yaml`** | 自定义广告规则（可选） | Classical YAML 格式个人补充广告规则，按需在 `config-rule.yaml` 中取消注释启用 |
 
 ---
