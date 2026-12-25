@@ -72,12 +72,31 @@
 3. 在 **网络 → DNS 覆写项** 中保持留空，重新应用即可。
 
 **BettBox 导入步骤**：
-1. 打开 **设置 → 高级设置 → 脚本 → 添加**，导入上述 `.js` 文件（保存后 BettBox 会自动识别 `Compatible_With_Bettbox` 与图标）；
+1. 打开 **设置 → 高级设置 → 脚本 → 添加**，通过上方 Raw / jsDelivr 链接导入 `.js` 文件（保存后 BettBox 会自动识别 `Compatible_With_Bettbox` 与图标）；
 2. 进入 **配置 → 选中订阅 → 覆写**，模式选 **脚本** 并勾选该脚本，即可在客户端 UI 中直接可视化开关各策略组与进阶功能；
-3. 在 **设置 → 网络** 中关闭 **覆写 DNS** 与 **追加系统 DNS**。
+3. 若机场订阅自带私有节点 DNS，可在 **DNS 设置** 中开启 **节点私有 DNS**（启用脚本后「覆写 DNS」会自动失效，无需改动）。
 
 #### 方式 B：直接导入静态 YAML 配置
-- 打开 FlClash → **配置** → **导入**，按需导入 `config-rule.yaml` 或 `Chunlion_7_Gemini.yaml`，选中并激活。
+- **轻量版配置（`config-rule.yaml`）**：
+  - GitHub Raw 直链：
+    ```text
+    https://raw.githubusercontent.com/yudong820/Flclash-rule/main/config-rule.yaml
+    ```
+  - jsDelivr 加速链接：
+    ```text
+    https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/config-rule.yaml
+    ```
+- **进阶版配置（`Chunlion_7_Gemini.yaml`）**：
+  - GitHub Raw 直链：
+    ```text
+    https://raw.githubusercontent.com/yudong820/Flclash-rule/main/Chunlion_7_Gemini.yaml
+    ```
+  - jsDelivr 加速链接：
+    ```text
+    https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/Chunlion_7_Gemini.yaml
+    ```
+
+打开 FlClash / BettBox → **配置** → **导入（URL）**，粘贴上方直链导入并激活，再按步骤 3 替换机场订阅链接。
 
 ### 3️⃣ 填写机场订阅链接
 - **使用 `config-rule.yaml`**：
