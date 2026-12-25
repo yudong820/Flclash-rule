@@ -8,11 +8,7 @@
 mixed-port: 7893
 mode: rule
 
-# -------- 订阅绑定锚点（多订阅只需在此追加名称，例如 [Airport1, Airport2]）--------
-proxy-use: &proxy_use
-  - Airport1
-
-# 订阅源过滤锚点（在拉取阶段提前过滤机场提示信息节点，兼容 Concord 原生 Rust 正则）
+# 订阅源过滤锚点（在拉取阶段提前过滤机场提示信息节点）
 provider-common: &provider_common
   type: http
   interval: 86400
@@ -25,14 +21,14 @@ provider-common: &provider_common
     lazy: true
     expected-status: 204
 
-# -------- 机场订阅 --------
+# -------- 机场订阅（使用 include-all-providers 自动收录全部订阅，可自由改名或增删，不会报 not found）--------
 proxy-providers:
   Airport1:
     <<: *provider_common
     url: "https://你的订阅链接1"        # 替换为真实订阅链接
     path: ./proxy_provider/airport1.yaml
 
-  # 如需添加第二个机场订阅，取消下方注释，并在顶部 proxy-use 中追加 Airport2
+  # 如需添加第二个机场订阅，直接取消下方注释并填入链接即可（名称可任意修改）
   # Airport2:
   #   <<: *provider_common
   #   url: "https://你的订阅链接2"
@@ -166,12 +162,12 @@ group-anchor: &group_anchor
     - 直连
   select_nodes: &select_nodes
     type: select
-    use: *proxy_use
+    include-all-providers: true
     empty-fallback: REJECT
     exclude-type: "direct|reject"
   fallback_nodes: &fallback_nodes
     type: fallback
-    use: *proxy_use
+    include-all-providers: true
     url: "https://www.gstatic.com/generate_204"
     expected-status: 204
     interval: 300
@@ -182,7 +178,7 @@ group-anchor: &group_anchor
     exclude-type: "direct|reject"
   url_test_nodes: &url_test_nodes
     type: url-test
-    use: *proxy_use
+    include-all-providers: true
     url: "https://www.gstatic.com/generate_204"
     expected-status: 204
     interval: 300
