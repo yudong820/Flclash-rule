@@ -59,6 +59,19 @@
 
 > 💡 **iOS / macOS 补充**：App Store 上的 **Stash** 等支持 Clash/Mihomo 规则集格式的客户端也可直接导入本项目的静态 `*.yaml` 配置文件（部分 Mihomo/Concord 专属字段会被客户端自动忽略）。
 
+### ✈️ 常用机场推荐
+
+> 以下链接包含作者邀请码，按需自行选择：
+
+| 名称 | 注册 / 入口链接 |
+| :--- | :--- |
+| **AshCloud** | [点击访问](https://my.linenpass.com/#/register?code=TnScKBcy) |
+| **莫妮卡** | [点击访问](https://xn--hlr99lly3b.com/#/register?code=Nwe524WW) |
+| **吹雪云** | [点击访问](https://xn--9kqs1lo79d.com/#/register?code=TXKF5xrh) |
+| **良心云** | [点击访问](https://xn--9kqz23b19z.com/#/register?code=ZSYnIJ0X) |
+| **kitty NetWork** | [点击访问](https://kitty.fo/register?invite=roj4n1Hk) |
+| **Onepixel** | [点击访问](https://user.onepixel.top/#/register?code=M3wXgtbW) |
+
 ### 2️⃣ 导入配置文件或拓展脚本
 
 #### 方式 A：使用拓展脚本（推荐，直接覆写机场订阅）
