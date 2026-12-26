@@ -1,5 +1,6 @@
 # ================================================================
 # OpenClash 专属轻量分流配置 - 防泄露 + 三重广告拦截
+# 项目地址：https://github.com/yudong820/Flclash-rule
 # 适配 OpenWrt OpenClash（Mihomo / Meta / Smart 内核）
 # 广告规则：OISD Small + AdGuard DNS Filter + AWAvenue-Ads-Rule（MRS）
 # ================================================================

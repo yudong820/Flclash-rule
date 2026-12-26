@@ -20,6 +20,7 @@ const Compatible_With_Bettbox = {
 
 /**
  * FlClash & BettBox 深度适配覆写脚本（轻量防泄露 + 三重广告拦截版）
+ * 项目地址：https://github.com/yudong820/Flclash-rule
  * ------------------------------------------------------------------
  * 基于 config-rule.yaml 改写，结合 FlClash（Concord）与 BettBox 源码深度适配：
  *   - 首行 2000 字符内声明 Compatible_With_Bettbox + policyGroupOptions，原生支持 BettBox 图形化开关分类

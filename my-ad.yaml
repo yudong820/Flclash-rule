@@ -1,4 +1,5 @@
 # 自定义广告拦截规则集（Classical YAML 格式）
+# 项目地址：https://github.com/yudong820/Flclash-rule
 # 在 config-rule.yaml 中取消 my_custom_ad 相关注释即可启用
 payload:
   # 示例：按需添加你想屏蔽的广告域名

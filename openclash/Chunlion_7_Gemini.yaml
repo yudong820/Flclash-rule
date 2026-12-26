@@ -1,8 +1,9 @@
 # 名称： Chunlion_Rule-Set_DNS-Leak（OpenClash 专属适配版）
-# 项目地址：https://github.com/Chunlion/Clash_Rule-Set
+# 本项目地址：https://github.com/yudong820/Flclash-rule
+# 上游模板：https://github.com/Chunlion/Clash_Rule-Set
 # 说明：
-#   ① 专为 OpenWrt OpenClash（Mihomo / Meta / Smart 内核）优化，已适配上传预检、./proxy_provider/ 路径与防误判 DNS；
-#   ② 使用前将 proxy-providers 中的 Provider1.url 替换为你的真实订阅链接；多订阅取消 Provider2 注释并在 Anchor_Use 追加；
+#   ① 专为 OpenWrt OpenClash（Mihomo / Meta / Smart 内核）优化，已适配上传预检、include-all-providers 与防误判 DNS；
+#   ② 使用前将 proxy-providers 中的 Provider1.url 替换为你的真实订阅链接，可自由改名或复制追加多订阅（无需手写 path）；
 #   ③ 若机场需要私有 DoH，可搭配 openclash/Private_DoH.conf 覆写模块按节点域名单独配置，切勿上传含私有 token 的配置到公开仓库。
 # 原作者频道：https://t.me/Seven1gogogo，项目地址：https://github.com/Seven1echo/Yaml。
 

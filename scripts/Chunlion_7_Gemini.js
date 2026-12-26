@@ -34,6 +34,8 @@ const Compatible_With_Bettbox = {
 
 /**
  * FlClash & BettBox 深度适配进阶覆写脚本（Chunlion_7_Gemini 版）
+ * 项目地址：https://github.com/yudong820/Flclash-rule
+ * 上游模板：https://github.com/Chunlion/Clash_Rule-Set | https://github.com/Seven1echo/Yaml
  * ------------------------------------------------------------------
  * 基于去敏后的 Chunlion_7_Gemini.yaml，结合 FlClash（Concord）与 BettBox 源码深度适配：
  *   - 首行 2000 字符内声明 Compatible_With_Bettbox + policyGroupOptions，原生支持 BettBox 图形化开关分类

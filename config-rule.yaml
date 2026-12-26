@@ -1,5 +1,6 @@
 # ================================================================
 # FlClash & BettBox 轻量分流配置 - 防泄露 + 三重广告拦截
+# 项目地址：https://github.com/yudong820/Flclash-rule
 # 适配最新 FlClash（v0.9.6+ Concord Rust 内核）与 Mihomo 1.19+
 # 广告规则：OISD Small + AdGuard DNS Filter + AWAvenue-Ads-Rule（MRS）
 # ================================================================
