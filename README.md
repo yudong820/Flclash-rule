@@ -57,16 +57,18 @@ Flclash-rule/
 
 ## ✈️ 常用机场推荐
 
-> 任何机场都有跑路风险，为避免您的财产损失，建议月付。
+> ⚠️ 任何机场都有跑路风险，为避免您的财产损失，建议月付。
 
-| 名称 | 注册 / 入口链接 |
-| :--- | :--- |
-| **AshCloud** | [点击访问](https://my.linenpass.com/#/register?code=TnScKBcy) |
-| **莫妮卡** | [点击访问](https://xn--hlr99lly3b.com/#/register?code=Nwe524WW) |
-| **吹雪云** | [点击访问](https://xn--9kqs1lo79d.com/#/register?code=TXKF5xrh) |
-| **良心云** | [点击访问](https://xn--9kqz23b19z.com/#/register?code=ZSYnIJ0X) |
-| **kitty NetWork** | [点击访问](https://kitty.fo/register?invite=roj4n1Hk) |
-| **Onepixel** | [点击访问](https://user.onepixel.top/#/register?code=M3wXgtbW) |
+以下机场均覆盖 🇭🇰 香港、🇯🇵 日本、🇸🇬 新加坡、🇺🇸 美国等多地区常用节点，可直接配合本项目地区分组与自动测速使用：
+
+| 名称 | 覆盖地区 | 注册 / 入口链接 |
+| :--- | :--- | :--- |
+| **AshCloud** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | [点击访问](https://my.linenpass.com/#/register?code=TnScKBcy) |
+| **莫妮卡** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | [点击访问](https://xn--hlr99lly3b.com/#/register?code=Nwe524WW) |
+| **吹雪云** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | [点击访问](https://xn--9kqs1lo79d.com/#/register?code=TXKF5xrh) |
+| **良心云** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | [点击访问](https://xn--9kqz23b19z.com/#/register?code=ZSYnIJ0X) |
+| **kitty NetWork** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | [点击访问](https://kitty.fo/register?invite=roj4n1Hk) |
+| **Onepixel** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | [点击访问](https://user.onepixel.top/#/register?code=M3wXgtbW) |
 
 ---
 
