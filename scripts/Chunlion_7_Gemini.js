@@ -893,6 +893,14 @@ function main(config) {
       'rule-set:add_direct_domain',
       'rule-set:steam_cn',
       '+.steamcontent.com',
+      'epicgames-download1.akamaized.net',
+      '+.epicgames-download1-1251447533.file.myqcloud.com',
+      'fastly-download.epicgames.com',
+      'download.epicgames.com',
+      'download2.epicgames.com',
+      'download3.epicgames.com',
+      'download4.epicgames.com',
+      '+.epicgamescdn.com',
       '+.msftconnecttest.com',
       '+.msftncsi.com',
       'localhost.ptlogin2.qq.com',
@@ -921,6 +929,14 @@ function main(config) {
       'rule-set:private_domain': ['223.5.5.5', '119.29.29.29'],
       'rule-set:steam_cn': ['223.5.5.5', '119.29.29.29'],
       '+.steamcontent.com': ['223.5.5.5', '119.29.29.29'],
+      'epicgames-download1.akamaized.net': ['223.5.5.5', '119.29.29.29'],
+      '+.epicgames-download1-1251447533.file.myqcloud.com': ['223.5.5.5', '119.29.29.29'],
+      'fastly-download.epicgames.com': ['223.5.5.5', '119.29.29.29'],
+      'download.epicgames.com': ['223.5.5.5', '119.29.29.29'],
+      'download2.epicgames.com': ['223.5.5.5', '119.29.29.29'],
+      'download3.epicgames.com': ['223.5.5.5', '119.29.29.29'],
+      'download4.epicgames.com': ['223.5.5.5', '119.29.29.29'],
+      '+.epicgamescdn.com': ['223.5.5.5', '119.29.29.29'],
     };
     if (ruleOptionsEnable.启用Tailscale直连) {
       nameserverPolicy['+.ts.net'] = ['223.5.5.5', '119.29.29.29'];
@@ -1613,10 +1629,16 @@ function main(config) {
     if (ruleOptionsEnable.FCM) rules.push('RULE-SET,googlefcm,FCM');
     if (ruleOptionsEnable.Google) rules.push('RULE-SET,google_domain,Google');
 
+    const steamMarketTarget = ruleOptionsEnable.Steam ? 'Steam' : '默认代理';
+    const steamRestRule = ruleOptionsEnable.Steam
+      ? 'OR,((RULE-SET,games_cn_domain),(RULE-SET,steam),(DOMAIN-SUFFIX,steampowered.com),(DOMAIN-SUFFIX,steamserver.net),(DOMAIN-SUFFIX,steamgames.com),(DOMAIN-SUFFIX,epicgames.com)),DIRECT'
+      : 'OR,((RULE-SET,games_cn_domain),(DOMAIN-SUFFIX,steampowered.com),(DOMAIN-SUFFIX,steamserver.net),(DOMAIN-SUFFIX,steamgames.com),(DOMAIN-SUFFIX,epicgames.com)),DIRECT';
     rules.push(
-      'OR,((RULE-SET,steam_cn),(RULE-SET,games_cn_domain),(DOMAIN-SUFFIX,steamcontent.com),(DOMAIN-SUFFIX,steamchina.com),(DOMAIN-SUFFIX,wmsjsteam.com),(DOMAIN,steampipe.akamaized.net),(DOMAIN,client-download.steampowered.com),(DOMAIN,cs.steampowered.com)),DIRECT'
+      'OR,((RULE-SET,steam_cn),(DOMAIN-SUFFIX,steamcontent.com),(DOMAIN-SUFFIX,steamchina.com),(DOMAIN-SUFFIX,wmsjsteam.com),(DOMAIN,steampipe.akamaized.net),(DOMAIN,client-download.steampowered.com),(DOMAIN,cs.steampowered.com),(DOMAIN-KEYWORD,epicgames-download),(DOMAIN,download.epicgames.com),(DOMAIN,download2.epicgames.com),(DOMAIN,download3.epicgames.com),(DOMAIN,download4.epicgames.com),(DOMAIN,fastly-download.epicgames.com),(DOMAIN-SUFFIX,epicgamescdn.com),(DOMAIN,egdownload.fastly-edge.com)),DIRECT',
+      `OR,((DOMAIN,store.steampowered.com),(DOMAIN-SUFFIX,steamcommunity.com),(DOMAIN,checkout.steampowered.com),(DOMAIN,login.steampowered.com),(DOMAIN,help.steampowered.com),(DOMAIN,api.steampowered.com),(DOMAIN-SUFFIX,steamstatic.com)),${steamMarketTarget}`,
+      'OR,((DOMAIN,store.epicgames.com),(DOMAIN,www.epicgames.com),(DOMAIN,launcher-public-service-prod06.ol.epicgames.com),(DOMAIN,catalog-public-service-prod06.ol.epicgames.com),(DOMAIN,account-public-service-prod03.ol.epicgames.com),(DOMAIN,entitlement-public-service-prod08.ol.epicgames.com),(DOMAIN,ecommerceintegration-public-service-ecomprod02.ol.epicgames.com),(DOMAIN,payment-website-pci.ol.epicgames.com),(DOMAIN-SUFFIX,store-site-backend-static.ak.epicgames.com),(DOMAIN-SUFFIX,store-site-backend-static-ipv4.ak.epicgames.com),(DOMAIN-SUFFIX,cdn1.epicgames.com),(DOMAIN-SUFFIX,cdn2.epicgames.com)),Games',
+      steamRestRule
     );
-    if (ruleOptionsEnable.Steam) rules.push('RULE-SET,steam,Steam');
     rules.push('RULE-SET,games_domain,Games');
 
     if (ruleOptionsEnable.Microsoft) {
@@ -1658,7 +1680,10 @@ function main(config) {
     }
   } else {
     rules.push(
-      'OR,((RULE-SET,steam_cn),(RULE-SET,games_cn_domain),(DOMAIN-SUFFIX,steamcontent.com),(DOMAIN-SUFFIX,steamchina.com),(DOMAIN-SUFFIX,wmsjsteam.com),(DOMAIN,steampipe.akamaized.net),(DOMAIN,client-download.steampowered.com),(DOMAIN,cs.steampowered.com)),DIRECT',
+      'OR,((RULE-SET,steam_cn),(DOMAIN-SUFFIX,steamcontent.com),(DOMAIN-SUFFIX,steamchina.com),(DOMAIN-SUFFIX,wmsjsteam.com),(DOMAIN,steampipe.akamaized.net),(DOMAIN,client-download.steampowered.com),(DOMAIN,cs.steampowered.com),(DOMAIN-KEYWORD,epicgames-download),(DOMAIN,download.epicgames.com),(DOMAIN,download2.epicgames.com),(DOMAIN,download3.epicgames.com),(DOMAIN,download4.epicgames.com),(DOMAIN,fastly-download.epicgames.com),(DOMAIN-SUFFIX,epicgamescdn.com),(DOMAIN,egdownload.fastly-edge.com)),DIRECT',
+      'OR,((DOMAIN,store.steampowered.com),(DOMAIN-SUFFIX,steamcommunity.com),(DOMAIN,checkout.steampowered.com),(DOMAIN,login.steampowered.com),(DOMAIN,help.steampowered.com),(DOMAIN,api.steampowered.com),(DOMAIN-SUFFIX,steamstatic.com)),默认代理',
+      'OR,((DOMAIN,store.epicgames.com),(DOMAIN,www.epicgames.com),(DOMAIN,launcher-public-service-prod06.ol.epicgames.com),(DOMAIN,catalog-public-service-prod06.ol.epicgames.com),(DOMAIN,account-public-service-prod03.ol.epicgames.com),(DOMAIN,entitlement-public-service-prod08.ol.epicgames.com),(DOMAIN,ecommerceintegration-public-service-ecomprod02.ol.epicgames.com),(DOMAIN,payment-website-pci.ol.epicgames.com),(DOMAIN-SUFFIX,store-site-backend-static.ak.epicgames.com),(DOMAIN-SUFFIX,store-site-backend-static-ipv4.ak.epicgames.com),(DOMAIN-SUFFIX,cdn1.epicgames.com),(DOMAIN-SUFFIX,cdn2.epicgames.com)),默认代理',
+      'OR,((RULE-SET,games_cn_domain),(DOMAIN-SUFFIX,steampowered.com),(DOMAIN-SUFFIX,steamserver.net),(DOMAIN-SUFFIX,steamgames.com),(DOMAIN-SUFFIX,epicgames.com)),DIRECT',
       'RULE-SET,douyin_domain,DIRECT'
     );
   }
@@ -1675,7 +1700,7 @@ function main(config) {
   rules.push('OR,((RULE-SET,cn_domain),(RULE-SET,geolocation-cn),(RULE-SET,cn_ip,no-resolve)),DIRECT');
 
   if (!minimalMode) {
-    if (ruleOptionsEnable.Steam) rules.push('RULE-SET,steam_ip,Steam,no-resolve');
+    if (ruleOptionsEnable.Steam) rules.push('RULE-SET,steam_ip,DIRECT,no-resolve');
     if (ruleOptionsEnable.Meta) rules.push('RULE-SET,facebook_ip,Meta,no-resolve');
     if (ruleOptionsEnable.Spotify) rules.push('RULE-SET,spotify_ip,Spotify,no-resolve');
     if (ruleOptionsEnable.Microsoft) rules.push('RULE-SET,microsoft_ip,Microsoft,no-resolve');

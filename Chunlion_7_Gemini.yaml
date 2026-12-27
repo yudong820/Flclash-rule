@@ -228,6 +228,14 @@ dns:
     - "rule-set:add_direct_domain"
     - "rule-set:steam_cn"
     - "+.steamcontent.com"
+    - "epicgames-download1.akamaized.net"
+    - "+.epicgames-download1-1251447533.file.myqcloud.com"
+    - "fastly-download.epicgames.com"
+    - "download.epicgames.com"
+    - "download2.epicgames.com"
+    - "download3.epicgames.com"
+    - "download4.epicgames.com"
+    - "+.epicgamescdn.com"
     - "+.msftconnecttest.com"
     - "+.msftncsi.com"
     - "localhost.ptlogin2.qq.com"
@@ -265,6 +273,14 @@ dns:
     "rule-set:private_domain": [223.5.5.5, 119.29.29.29]
     "rule-set:steam_cn": [223.5.5.5, 119.29.29.29]
     "+.steamcontent.com": [223.5.5.5, 119.29.29.29]
+    "epicgames-download1.akamaized.net": [223.5.5.5, 119.29.29.29]
+    "+.epicgames-download1-1251447533.file.myqcloud.com": [223.5.5.5, 119.29.29.29]
+    "fastly-download.epicgames.com": [223.5.5.5, 119.29.29.29]
+    "download.epicgames.com": [223.5.5.5, 119.29.29.29]
+    "download2.epicgames.com": [223.5.5.5, 119.29.29.29]
+    "download3.epicgames.com": [223.5.5.5, 119.29.29.29]
+    "download4.epicgames.com": [223.5.5.5, 119.29.29.29]
+    "+.epicgamescdn.com": [223.5.5.5, 119.29.29.29]
   nameserver:
     - https://dns.alidns.com/dns-query
     - https://doh.pub/dns-query
@@ -531,9 +547,11 @@ rules:
   - OR,((RULE-SET,instagram_domain),(RULE-SET,twitch_domain),(RULE-SET,twitch_ip,no-resolve)),Streaming
   - RULE-SET,googlefcm,FCM
   - RULE-SET,google_domain,Google
-  # Steam 游戏下载 CDN 与国区游戏直连（必须在 RULE-SET,steam 之前；商店/社区仍走下方 Steam 策略组）
-  - OR,((RULE-SET,steam_cn),(RULE-SET,games_cn_domain),(DOMAIN-SUFFIX,steamcontent.com),(DOMAIN-SUFFIX,steamchina.com),(DOMAIN-SUFFIX,wmsjsteam.com),(DOMAIN,steampipe.akamaized.net),(DOMAIN,client-download.steampowered.com),(DOMAIN,cs.steampowered.com)),DIRECT
-  - RULE-SET,steam,Steam
+  # Steam & Epic 下载 CDN 强制直连；仅 Steam 市场/商店/社区与 Epic 市场/商店走代理；其余 Steam/Epic 流量全走直连
+  - OR,((RULE-SET,steam_cn),(DOMAIN-SUFFIX,steamcontent.com),(DOMAIN-SUFFIX,steamchina.com),(DOMAIN-SUFFIX,wmsjsteam.com),(DOMAIN,steampipe.akamaized.net),(DOMAIN,client-download.steampowered.com),(DOMAIN,cs.steampowered.com),(DOMAIN-KEYWORD,epicgames-download),(DOMAIN,download.epicgames.com),(DOMAIN,download2.epicgames.com),(DOMAIN,download3.epicgames.com),(DOMAIN,download4.epicgames.com),(DOMAIN,fastly-download.epicgames.com),(DOMAIN-SUFFIX,epicgamescdn.com),(DOMAIN,egdownload.fastly-edge.com)),DIRECT
+  - OR,((DOMAIN,store.steampowered.com),(DOMAIN-SUFFIX,steamcommunity.com),(DOMAIN,checkout.steampowered.com),(DOMAIN,login.steampowered.com),(DOMAIN,help.steampowered.com),(DOMAIN,api.steampowered.com),(DOMAIN-SUFFIX,steamstatic.com)),Steam
+  - OR,((DOMAIN,store.epicgames.com),(DOMAIN,www.epicgames.com),(DOMAIN,launcher-public-service-prod06.ol.epicgames.com),(DOMAIN,catalog-public-service-prod06.ol.epicgames.com),(DOMAIN,account-public-service-prod03.ol.epicgames.com),(DOMAIN,entitlement-public-service-prod08.ol.epicgames.com),(DOMAIN,ecommerceintegration-public-service-ecomprod02.ol.epicgames.com),(DOMAIN,payment-website-pci.ol.epicgames.com),(DOMAIN-SUFFIX,store-site-backend-static.ak.epicgames.com),(DOMAIN-SUFFIX,store-site-backend-static-ipv4.ak.epicgames.com),(DOMAIN-SUFFIX,cdn1.epicgames.com),(DOMAIN-SUFFIX,cdn2.epicgames.com)),Games
+  - OR,((RULE-SET,games_cn_domain),(RULE-SET,steam),(DOMAIN-SUFFIX,steampowered.com),(DOMAIN-SUFFIX,steamserver.net),(DOMAIN-SUFFIX,steamgames.com),(DOMAIN-SUFFIX,epicgames.com)),DIRECT
   - RULE-SET,games_domain,Games
   # OneDrive / Microsoft
   - OR,((RULE-SET,onedrive_domain),(RULE-SET,microsoft_domain)),Microsoft
@@ -567,7 +585,7 @@ rules:
   - RULE-SET,netflix_ip,Netflix,no-resolve
   # 国内域名和 IP 直连
   - OR,((RULE-SET,cn_domain),(RULE-SET,geolocation-cn),(RULE-SET,cn_ip,no-resolve)),DIRECT
-  - RULE-SET,steam_ip,Steam,no-resolve
+  - RULE-SET,steam_ip,DIRECT,no-resolve
   - RULE-SET,facebook_ip,Meta,no-resolve
   - RULE-SET,spotify_ip,Spotify,no-resolve
   - RULE-SET,microsoft_ip,Microsoft,no-resolve

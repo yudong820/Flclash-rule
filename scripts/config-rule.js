@@ -767,7 +767,21 @@ function main(config) {
         'https://1.1.1.1/dns-query',
       ],
       'fake-ip-filter': uniqueList(
-        ['+.lan', '+.local', 'rule-set:fakeipfilter_domain'].concat(extraFakeIpFilter)
+        [
+          '+.lan',
+          '+.local',
+          'rule-set:fakeipfilter_domain',
+          'rule-set:steam_cn',
+          '+.steamcontent.com',
+          'epicgames-download1.akamaized.net',
+          '+.epicgames-download1-1251447533.file.myqcloud.com',
+          'fastly-download.epicgames.com',
+          'download.epicgames.com',
+          'download2.epicgames.com',
+          'download3.epicgames.com',
+          'download4.epicgames.com',
+          '+.epicgamescdn.com',
+        ].concat(extraFakeIpFilter)
       ),
     };
     if (Object.keys(proxyServerPolicy).length > 0) {
@@ -970,6 +984,10 @@ function main(config) {
       RP_DOMAIN,
       'https://raw.githubusercontent.com/wwqgtxx/clash-rules/release/fakeip-filter.mrs'
     ),
+    steam_cn: makeProvider(
+      RP_DOMAIN,
+      'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam@cn.mrs'
+    ),
     private_domain: makeProvider(
       RP_DOMAIN,
       'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs'
@@ -1070,6 +1088,10 @@ function main(config) {
   rules.push(
     'RULE-SET,private_ip,直连,no-resolve',
     'RULE-SET,private_domain,直连',
+    'OR,((RULE-SET,steam_cn),(DOMAIN-SUFFIX,steamcontent.com),(DOMAIN-SUFFIX,steamchina.com),(DOMAIN-SUFFIX,wmsjsteam.com),(DOMAIN,steampipe.akamaized.net),(DOMAIN,client-download.steampowered.com),(DOMAIN,cs.steampowered.com),(DOMAIN-KEYWORD,epicgames-download),(DOMAIN,download.epicgames.com),(DOMAIN,download2.epicgames.com),(DOMAIN,download3.epicgames.com),(DOMAIN,download4.epicgames.com),(DOMAIN,fastly-download.epicgames.com),(DOMAIN-SUFFIX,epicgamescdn.com),(DOMAIN,egdownload.fastly-edge.com)),直连',
+    'OR,((DOMAIN,store.steampowered.com),(DOMAIN-SUFFIX,steamcommunity.com),(DOMAIN,checkout.steampowered.com),(DOMAIN,login.steampowered.com),(DOMAIN,help.steampowered.com),(DOMAIN,api.steampowered.com),(DOMAIN-SUFFIX,steamstatic.com)),🚀 默认代理',
+    'OR,((DOMAIN,store.epicgames.com),(DOMAIN,www.epicgames.com),(DOMAIN,launcher-public-service-prod06.ol.epicgames.com),(DOMAIN,catalog-public-service-prod06.ol.epicgames.com),(DOMAIN,account-public-service-prod03.ol.epicgames.com),(DOMAIN,entitlement-public-service-prod08.ol.epicgames.com),(DOMAIN,ecommerceintegration-public-service-ecomprod02.ol.epicgames.com),(DOMAIN,payment-website-pci.ol.epicgames.com),(DOMAIN-SUFFIX,store-site-backend-static.ak.epicgames.com),(DOMAIN-SUFFIX,store-site-backend-static-ipv4.ak.epicgames.com),(DOMAIN-SUFFIX,cdn1.epicgames.com),(DOMAIN-SUFFIX,cdn2.epicgames.com)),🚀 默认代理',
+    'OR,((DOMAIN-SUFFIX,steampowered.com),(DOMAIN-SUFFIX,steamserver.net),(DOMAIN-SUFFIX,steamgames.com),(DOMAIN-SUFFIX,epicgames.com)),直连',
     'RULE-SET,proxylite,🚀 默认代理'
   );
 
