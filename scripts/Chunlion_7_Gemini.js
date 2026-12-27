@@ -891,6 +891,8 @@ function main(config) {
       'rule-set:cn_domain',
       'rule-set:private_domain',
       'rule-set:add_direct_domain',
+      'rule-set:steam_cn',
+      '+.steamcontent.com',
       '+.msftconnecttest.com',
       '+.msftncsi.com',
       'localhost.ptlogin2.qq.com',
@@ -917,6 +919,8 @@ function main(config) {
       'rule-set:add_direct_domain': ['223.5.5.5', '119.29.29.29'],
       'rule-set:cn_domain': ['223.5.5.5', '119.29.29.29'],
       'rule-set:private_domain': ['223.5.5.5', '119.29.29.29'],
+      'rule-set:steam_cn': ['223.5.5.5', '119.29.29.29'],
+      '+.steamcontent.com': ['223.5.5.5', '119.29.29.29'],
     };
     if (ruleOptionsEnable.启用Tailscale直连) {
       nameserverPolicy['+.ts.net'] = ['223.5.5.5', '119.29.29.29'];
@@ -1352,6 +1356,7 @@ function main(config) {
     'geolocation-cn': dn(ghUrl('appshubcc/bett-rules', 'meta', 'geo/geosite/geolocation-cn.mrs')),
     microsoft_cn: dn(ghUrl('MetaCubeX/meta-rules-dat', 'meta', 'geo/geosite/microsoft@cn.mrs')),
     apple_cn: dn(ghUrl('MetaCubeX/meta-rules-dat', 'meta', 'geo/geosite/apple@cn.mrs')),
+    steam_cn: dn(ghUrl('MetaCubeX/meta-rules-dat', 'meta', 'geo/geosite/steam@cn.mrs')),
     fakeip_filter: dn(
       'https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/fakeip-filter.mrs'
     ),
@@ -1608,7 +1613,9 @@ function main(config) {
     if (ruleOptionsEnable.FCM) rules.push('RULE-SET,googlefcm,FCM');
     if (ruleOptionsEnable.Google) rules.push('RULE-SET,google_domain,Google');
 
-    rules.push('RULE-SET,games_cn_domain,DIRECT');
+    rules.push(
+      'OR,((RULE-SET,steam_cn),(RULE-SET,games_cn_domain),(DOMAIN-SUFFIX,steamcontent.com),(DOMAIN-SUFFIX,steamchina.com),(DOMAIN-SUFFIX,wmsjsteam.com),(DOMAIN,steampipe.akamaized.net),(DOMAIN,client-download.steampowered.com),(DOMAIN,cs.steampowered.com)),DIRECT'
+    );
     if (ruleOptionsEnable.Steam) rules.push('RULE-SET,steam,Steam');
     rules.push('RULE-SET,games_domain,Games');
 
@@ -1650,7 +1657,10 @@ function main(config) {
       rules.push('OR,((RULE-SET,paypal_domain),(RULE-SET,finance_domain)),PayPal');
     }
   } else {
-    rules.push('RULE-SET,games_cn_domain,DIRECT', 'RULE-SET,douyin_domain,DIRECT');
+    rules.push(
+      'OR,((RULE-SET,steam_cn),(RULE-SET,games_cn_domain),(DOMAIN-SUFFIX,steamcontent.com),(DOMAIN-SUFFIX,steamchina.com),(DOMAIN-SUFFIX,wmsjsteam.com),(DOMAIN,steampipe.akamaized.net),(DOMAIN,client-download.steampowered.com),(DOMAIN,cs.steampowered.com)),DIRECT',
+      'RULE-SET,douyin_domain,DIRECT'
+    );
   }
 
   rules.push('RULE-SET,add_direct_domain,DIRECT');
