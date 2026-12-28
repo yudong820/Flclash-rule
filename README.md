@@ -61,14 +61,16 @@ Flclash-rule/
 
 以下机场均覆盖 🇭🇰 香港、🇯🇵 日本、🇸🇬 新加坡、🇺🇸 美国等多地区常用节点，可直接配合本项目地区分组与自动测速使用：
 
-| 名称 | 覆盖地区 | 注册 / 入口链接 |
-| :--- | :--- | :--- |
-| **AshCloud** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | [点击访问](https://my.linenpass.com/#/register?code=TnScKBcy) |
-| **莫妮卡** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | [点击访问](https://xn--hlr99lly3b.com/#/register?code=Nwe524WW) |
-| **吹雪云** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | [点击访问](https://xn--9kqs1lo79d.com/#/register?code=TXKF5xrh) |
-| **良心云** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | [点击访问](https://xn--9kqz23b19z.com/#/register?code=ZSYnIJ0X) |
-| **kitty NetWork** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | [点击访问](https://kitty.fo/register?invite=roj4n1Hk) |
-| **Onepixel** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | [点击访问](https://user.onepixel.top/#/register?code=M3wXgtbW) |
+| 名称 | 覆盖地区 | 参考套餐 | 注册 / 入口链接 |
+| :--- | :--- | :--- | :--- |
+| **Kitty Network** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | Air：128 GB/月，年付 ¥24（≈ ¥2/月）<br>Standard：512 GB/月，季付 ¥15（≈ ¥5/月） | [点击访问](https://kitty.fo/register?invite=roj4n1Hk) |
+| **瑶瑶领先** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | 大流量套餐：¥9.9/30天，384 GB，300 Mbps，3 设备<br>超大流量套餐：¥19.8/30天，768 GB，600 Mbps，6 设备 | [点击访问](https://f0tqpk.yyssr.net/auth/register?code=4683c30358) |
+| **百变小樱** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | Basic-初级套餐（特惠）：¥188.00/365天（≈ ¥15/月），100 GB，500 Mbps，5 设备<br>Pro-初级版1月：¥25.00/30天，200 GB，300 Mbps，3 设备<br>Pro-中级版1月：¥48.00/30天，400 GB，700 Mbps，5 设备 | [点击访问](https://www.bbxy01.pro/v2/register?code=rtjQ) |
+| **AshCloud** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | — | [点击访问](https://my.linenpass.com/#/register?code=TnScKBcy) |
+| **莫妮卡** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | — | [点击访问](https://xn--hlr99lly3b.com/#/register?code=Nwe524WW) |
+| **吹雪云** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | — | [点击访问](https://xn--9kqs1lo79d.com/#/register?code=TXKF5xrh) |
+| **良心云** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | — | [点击访问](https://xn--9kqz23b19z.com/#/register?code=ZSYnIJ0X) |
+| **Onepixel** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | — | [点击访问](https://user.onepixel.top/#/register?code=M3wXgtbW) |
 
 ---
 
