@@ -66,11 +66,14 @@ Flclash-rule/
 | **Kitty Network** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | Air：128 GB/月，年付 ¥24（≈ ¥2/月）<br>Standard：512 GB/月，季付 ¥15（≈ ¥5/月） | [点击访问](https://kitty.fo/register?invite=roj4n1Hk) |
 | **瑶瑶领先** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | 大流量套餐：¥9.9/30天，384 GB，300 Mbps，3 设备<br>超大流量套餐：¥19.8/30天，768 GB，600 Mbps，6 设备 | [点击访问](https://f0tqpk.yyssr.net/auth/register?code=4683c30358) |
 | **百变小樱** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | Basic-初级套餐（特惠）：¥188.00/365天（≈ ¥15/月），100 GB，500 Mbps，5 设备<br>Pro-初级版1月：¥25.00/30天，200 GB，300 Mbps，3 设备<br>Pro-中级版1月：¥48.00/30天，400 GB，700 Mbps，5 设备 | [点击访问](https://www.bbxy01.pro/v2/register?code=rtjQ) |
-| **AshCloud** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | — | [点击访问](https://my.linenpass.com/#/register?code=TnScKBcy) |
+| **AshCloud** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | Mini：¥98.00/年付（≈ ¥8.17/月），60 GB/月，IEPL 线路，3 设备<br>Small：¥15.00/月付，100 GB/月，IEPL 线路 + 专属 Emby，3 设备<br>Medium（推荐）：¥29.00/月付，200 GB/月，IEPL 线路 + 专属 Emby，3 设备 | [点击访问](https://my.linenpass.com/#/register?code=TnScKBcy) |
+| **吹雪云** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | 雪花128G：¥2.00/月付，128 GB/月，8 设备<br>雪堆512G：¥4.00/月付，512 GB/月，10 设备<br>雪山1024G：¥6.00/月付，1024 GB/月，20 设备 | [点击访问](https://xn--9kqs1lo79d.com/#/register?code=TXKF5xrh) |
+| **良心云** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | 100G流量：¥2.00/月付，100 GB/月，1 Gbps，8 设备<br>500G流量：¥4.00/月付，500 GB/月，2 Gbps，10 设备<br>1000G流量（王牌套餐）：¥6.00/月付，1000 GB/月，3 Gbps，20 设备 | [点击访问](https://xn--9kqz23b19z.com/#/register?code=ZSYnIJ0X) |
+| **厚道云** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | 100G：¥23.00/年付（月均 ¥1.9），100 GB/月，8 设备<br>500G：¥24.00/半年付（月均 ¥4.0），500 GB/月，10 设备<br>1000G（王牌）：¥6.00/月付，1000 GB/月，20 设备 | [点击访问](https://www.xn--9kqp6jp46d.com/r?c=6UJTVDM) |
+| **Onepixel** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | Lite（热销）：¥99.00/年付，100 GB/月，3 设备<br>Standard：¥15.00/月付，300 GB/月，3 设备<br>Plus：¥25.00/月付，600 GB/月，3 设备 | [点击访问](https://user.onepixel.top/#/register?code=M3wXgtbW) |
+| **Crush Cloud**<br>![本机场仅支持 IPv6](https://img.shields.io/badge/%E6%9C%AC%E6%9C%BA%E5%9C%BA%E4%BB%85%E6%94%AF%E6%8C%81-IPv6-e53935?style=flat-square) | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | 🔴 **本机场仅支持 IPv6**<br>150G-月付：¥4/月付，150 GB/月，不限速，不限设备（含 Emby 版 ¥6/月付）<br>300G-月付：¥7.6/月付，300 GB/月，不限速，不限设备（含 Emby 版 ¥9.6/月付）<br>600G-月付：¥14.3/月付，600 GB/月，不限速，不限设备（含 Emby 版 ¥16.3/月付） | [点击访问](https://crush91.cc/#/register?code=r3E21Mgx) |
+| **iKuuu** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | — | [点击访问](https://ikuuu.top/auth/register?code=Du0Y) |
 | **莫妮卡** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | — | [点击访问](https://xn--hlr99lly3b.com/#/register?code=Nwe524WW) |
-| **吹雪云** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | — | [点击访问](https://xn--9kqs1lo79d.com/#/register?code=TXKF5xrh) |
-| **良心云** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | — | [点击访问](https://xn--9kqz23b19z.com/#/register?code=ZSYnIJ0X) |
-| **Onepixel** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | — | [点击访问](https://user.onepixel.top/#/register?code=M3wXgtbW) |
 
 ---
 
