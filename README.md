@@ -72,23 +72,24 @@ Flclash-rule/
 | **厚道云** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | 100G：¥23.00/年付（月均 ¥1.9），100 GB/月，8 设备<br>500G：¥24.00/半年付（月均 ¥4.0），500 GB/月，10 设备<br>1000G（王牌）：¥6.00/月付，1000 GB/月，20 设备 | [点击访问](https://www.xn--9kqp6jp46d.com/r?c=6UJTVDM) |
 | **Onepixel** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | Lite（热销）：¥99.00/年付，100 GB/月，3 设备<br>Standard：¥15.00/月付，300 GB/月，3 设备<br>Plus：¥25.00/月付，600 GB/月，3 设备 | [点击访问](https://user.onepixel.top/#/register?code=M3wXgtbW) |
 | **Crush Cloud**<br>![本机场仅支持 IPv6](https://img.shields.io/badge/%E6%9C%AC%E6%9C%BA%E5%9C%BA%E4%BB%85%E6%94%AF%E6%8C%81-IPv6-e53935?style=flat-square) | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | 🔴 **本机场仅支持 IPv6**<br>150G-月付：¥4/月付，150 GB/月，不限速，不限设备（含 Emby 版 ¥6/月付）<br>300G-月付：¥7.6/月付，300 GB/月，不限速，不限设备（含 Emby 版 ¥9.6/月付）<br>600G-月付：¥14.3/月付，600 GB/月，不限速，不限设备（含 Emby 版 ¥16.3/月付） | [点击访问](https://crush91.cc/#/register?code=r3E21Mgx) |
+| **莫妮卡（MNKCloud）** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | 入门·套餐 New：¥2.99/月付，100 GB，100 Mbps，5 设备<br>VIP·1 New：¥5.99/月付，200 GB，300 Mbps，5 设备<br>VIP·2 New：¥11.99/月付，500 GB，500 Mbps，8 设备 | [点击访问](https://xn--hlr99lly3b.com/#/register?code=Nwe524WW) |
+| **喵港** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | 小鱼干·入门：¥10.00/月，100 GB/月，200 Mbps，3 设备（部分套餐支持导出 Clash）<br>罐罐·入门：60 GB/期，100 Mbps，3 设备（仅限官方 App / Zetta） | [点击访问](https://miaoport.com/register?code=U19SPgvi) |
 | **iKuuu** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | — | [点击访问](https://ikuuu.top/auth/register?code=Du0Y) |
-| **莫妮卡** | 🇭🇰 香港 / 🇯🇵 日本 / 🇸🇬 新加坡 / 🇺🇸 美国 等 | — | [点击访问](https://xn--hlr99lly3b.com/#/register?code=Nwe524WW) |
 
 ---
 
 ## 🚀 快速上手
 
-> ⚠️ **URL 导入提醒**：请务必复制下方的 **Raw** 或 **jsDelivr** 直链，**不要**直接复制浏览器地址栏里的 `github.com/.../blob/...` 网页链接（否则拉到的是 HTML 网页，会报 `unexpected token in expression: '<'`）。直连 GitHub 失败时请优先使用 **jsDelivr 加速链接**。
+> ⚠️ **URL 导入提醒**：请右键（或手机长按）下方 **jsDelivr 加速** / **GitHub Raw** 超链接选择「复制链接地址」导入客户端，**不要**复制浏览器地址栏的 `github.com/.../blob/...` 网页链接（否则会报 `unexpected token in expression: '<'`）。国内直连建议优先使用 **jsDelivr 加速**。
 
 ### 一、FlClash / BettBox（推荐：拓展脚本覆写）
 
 无需手动把订阅链接写进 YAML，机场订阅更新后规则自动生效，且自动保留机场自带的私有 DoH（含 BettBox 合并订阅场景）。
 
-| 文件 | GitHub Raw 直链 | jsDelivr 国内加速（推荐直连） |
+| 文件 | 说明 | 导入直链（右键 / 长按复制链接） |
 | :--- | :--- | :--- |
-| **轻量版脚本** `scripts/config-rule.js` | `https://raw.githubusercontent.com/yudong820/Flclash-rule/main/scripts/config-rule.js` | `https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/scripts/config-rule.js` |
-| **进阶版脚本** `scripts/Chunlion_7_Gemini.js` | `https://raw.githubusercontent.com/yudong820/Flclash-rule/main/scripts/Chunlion_7_Gemini.js` | `https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/scripts/Chunlion_7_Gemini.js` |
+| **轻量版脚本** (`scripts/config-rule.js`) | 三重去广告 + 防泄露 + 链式家宽 | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/scripts/config-rule.js) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/scripts/config-rule.js) |
+| **进阶版脚本** (`scripts/Chunlion_7_Gemini.js`) | 全场景细分 + 倍率/家宽 + WebRTC/Tailscale | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/scripts/Chunlion_7_Gemini.js) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/scripts/Chunlion_7_Gemini.js) |
 
 **导入步骤**：
 - **FlClash**：先添加并选中机场订阅 → 进入该订阅的 **编辑 / 扩展** → 模式选 **脚本** → 导入并绑定上述 `.js` → 保持 **网络 → DNS 覆写项** 留空，应用即可。
@@ -97,10 +98,10 @@ Flclash-rule/
 <details>
 <summary>📌 如需在 FlClash / BettBox 直接导入静态 YAML 配置（点此展开直链）</summary>
 
-| 文件 | GitHub Raw 直链 | jsDelivr 国内加速 |
-| :--- | :--- | :--- |
-| `config-rule.yaml` | `https://raw.githubusercontent.com/yudong820/Flclash-rule/main/config-rule.yaml` | `https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/config-rule.yaml` |
-| `Chunlion_7_Gemini.yaml` | `https://raw.githubusercontent.com/yudong820/Flclash-rule/main/Chunlion_7_Gemini.yaml` | `https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/Chunlion_7_Gemini.yaml` |
+| 文件 | 导入直链（右键 / 长按复制链接） |
+| :--- | :--- |
+| `config-rule.yaml` | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/config-rule.yaml) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/config-rule.yaml) |
+| `Chunlion_7_Gemini.yaml` | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/Chunlion_7_Gemini.yaml) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/Chunlion_7_Gemini.yaml) |
 
 导入后按下方「三、静态 YAML 填写多订阅」替换订阅链接，并保持 FlClash 的「DNS 覆写项」留空（BettBox 关闭「覆写 DNS」）。
 
@@ -112,13 +113,13 @@ Flclash-rule/
 
 OpenClash **不支持 `.js` 脚本**，请使用 `openclash/` 目录下的专属配置或原生三段式覆写模块（`[General]` / `[Overwrite]` / `[YAML]`）。
 
-| 文件 | 用途 | jsDelivr 国内加速 | GitHub Raw 直链 |
-| :--- | :--- | :--- | :--- |
-| `openclash/config-rule.conf` | **轻量版** · 一键模板覆写模块 | `https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/openclash/config-rule.conf` | `https://raw.githubusercontent.com/yudong820/Flclash-rule/main/openclash/config-rule.conf` |
-| `openclash/Chunlion_7_Gemini.conf` | **进阶版** · 一键模板覆写模块 | `https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/openclash/Chunlion_7_Gemini.conf` | `https://raw.githubusercontent.com/yudong820/Flclash-rule/main/openclash/Chunlion_7_Gemini.conf` |
-| `openclash/config-rule-overwrite.conf` | **现有订阅纯覆写**（不替换配置） | `https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/openclash/config-rule-overwrite.conf` | `https://raw.githubusercontent.com/yudong820/Flclash-rule/main/openclash/config-rule-overwrite.conf` |
-| `openclash/Multi_Sub.conf` | 补充模块 · 追加多订阅 | `https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/openclash/Multi_Sub.conf` | `https://raw.githubusercontent.com/yudong820/Flclash-rule/main/openclash/Multi_Sub.conf` |
-| `openclash/Private_DoH.conf` | 补充模块 · 私有 DoH 解析 | `https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/openclash/Private_DoH.conf` | `https://raw.githubusercontent.com/yudong820/Flclash-rule/main/openclash/Private_DoH.conf` |
+| 文件 | 用途 | 导入直链（右键 / 长按复制链接） |
+| :--- | :--- | :--- |
+| `openclash/config-rule.conf` | **轻量版** · 一键模板覆写模块 | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/openclash/config-rule.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/openclash/config-rule.conf) |
+| `openclash/Chunlion_7_Gemini.conf` | **进阶版** · 一键模板覆写模块 | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/openclash/Chunlion_7_Gemini.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/openclash/Chunlion_7_Gemini.conf) |
+| `openclash/config-rule-overwrite.conf` | **现有订阅纯覆写**（不替换配置） | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/openclash/config-rule-overwrite.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/openclash/config-rule-overwrite.conf) |
+| `openclash/Multi_Sub.conf` | 补充模块 · 追加多订阅 | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/openclash/Multi_Sub.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/openclash/Multi_Sub.conf) |
+| `openclash/Private_DoH.conf` | 补充模块 · 私有 DoH 解析 | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/openclash/Private_DoH.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/openclash/Private_DoH.conf) |
 
 **覆写模块导入步骤**：
 1. 打开 OpenClash **运行状态页**，点击顶部的 **「覆写模块」按钮**（与启动/重启并列，非菜单里的「覆写设置」）；
@@ -131,10 +132,10 @@ OpenClash **不支持 `.js` 脚本**，请使用 `openclash/` 目录下的专属
 
 已通过 OpenClash 5000 字节上传预检、开启 `allow-lan` 与路由器 NTP 校时、使用 `include-all-providers: true` 并规避 `yml_change.sh` 对 `#DIRECT` 的误判：
 
-| 文件 | jsDelivr 国内加速 | GitHub Raw 直链 |
-| :--- | :--- | :--- |
-| `openclash/config-rule.yaml` | `https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/openclash/config-rule.yaml` | `https://raw.githubusercontent.com/yudong820/Flclash-rule/main/openclash/config-rule.yaml` |
-| `openclash/Chunlion_7_Gemini.yaml` | `https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/openclash/Chunlion_7_Gemini.yaml` | `https://raw.githubusercontent.com/yudong820/Flclash-rule/main/openclash/Chunlion_7_Gemini.yaml` |
+| 文件 | 导入直链（右键 / 长按复制链接） |
+| :--- | :--- |
+| `openclash/config-rule.yaml` | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/openclash/config-rule.yaml) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/openclash/config-rule.yaml) |
+| `openclash/Chunlion_7_Gemini.yaml` | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/openclash/Chunlion_7_Gemini.yaml) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/openclash/Chunlion_7_Gemini.yaml) |
 
 </details>
 
