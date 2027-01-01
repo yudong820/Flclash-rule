@@ -920,7 +920,7 @@ function main(config) {
       fakeIpFilter.splice(1, 0, 'rule-set:vowifi');
     }
     if (ruleOptionsEnable.启用Tailscale直连) {
-      fakeIpFilter.splice(1, 0, '+.ts.net', '+.tailscale.com', '+.tailscale.io');
+      fakeIpFilter.splice(1, 0, '+.ts.net');
     }
 
     const nameserverPolicy = {
@@ -940,8 +940,6 @@ function main(config) {
     };
     if (ruleOptionsEnable.启用Tailscale直连) {
       nameserverPolicy['+.ts.net'] = ['223.5.5.5', '119.29.29.29'];
-      nameserverPolicy['+.tailscale.com'] = ['223.5.5.5', '119.29.29.29'];
-      nameserverPolicy['+.tailscale.io'] = ['223.5.5.5', '119.29.29.29'];
     }
 
     const baseProxyServerNs = [
@@ -997,7 +995,7 @@ function main(config) {
     type: autoGroupType,
     interval: 300,
     timeout: 5000,
-    'max-failed-times': 1,
+    'max-failed-times': 3,
     'empty-fallback': 'REJECT',
     url: TEST_URL,
     'expected-status': '204',
@@ -1570,7 +1568,7 @@ function main(config) {
   if (ruleOptionsEnable.启用Tailscale直连) {
     rules.push(
       'OR,((PROCESS-NAME,tailscaled),(PROCESS-NAME,tailscaled.exe),(PROCESS-NAME,tailscale),(PROCESS-NAME,tailscale.exe),(PROCESS-NAME,tailscale-ipn.exe),(PROCESS-NAME,com.tailscale.ipn)),DIRECT',
-      'OR,((DOMAIN-SUFFIX,ts.net),(DOMAIN-SUFFIX,tailscale.com),(DOMAIN-SUFFIX,tailscale.io)),DIRECT',
+      'DOMAIN-SUFFIX,ts.net,DIRECT',
       'IP-CIDR,100.64.0.0/10,DIRECT,no-resolve',
       'IP-CIDR6,fd7a:115c:a1e0::/48,DIRECT,no-resolve',
       'AND,((NETWORK,UDP),(SRC-PORT,41641)),DIRECT',

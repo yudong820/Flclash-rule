@@ -47,7 +47,7 @@ Anchor_UT: &Anchor_UT
   lazy: true
   tolerance: 50
   timeout: 5000
-  max-failed-times: 1
+  max-failed-times: 3
   hidden: false
   exclude-type: 'direct|reject'
   exclude-filter: *Anchor_RATE_ABOVE_2X
@@ -67,9 +67,9 @@ Anchor_Auto: &Anchor_Auto
   type: 'url-test'
   include-all-providers: true
   exclude-filter: *Anchor_RATE_ABOVE_2X
-  interval: 120
+  interval: 300
   timeout: 3000
-  max-failed-times: 1
+  max-failed-times: 3
   empty-fallback: 'REJECT'
   url: 'https://www.gstatic.com/generate_204'
   expected-status: 204
@@ -218,8 +218,6 @@ dns:
     - "rule-set:fakeip_filter"
     - "rule-set:vowifi"
     - "+.ts.net"
-    - "+.tailscale.com"
-    - "+.tailscale.io"
     - "+.3gppnetwork.org"
     - "+.lan"
     - "+.local"
@@ -266,8 +264,6 @@ dns:
   direct-nameserver-follow-policy: true
   nameserver-policy:
     "+.ts.net": [223.5.5.5, 119.29.29.29]
-    "+.tailscale.com": [223.5.5.5, 119.29.29.29]
-    "+.tailscale.io": [223.5.5.5, 119.29.29.29]
     "rule-set:add_direct_domain": [223.5.5.5, 119.29.29.29]
     "rule-set:cn_domain": [223.5.5.5, 119.29.29.29]
     "rule-set:private_domain": [223.5.5.5, 119.29.29.29]
@@ -516,9 +512,9 @@ proxy-groups:
     hidden: true
 
 rules:
-  # Tailscale 直连与打洞放行（必须排在下方 WebRTC 规则之前，避免劫持 Tailscale 流量，同时不影响浏览器 WebRTC 防泄漏）
+  # Tailscale 直连与打洞放行（仅放行内网网段、打洞端口与 ts.net，海外控制面 tailscale.com 走代理避免国内直连超时）
   - OR,((PROCESS-NAME,tailscaled),(PROCESS-NAME,tailscaled.exe),(PROCESS-NAME,tailscale),(PROCESS-NAME,tailscale.exe),(PROCESS-NAME,tailscale-ipn.exe),(PROCESS-NAME,com.tailscale.ipn)),DIRECT
-  - OR,((DOMAIN-SUFFIX,ts.net),(DOMAIN-SUFFIX,tailscale.com),(DOMAIN-SUFFIX,tailscale.io)),DIRECT
+  - DOMAIN-SUFFIX,ts.net,DIRECT
   - IP-CIDR,100.64.0.0/10,DIRECT,no-resolve
   - IP-CIDR6,fd7a:115c:a1e0::/48,DIRECT,no-resolve
   - AND,((NETWORK,UDP),(SRC-PORT,41641)),DIRECT
