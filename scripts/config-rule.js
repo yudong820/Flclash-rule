@@ -180,6 +180,30 @@ const INVISIBLE_CHARS_REGEX = /[\u200B\u200E\u200F\u202A-\u202E\u2060-\u206F\uFE
 const INFO_NODE_FILTER =
   '群|返利|循环|官网|客服|网站|网址|获取|订阅|流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|地址|频道|电报|说明|提示|教程|关注|更新|作者|加入|优惠|福利|邀请|剩余|重置|套餐|续费|expire|traffic|reset|remaining';
 const INFO_NODE_REGEX = new RegExp(INFO_NODE_FILTER, 'i');
+const RATE_ABOVE_2X_BODY =
+  '(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\\.[0-9]+)?|2\\.[0-9]*[1-9][0-9]*)\\s*(?:倍|[*×✕✖⨯⨉x](?![A-Za-z0-9]))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\\.[0-9]+)?|2\\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\\s*[:：]?\\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\\.[0-9]+)?|2\\.[0-9]*[1-9][0-9]*)(?![0-9.]))';
+
+function extractMultiplier(name) {
+  const text = cleanName(name);
+  const patterns = [
+    /(?:倍率|倍数)\s*[:：]?\s*(\d+(?:\.\d+)?)/i,
+    /(?:^|[^\d.])(\d+(?:\.\d+)?)\s*(?:倍|[×✕✖⨯⨉]|[*x](?![A-Za-z0-9]))/i,
+    /(?:^|[^A-Za-z0-9.])[*×✕✖⨯⨉x]\s*(\d+(?:\.\d+)?)(?![A-Za-z0-9.])/i,
+  ];
+  for (let i = 0; i < patterns.length; i++) {
+    const m = text.match(patterns[i]);
+    if (m) {
+      const val = parseFloat(m[1]);
+      if (!isNaN(val)) return val;
+    }
+  }
+  return null;
+}
+
+function isRateAbove2x(name) {
+  const m = extractMultiplier(name);
+  return m !== null && m > 2;
+}
 
 const UDP_OPTIONAL_TYPES = new Set([
   'ss',
@@ -790,9 +814,10 @@ function main(config) {
     config.dns = dnsConfig;
   }
 
-  // 6. 构建策略组
+  // 6. 构建策略组（自动选择组排除严格大于 2 倍率的节点，保留 2 倍及以下）
   const autoGroupType = ruleOptionsEnable.启用Concord智能选路 ? 'smart' : 'url-test';
   const minimalMode = !!ruleOptionsEnable.极简国内外分流模式;
+  const normalRateNodeNames = allNodeNames.filter((n) => !isRateAbove2x(n));
 
   const allBaseGroup = { 'exclude-type': 'direct|reject' };
   if (allNodeNames.length > 0) allBaseGroup.proxies = allNodeNames;
@@ -801,6 +826,16 @@ function main(config) {
     allBaseGroup['exclude-filter'] = ruleOptionsEnable.过滤非地区节点
       ? `(?i)直连|拒绝|${INFO_NODE_FILTER}`
       : '(?i)直连|拒绝';
+  }
+
+  const autoBaseGroup = { 'exclude-type': 'direct|reject' };
+  const globalAutoStatic = normalRateNodeNames.length > 0 ? normalRateNodeNames : allNodeNames;
+  if (globalAutoStatic.length > 0) autoBaseGroup.proxies = globalAutoStatic;
+  if (providerNames.length > 0) {
+    autoBaseGroup.use = providerNames;
+    autoBaseGroup['exclude-filter'] = ruleOptionsEnable.过滤非地区节点
+      ? `(?i)直连|拒绝|${INFO_NODE_FILTER}|${RATE_ABOVE_2X_BODY}`
+      : `(?i)直连|拒绝|${RATE_ABOVE_2X_BODY}`;
   }
 
   const globalAutoGroup = Object.assign(
@@ -813,7 +848,7 @@ function main(config) {
       lazy: true,
       icon: `${ICON_BASE}Auto.svg`,
     },
-    allBaseGroup
+    autoBaseGroup
   );
   const allNodesGroup = Object.assign(
     {
@@ -871,20 +906,30 @@ function main(config) {
       }
 
       if (ruleOptionsEnable.启用自动测速组) {
-        regionAutoGroups.push(
-          Object.assign(
-            {
-              name: region.autoName,
-              type: autoGroupType,
-              url: TEST_URL,
-              interval: 300,
-              tolerance: 20,
-              lazy: true,
-              icon: region.icon,
-            },
-            baseRegion
-          )
-        );
+        const matchedAutoStatic = matchedStatic.filter((n) => !isRateAbove2x(n));
+        if (matchedAutoStatic.length > 0 || providerNames.length > 0) {
+          const autoRegion = { 'exclude-type': 'direct|reject' };
+          if (matchedAutoStatic.length > 0) autoRegion.proxies = matchedAutoStatic;
+          if (providerNames.length > 0) {
+            autoRegion.use = providerNames;
+            autoRegion.filter = region.filter;
+            autoRegion['exclude-filter'] = `${region.excludeFilter}|${RATE_ABOVE_2X_BODY}`;
+          }
+          regionAutoGroups.push(
+            Object.assign(
+              {
+                name: region.autoName,
+                type: autoGroupType,
+                url: TEST_URL,
+                interval: 300,
+                tolerance: 20,
+                lazy: true,
+                icon: region.icon,
+              },
+              autoRegion
+            )
+          );
+        }
       }
     }
   }
