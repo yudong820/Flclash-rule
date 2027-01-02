@@ -33,7 +33,7 @@ const Compatible_With_Bettbox = {
 };
 
 /**
- * FlClash & BettBox 深度适配进阶覆写脚本（Chunlion_7_Gemini 版）
+ * FlClash 客户端专用进阶覆写脚本（Chunlion_7_Gemini 版）
  * 项目地址：https://github.com/yudong820/Flclash-rule
  * 上游模板：https://github.com/Chunlion/Clash_Rule-Set | https://github.com/Seven1echo/Yaml
  * ------------------------------------------------------------------
@@ -292,11 +292,6 @@ function extractMultiplier(name) {
     }
   }
   return null;
-}
-
-function isRate2xPlus(name) {
-  const m = extractMultiplier(name);
-  return m !== null && m >= 2;
 }
 
 function isRateAbove2x(name) {
@@ -775,17 +770,10 @@ function main(config) {
   const minimalMode = !!ruleOptionsEnable.极简国内外分流模式;
   const crossEnabled = !minimalMode;
   const routeGroup = crossEnabled ? '跨区故障转移' : '默认代理';
-  const dnsPrimaryGroup = crossEnabled ? 'DNS主出口' : '默认代理';
-  const dnsSecondaryGroup = crossEnabled ? 'DNS第二出口' : '默认代理';
-  const ruleUpdateGroup = crossEnabled ? '规则更新' : '默认代理';
   const reservedNames = new Set([
+    'DNS主出口', 'DNS第二出口', '规则更新', 'AI应急故转', '日本稳定',
     '跨区故障转移',
-    'DNS主出口',
-    'DNS第二出口',
-    '规则更新',
     '美国稳定',
-    '日本稳定',
-    'AI应急故转',
     'GLOBAL',
     'DIRECT',
     'REJECT',
@@ -835,22 +823,11 @@ function main(config) {
   // 3. 安全通用选项（不覆盖客户端托管的端口、allow-lan、external-controller 与 TUN 栈）
   config['tcp-concurrent'] = false;
   config['unified-delay'] = true;
-  config['keep-alive-idle'] = 300;
-  config['keep-alive-interval'] = 30;
   config.profile = Object.assign({}, config.profile, {
-    'store-selected': true,
+    'store-selected': false,
     'store-fake-ip': true,
   });
 
-  // NTP 校时（write-to-system 恒为 false，避免 Android seccomp 与 Concord 告警）
-  config.ntp = {
-    enable: true,
-    'write-to-system': false,
-    server: 'time.apple.com',
-    port: 123,
-    interval: 30,
-    'dialer-proxy': 'DIRECT',
-  };
 
   // 4. TUN 兼容清理与 Tailscale 网段排除（保留客户端托管的 TUN 开关与栈）
   if (config.tun && typeof config.tun === 'object') {
@@ -998,8 +975,8 @@ function main(config) {
       'direct-nameserver-follow-policy': true,
       'nameserver-policy': nameserverPolicy,
       nameserver: [
-        'https://cloudflare-dns.com/dns-query#' + dnsPrimaryGroup,
-        'https://dns.google/dns-query#' + dnsSecondaryGroup,
+        'https://cloudflare-dns.com/dns-query#' + routeGroup,
+        'https://dns.google/dns-query#' + routeGroup,
       ],
     };
     if (Object.keys(proxyServerPolicy).length > 0) {
@@ -1015,7 +992,7 @@ function main(config) {
     type: autoGroupType,
     interval: 900,
     timeout: 5000,
-    'max-failed-times': 8,
+    'max-failed-times': 5,
     'empty-fallback': 'REJECT',
     url: TEST_URL,
     'expected-status': '204',
@@ -1151,27 +1128,14 @@ function main(config) {
     }
   }
 
-  // 美国/日本节点按订阅顺序故障转移，避免随延迟波动来回切换。
+  // 美国节点按订阅顺序故障转移，避免随延迟波动来回切换。
   const usGroup = regionGroups.find((g) => g.name === '美国自动');
-  const jpGroup = regionGroups.find((g) => g.name === '日本自动');
-  const hasStableUS = !minimalMode && !!usGroup;
-  const hasStableJP = !minimalMode && !!jpGroup;
-  if (hasStableUS) {
-    const stableUS = Object.assign({}, usGroup, { name: '美国稳定', type: 'fallback' });
-    delete stableUS.tolerance;
-    regionGroups.push(stableUS);
+  const stableAI = usGroup && ruleOptionsEnable.AI;
+  if (stableAI) {
+    const stableGroup = Object.assign({}, usGroup, { name: '美国稳定', type: 'fallback' });
+    delete stableGroup.tolerance;
+    regionGroups.push(stableGroup);
   }
-  if (hasStableJP) {
-    const stableJP = Object.assign({}, jpGroup, { name: '日本稳定', type: 'fallback' });
-    delete stableJP.tolerance;
-    regionGroups.push(stableJP);
-  }
-  const aiEmergencyCandidates = [];
-  if (hasStableUS) aiEmergencyCandidates.push('美国稳定');
-  if (hasStableJP) aiEmergencyCandidates.push('日本稳定');
-  if (enabledRegionNames.includes('新加坡自动')) aiEmergencyCandidates.push('新加坡自动');
-  const hasAIEmergency = !minimalMode && ruleOptionsEnable.AI && aiEmergencyCandidates.length > 0;
-  const stableAI = hasStableUS && ruleOptionsEnable.AI;
 
   const lbNameList = !minimalMode && ruleOptionsEnable.启用负载均衡组 ? ['负载均衡'] : [];
   const defaultProxyList = uniqueList(
@@ -1208,55 +1172,9 @@ function main(config) {
   ];
 
   if (crossEnabled) {
-    const infraChoices = uniqueList(
-      [].concat(
-        [routeGroup, '自动选择'],
-        enabledRegionNames.filter((n) => n !== '美国自动'),
-        hasStableUS ? ['美国稳定'] : [],
-        ['手动选择']
-      )
-    );
-    const dnsSecondaryChoices = uniqueList(
-      [].concat(
-        ['自动选择', routeGroup],
-        enabledRegionNames.filter((n) => n === '新加坡自动' || n === '日本自动' || n === '台湾自动'),
-        hasStableUS ? ['美国稳定'] : [],
-        enabledRegionNames.filter((n) => n === '香港自动' || n === '欧洲自动'),
-        ['手动选择']
-      )
-    );
     const candidates = ['香港自动', '日本自动', '新加坡自动', '台湾自动']
       .filter((name) => enabledRegionNames.includes(name));
-    baseGroups.push(
-      Object.assign(
-        { name: dnsPrimaryGroup, 'default-selected': routeGroup, proxies: infraChoices },
-        selectCommon
-      ),
-      Object.assign(
-        { name: dnsSecondaryGroup, 'default-selected': '自动选择', proxies: dnsSecondaryChoices },
-        selectCommon
-      ),
-      Object.assign(
-        { name: ruleUpdateGroup, 'default-selected': routeGroup, proxies: infraChoices.slice() },
-        selectCommon
-      ),
-      makeCrossFallback(candidates.concat('自动选择'))
-    );
-  }
-
-  if (hasAIEmergency) {
-    baseGroups.push({
-      name: 'AI应急故转',
-      type: 'fallback',
-      proxies: aiEmergencyCandidates,
-      url: TEST_URL,
-      'expected-status': '204',
-      interval: 300,
-      timeout: 5000,
-      'max-failed-times': 3,
-      'empty-fallback': 'REJECT',
-      lazy: true,
-    });
+    baseGroups.push(makeCrossFallback(candidates.concat('自动选择')));
   }
 
   if (homeChain.active) {
@@ -1302,7 +1220,7 @@ function main(config) {
       },
       autoCommon,
       buildNodeSource(
-        normalRateNodeNames.length > 0 ? normalRateNodeNames : allNodeNames,
+        normalRateNodeNames.length || providerNames.length ? normalRateNodeNames : ['REJECT'],
         null,
         RATE_ABOVE_2X_PATTERN
       )
@@ -1317,7 +1235,7 @@ function main(config) {
           type: 'load-balance',
           interval: 900,
           timeout: 5000,
-          'max-failed-times': 8,
+          'max-failed-times': 5,
           'empty-fallback': 'REJECT',
           url: TEST_URL,
           'expected-status': '204',
@@ -1327,11 +1245,7 @@ function main(config) {
           icon: `${ICON_BASE}RoundRobin.svg`,
           hidden: true,
         },
-        buildNodeSource(
-          normalRateNodeNames.length > 0 ? normalRateNodeNames : allNodeNames,
-          null,
-          `(?i)${INFO_NODE_FILTER}|${RATE_ABOVE_2X_PATTERN.replace(/^\(\?i\)/, '')}`
-        )
+        buildNodeSource(normalRateNodeNames.length || providerNames.length ? normalRateNodeNames : ['REJECT'], null, '(?i)'+INFO_NODE_FILTER+'|'+RATE_ABOVE_2X_PATTERN.slice(4))
       )
     );
   }
@@ -1346,24 +1260,13 @@ function main(config) {
         { name: spec.key, proxies: list, icon: spec.icon },
         selectCommon
       );
-      let preferredDef = spec.def;
-      if (spec.key === 'AI' && (stableAI || hasAIEmergency)) {
+      const useStableAI = spec.key === 'AI' && stableAI;
+      if (useStableAI) {
         const autoUS = list.indexOf('美国自动');
         if (autoUS >= 0) list.splice(autoUS, 1);
-        const aiTop = [];
-        if (stableAI) aiTop.push('美国稳定');
-        if (hasAIEmergency) aiTop.push('AI应急故转');
-        if (enabledRegionNames.includes('美国自动')) aiTop.push('美国自动');
-        for (let k = aiTop.length - 1; k >= 0; k--) list.unshift(aiTop[k]);
-        preferredDef = stableAI ? '美国稳定' : 'AI应急故转';
-      } else if (spec.key === 'Crypto' && hasStableJP) {
-        list.unshift('日本稳定');
-        preferredDef = '日本稳定';
-      } else if (spec.key === 'PayPal' && hasStableUS) {
-        list.unshift('美国稳定');
-        preferredDef = '美国稳定';
+        list.unshift('美国稳定', '美国自动');
       }
-      const defSel = safeDefault(preferredDef, list);
+      const defSel = safeDefault(useStableAI ? '美国稳定' : spec.def, list);
       if (defSel) g['default-selected'] = defSel;
       appGroups.push(g);
     }
@@ -1460,31 +1363,12 @@ function main(config) {
     helperGroups
   );
 
-  // 8. 规则集（按开启项按需加载 + 四档错峰刷新，规避并发刷新尖峰与 cdn.jsdelivr.net 不稳定问题）
-  const RULE_INTERVALS = {
-    'geolocation-cn': 86400, steam_cn: 86677, fakeip_filter: 86954, ads_domain: 87231,
-    private_domain: 87508, ai: 87785, youtube_domain: 88062, twitch_domain: 88339,
-    google_domain: 88616, appletv_domain: 88893, vowifi: 89170, vowifi_ip: 89447,
-    tiktok_domain: 89724, netflix_domain: 90001, disney_domain: 90278, spotify_domain: 90555,
-    games_cn_domain: 90832, games_domain: 91109, 'geolocation-!cn': 91386, cn_domain: 91663,
-    add_direct_domain: 91940, private_ip: 92217, cn_ip: 92494, steam: 92771,
-    microsoft_cn: 129600, apple_cn: 129877, github_domain: 130154, instagram_domain: 130431,
-    onedrive_domain: 130708, microsoft_domain: 130985, apple_domain: 131262, telegram_domain: 131539,
-    line_domain: 131816, whatsapp_domain: 132093, douyin_domain: 132370, twitter_domain: 132647,
-    crypto_domain: 132924, paypal_domain: 133201, finance_domain: 133478, googlefcm: 133755,
-    meta: 134032,
-    microsoft_ip: 165600, apple_ip: 165877, tiktok_ip: 166154, twitch_ip: 166431,
-    line_ip: 166708, whatsapp_ip: 166985, google_ip: 167262, telegram_ip: 167539,
-    twitter_ip: 167816, netflix_ip: 168093, steam_ip: 168370, facebook_ip: 168647, spotify_ip: 168924,
-    synology: 216000, nvidia_cn: 216277, speedtest_domain: 216554, emby: 216831,
-    emby_domain: 217108, add_emby: 217385, emby_ip: 217662, pikpak: 217939,
-    patreon: 218216, ehentai: 218493,
-  };
+  // 8. 规则集（按开启项按需加载，规避 cdn.jsdelivr.net 不稳定问题）
   const dn = (url) => ({
     type: 'http',
     interval: 86400,
     'size-limit': 8388608,
-    proxy: ruleUpdateGroup,
+    proxy: routeGroup,
     behavior: 'domain',
     format: 'mrs',
     url,
@@ -1493,7 +1377,7 @@ function main(config) {
     type: 'http',
     interval: 86400,
     'size-limit': 8388608,
-    proxy: ruleUpdateGroup,
+    proxy: routeGroup,
     behavior: 'ipcidr',
     format: 'mrs',
     url,
@@ -1695,9 +1579,6 @@ function main(config) {
     }
   }
 
-  for (const rpKey of Object.keys(ruleProviders)) {
-    if (RULE_INTERVALS[rpKey]) ruleProviders[rpKey].interval = RULE_INTERVALS[rpKey];
-  }
   config['rule-providers'] = ruleProviders;
 
   // 9. 构建分流规则（MATCH 严格位于末尾）
@@ -1860,5 +1741,74 @@ function main(config) {
   rules.push('RULE-SET,geolocation-!cn,默认代理', 'MATCH,漏网之鱼');
 
   config.rules = rules;
+  return clientTune(config,{adv:true,fl:true,manageDNS:!!ruleOptionsEnable.覆盖DNS配置,minimal:minimalMode,doTime:true});
+}
+
+// 按客户端设置独立出口、规则周期及可用的应急组。
+
+function clientTune(config,opts) {
+  const {fl,adv,manageDNS,minimal,doTime}=opts;
+  const groups=config['proxy-groups'];
+  const get=name=>groups.find(g=>g.name===name);
+  const rules=config['rule-providers'];
+  const cross=get('跨区故障转移');
+  const auto=adv?'自动选择':'♻️ 自动选择';
+  const backup=adv?'手动选择':'🌐 全部节点';
+  const add=(group)=>{if(!get(group.name))groups.push(group)};
+  const candidates=arr=>Array.from(new Set(arr.filter(n=>!!get(n))));
+  const selector=(name,choices)=>{
+    const list=candidates(choices);
+    if(list.length)add({name,type:'select',proxies:list,'default-selected':list[0],'empty-fallback':'REJECT'});
+  };
+  const route=cross?cross.name:adv?'默认代理':'🚀 默认代理';
+  const areas=adv?['香港自动','日本自动','新加坡自动','台湾自动','美国稳定','欧洲自动']:['♻️ 香港自动','♻️ 日本自动','♻️ 狮城自动','♻️ 美国自动'];
+  const choices=[route,auto].concat(areas,backup);
+  if(adv&&!minimal){
+    const jp=get('日本自动');
+    if(jp&&!get('日本稳定')){
+      const stable=Object.assign({},jp,{name:'日本稳定',type:'fallback'});
+      delete stable.tolerance;add(stable);
+    }
+    for(const pair of [['Crypto','日本稳定'],['PayPal','美国稳定']]){
+      const g=get(pair[0]);
+      if(g&&get(pair[1])&&!g.proxies.includes(pair[1]))g.proxies=g.proxies.concat(pair[1]);
+    }
+  }
+  if(!minimal){
+    if(manageDNS){
+      selector('DNS主出口',choices);
+      selector('DNS第二出口',[auto,route].concat(areas,backup));
+    }
+    selector('规则更新',choices);
+    const ai=get(adv?'AI':'🤖 ChatGPT');
+    const emergency=candidates(adv?['美国稳定','日本稳定','新加坡自动']:['🔯 美国故转','🔯 日本故转','🔯 狮城故转']);
+    if(ai&&emergency.length>=2&&!get('AI应急故转')){
+      add({name:'AI应急故转',type:'fallback',proxies:emergency,url:'https://www.gstatic.com/generate_204','expected-status':204,interval:300,timeout:5000,lazy:true,'max-failed-times':3,'empty-fallback':'REJECT'});
+      ai.proxies=ai.proxies.slice();ai.proxies.splice(1,0,'AI应急故转');
+    }
+  }
+  if(manageDNS&&config.dns){
+    const dns=config.dns;
+    dns['direct-nameserver-follow-policy']=true;
+    dns['prefer-h3']=false;
+    dns['default-nameserver']=Array.from(new Set((dns['default-nameserver']||[]).concat('tls://1.1.1.1:853')));
+    if(!minimal)dns.nameserver=['https://cloudflare-dns.com/dns-query#DNS主出口','https://dns.google/dns-query#DNS第二出口'];
+  }
+  const day=new Set(['ads_domain','adblock','AdGuard','AWAvenue','ai','steam_cn','vowifi','vowifi_ip','fakeip_filter','fakeipfilter_domain','cn_domain','cn_ip','private_ip','private_domain','add_direct_domain','geolocation-cn','geolocation-!cn','netflix_domain','youtube_domain','disney_domain','spotify_domain','twitch_domain','tiktok_domain','appletv_domain','games_cn_domain','games_domain','google_domain','steam','proxylite']);
+  const slow=new Set(['synology','nvidia_cn','speedtest_domain','ehentai','patreon','pikpak','emby','add_emby','emby_domain','emby_ip']);
+  const counts={};
+  for(const key of Object.keys(rules)){
+    const p=rules[key];if(p.type!=='http')continue;
+    const h=day.has(key)?24:slow.has(key)?60:p.behavior==='ipcidr'?46:36;
+    const i=counts[h]||0;counts[h]=i+1;
+    rules[key]=Object.assign({},p,{proxy:minimal?route:'规则更新',interval:h*3600+i*277});
+  }
+  for(const g of groups){
+    if(g.interval===900)g['max-failed-times']=8;
+    if(fl&&g['default-selected']&&g.proxies&&g.proxies.includes(g['default-selected'])){
+      const first=g['default-selected'];g.proxies=[first].concat(g.proxies.filter(n=>n!==first));
+    }
+  }
+  if(doTime){config['keep-alive-idle']=300;config['keep-alive-interval']=30;}
   return config;
 }

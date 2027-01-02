@@ -1,0 +1,1644 @@
+# BettBox · Chunlion 7 Gemini 进阶版 · 通用模板
+# 原项目 https://github.com/yudong820/Flclash-rule  |  https://github.com/Chunlion/Clash_Rule-Set
+# 导入前填写 Provider1.url，保留外侧引号。填写后仅供自用。
+# 用本地文件导入。请勿重复加载配套脚本，请保留本配置 DNS 并在客户端关闭局域网共享。
+# 两个境外 DNS 出口分别选路，均可能发出请求。规则下载可在「规则更新」组单独选择。
+# AI 默认首选美国组。需要跨区时再选「AI应急故转」。
+mode: rule
+allow-lan: false
+bind-address: 127.0.0.1
+
+proxy-providers:
+  Provider1:
+    type: http
+    interval: 86400
+    proxy: DIRECT
+    health-check:
+      enable: true
+      url: https://www.gstatic.com/generate_204
+      interval: 900
+      timeout: 5000
+      lazy: true
+      expected-status: 204
+    exclude-filter: (?i)群|返利|邀请|客服|工单|官网|网站|网址|邮箱|订阅|套餐|流量|到期|过期|剩余|重置|通知|更新|作者|频道|获取|下次|版本|官址|已用|联系|贩卖|倒卖|地址|说明|教程|关注|加入|http|expire|traffic|reset|subscription|remaining|used|total|email|panel|channel|author
+    url: 'https://你的订阅链接1'
+    override: {additional-prefix: 'Provider1 '}
+  # Provider2:
+  #   type: http
+  #   interval: 86400
+  #   proxy: DIRECT
+  #   health-check:
+  #     enable: true
+  #     url: https://www.gstatic.com/generate_204
+  #     interval: 900
+  #     timeout: 5000
+  #     lazy: true
+  #     expected-status: 204
+  #   exclude-filter: (?i)群|返利|邀请|客服|工单|官网|网站|网址|邮箱|订阅|套餐|流量|到期|过期|剩余|重置|通知|更新|作者|频道|获取|下次|版本|官址|已用|联系|贩卖|倒卖|地址|说明|教程|关注|加入|http|expire|traffic|reset|subscription|remaining|used|total|email|panel|channel|author
+  #   url: 'https://你的订阅链接2'
+  #   override: {additional-prefix: 'Provider2 '}
+  # Provider3:
+  #   type: http
+  #   interval: 86400
+  #   proxy: DIRECT
+  #   health-check:
+  #     enable: true
+  #     url: https://www.gstatic.com/generate_204
+  #     interval: 900
+  #     timeout: 5000
+  #     lazy: true
+  #     expected-status: 204
+  #   exclude-filter: (?i)群|返利|邀请|客服|工单|官网|网站|网址|邮箱|订阅|套餐|流量|到期|过期|剩余|重置|通知|更新|作者|频道|获取|下次|版本|官址|已用|联系|贩卖|倒卖|地址|说明|教程|关注|加入|http|expire|traffic|reset|subscription|remaining|used|total|email|panel|channel|author
+  #   url: 'https://你的订阅链接3'
+  #   override: {additional-prefix: 'Provider3 '}
+
+find-process-mode: strict
+tcp-concurrent: false
+unified-delay: true
+keep-alive-idle: 300
+keep-alive-interval: 30
+log-level: warning
+ipv6: false
+profile:
+  store-selected: true
+  store-fake-ip: true
+tun:
+  enable: false
+  route-exclude-address:
+    - 100.64.0.0/10
+    - fd7a:115c:a1e0::/48
+sniffer:
+  enable: true
+  override-destination: false
+  parse-pure-ip: true
+  force-dns-mapping: true
+  sniff:
+    HTTP:
+      ports:
+        - 80
+        - 8080-8880
+      override-destination: true
+    TLS:
+      ports:
+        - 443
+        - 8443
+    QUIC:
+      ports:
+        - 443
+        - 8443
+  force-domain:
+    - +.netflix.com
+    - +.nflxvideo.net
+    - +.media.dssott.com
+  skip-domain:
+    - +.apple.com
+    - Mijia Cloud
+    - dlg.io.mi.com
+    - +.oray.com
+    - +.sunlogin.net
+  skip-dst-address:
+    - 127.0.0.0/8
+    - 10.0.0.0/8
+    - 172.16.0.0/12
+    - 192.168.0.0/16
+    - 169.254.0.0/16
+    - 100.64.0.0/10
+    - '::1/128'
+    - fc00::/7
+    - fe80::/10
+hosts:
+  dns.alidns.com:
+    - 223.5.5.5
+    - 223.6.6.6
+  services.googleapis.cn:
+    - services.googleapis.com
+
+dns:
+  enable: true
+  use-hosts: true
+  use-system-hosts: true
+  cache-algorithm: arc
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter-mode: blacklist
+  respect-rules: true
+  prefer-h3: false
+  fake-ip-filter:
+    - rule-set:fakeip_filter
+    - rule-set:vowifi
+    - +.ts.net
+    - +.3gppnetwork.org
+    - +.lan
+    - +.local
+    - rule-set:cn_domain
+    - rule-set:private_domain
+    - rule-set:add_direct_domain
+    - rule-set:steam_cn
+    - +.steamcontent.com
+    - epicgames-download1.akamaized.net
+    - +.epicgames-download1-1251447533.file.myqcloud.com
+    - fastly-download.epicgames.com
+    - download.epicgames.com
+    - download2.epicgames.com
+    - download3.epicgames.com
+    - download4.epicgames.com
+    - +.epicgamescdn.com
+    - +.msftconnecttest.com
+    - +.msftncsi.com
+    - localhost.ptlogin2.qq.com
+    - localhost.sec.qq.com
+    - +.in-addr.arpa
+    - +.ip6.arpa
+    - stun.*
+    - +.stun.*.*
+    - +.turn.*.*
+    - +.ntp.org
+    - time.windows.com
+    - time.apple.com
+    - time-ios.apple.com
+    - time.google.com
+  default-nameserver:
+    - https://223.5.5.5/dns-query
+    - tls://223.6.6.6:853
+    - tls://1.1.1.1:853
+  # 仅在服务商要求专属 DNS 时取消下面三行注释，并替换域名和解析地址。
+  # proxy-server-nameserver-policy:
+  #   '+.node.example.invalid':
+  #     - 'https://resolver.example.invalid/dns-query/REPLACE_ME#DIRECT'
+  proxy-server-nameserver:
+    - tls://dns.alidns.com:853
+    - https://doh.pub/dns-query
+  direct-nameserver:
+    - tls://dns.alidns.com:853#DIRECT
+    - https://doh.pub/dns-query#DIRECT
+  direct-nameserver-follow-policy: true
+  nameserver-policy:
+    +.ts.net:
+      - tls://dns.alidns.com:853#DIRECT
+      - https://doh.pub/dns-query#DIRECT
+    rule-set:add_direct_domain:
+      - tls://dns.alidns.com:853#DIRECT
+      - https://doh.pub/dns-query#DIRECT
+    rule-set:cn_domain:
+      - tls://dns.alidns.com:853#DIRECT
+      - https://doh.pub/dns-query#DIRECT
+    rule-set:private_domain:
+      - tls://dns.alidns.com:853#DIRECT
+      - https://doh.pub/dns-query#DIRECT
+    rule-set:steam_cn:
+      - tls://dns.alidns.com:853#DIRECT
+      - https://doh.pub/dns-query#DIRECT
+    +.steamcontent.com:
+      - tls://dns.alidns.com:853#DIRECT
+      - https://doh.pub/dns-query#DIRECT
+    epicgames-download1.akamaized.net:
+      - tls://dns.alidns.com:853#DIRECT
+      - https://doh.pub/dns-query#DIRECT
+    +.epicgames-download1-1251447533.file.myqcloud.com:
+      - tls://dns.alidns.com:853#DIRECT
+      - https://doh.pub/dns-query#DIRECT
+    fastly-download.epicgames.com:
+      - tls://dns.alidns.com:853#DIRECT
+      - https://doh.pub/dns-query#DIRECT
+    download.epicgames.com:
+      - tls://dns.alidns.com:853#DIRECT
+      - https://doh.pub/dns-query#DIRECT
+    download2.epicgames.com:
+      - tls://dns.alidns.com:853#DIRECT
+      - https://doh.pub/dns-query#DIRECT
+    download3.epicgames.com:
+      - tls://dns.alidns.com:853#DIRECT
+      - https://doh.pub/dns-query#DIRECT
+    download4.epicgames.com:
+      - tls://dns.alidns.com:853#DIRECT
+      - https://doh.pub/dns-query#DIRECT
+    +.epicgamescdn.com:
+      - tls://dns.alidns.com:853#DIRECT
+      - https://doh.pub/dns-query#DIRECT
+  nameserver:
+    - https://cloudflare-dns.com/dns-query#DNS主出口
+    - https://dns.google/dns-query#DNS第二出口
+
+proxies:
+  - name: 🇨🇳 直连 | 双栈
+    type: direct
+  - name: 🇨🇳 直连 | IPv4优先
+    type: direct
+    ip-version: ipv4-prefer
+  - name: 🇨🇳 直连 | IPv6优先
+    type: direct
+    ip-version: ipv6-prefer
+  - name: 🇨🇳 直连 | 仅IPv4
+    type: direct
+    ip-version: ipv4
+  - name: 🇨🇳 直连 | 仅IPv6
+    type: direct
+    ip-version: ipv6
+proxy-groups:
+  - name: 默认代理
+    type: select
+    empty-fallback: REJECT
+    default-selected: 跨区故障转移
+    proxies:
+      - 跨区故障转移
+      - 香港自动
+      - 日本自动
+      - 美国自动
+      - 新加坡自动
+      - 台湾自动
+      - 欧洲自动
+      - 低倍率节点
+      - 高倍率节点
+      - 家宽节点
+      - 手动选择
+      - 自动选择
+      - 负载均衡
+      - 其他节点
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
+  - name: DNS主出口
+    type: select
+    empty-fallback: REJECT
+    default-selected: 跨区故障转移
+    proxies:
+      - 跨区故障转移
+      - 自动选择
+      - 香港自动
+      - 日本自动
+      - 新加坡自动
+      - 台湾自动
+      - 美国稳定
+      - 欧洲自动
+      - 手动选择
+  - name: DNS第二出口
+    type: select
+    empty-fallback: REJECT
+    default-selected: 自动选择
+    proxies:
+      - 自动选择
+      - 跨区故障转移
+      - 新加坡自动
+      - 日本自动
+      - 台湾自动
+      - 美国稳定
+      - 香港自动
+      - 欧洲自动
+      - 手动选择
+  - name: 规则更新
+    type: select
+    empty-fallback: REJECT
+    default-selected: 跨区故障转移
+    proxies:
+      - 跨区故障转移
+      - 自动选择
+      - 日本自动
+      - 香港自动
+      - 美国稳定
+      - 新加坡自动
+      - 台湾自动
+      - 欧洲自动
+      - 手动选择
+  - name: 跨区故障转移
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 180
+    lazy: true
+    timeout: 5000
+    max-failed-times: 3
+    empty-fallback: REJECT
+    type: fallback
+    proxies:
+      - 香港自动
+      - 日本自动
+      - 新加坡自动
+      - 台湾自动
+      - 自动选择
+  - name: 美国稳定
+    hidden: false
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 900
+    lazy: true
+    timeout: 5000
+    max-failed-times: 8
+    empty-fallback: REJECT
+    include-all-providers: true
+    exclude-type: direct|reject
+    exclude-filter: (?i)(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))
+    type: fallback
+    filter: (?i)美国|美区|美服|洛杉矶|洛杉磯|硅谷|西雅图|美國|🇺🇸|🇺🇲|(?:^|[^a-z0-9])US(?:$|[^a-z])|\bUSA\b|United[ _-]?States|\bSJC\b|\bJFK\b|\bLAX\b|\bORD\b|\bATL\b|\bDFW\b|\bSFO\b|\bMIA\b|\bSEA\b|\bIAD\b
+  - name: 日本稳定
+    hidden: false
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 900
+    lazy: true
+    timeout: 5000
+    max-failed-times: 8
+    empty-fallback: REJECT
+    include-all-providers: true
+    exclude-type: direct|reject
+    exclude-filter: (?i)(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))
+    type: fallback
+    filter: (?i)日本|东京|大阪|日区|日服|🇯🇵|(?:^|[^a-z0-9])JP(?:$|[^a-z])|Japan|Tokyo|Osaka|Fukuoka|\bTYO\b|\bOSA\b|\bNRT\b|\bHND\b|\bKIX\b|\bCTS\b|\bFUK\b
+  - name: AI应急故转
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 300
+    lazy: true
+    timeout: 5000
+    max-failed-times: 3
+    empty-fallback: REJECT
+    type: fallback
+    proxies:
+      - 美国稳定
+      - 日本稳定
+      - 新加坡自动
+  - name: 手动选择
+    type: select
+    empty-fallback: REJECT
+    include-all-providers: true
+    exclude-type: direct|reject
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
+  - name: 自动选择
+    hidden: true
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 900
+    lazy: true
+    timeout: 5000
+    max-failed-times: 8
+    empty-fallback: REJECT
+    include-all-providers: true
+    exclude-type: direct|reject
+    exclude-filter: (?i)(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))
+    type: url-test
+    tolerance: 80
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  - name: 负载均衡
+    hidden: true
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 900
+    lazy: true
+    timeout: 5000
+    max-failed-times: 8
+    empty-fallback: REJECT
+    include-all-providers: true
+    exclude-type: direct|reject
+    exclude-filter: (?i)(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))
+    type: load-balance
+    strategy: sticky-sessions
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/RoundRobin.svg
+  - name: FCM
+    type: select
+    empty-fallback: REJECT
+    proxies:
+      - 默认代理
+      - 手动选择
+      - 自动选择
+      - 负载均衡
+      - 直连
+      - 香港自动
+      - 日本自动
+      - 美国自动
+      - 新加坡自动
+      - 台湾自动
+      - 欧洲自动
+      - 低倍率节点
+      - 高倍率节点
+      - 家宽节点
+      - 其他节点
+    default-selected: 直连
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Fcm.svg
+  - name: YouTube
+    type: select
+    empty-fallback: REJECT
+    proxies:
+      - 默认代理
+      - 手动选择
+      - 自动选择
+      - 负载均衡
+      - 香港自动
+      - 日本自动
+      - 美国自动
+      - 新加坡自动
+      - 台湾自动
+      - 欧洲自动
+      - 低倍率节点
+      - 高倍率节点
+      - 家宽节点
+      - 其他节点
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/YouTube.svg
+  - name: Google
+    type: select
+    empty-fallback: REJECT
+    proxies:
+      - 默认代理
+      - 手动选择
+      - 自动选择
+      - 负载均衡
+      - 香港自动
+      - 日本自动
+      - 美国自动
+      - 新加坡自动
+      - 台湾自动
+      - 欧洲自动
+      - 低倍率节点
+      - 高倍率节点
+      - 家宽节点
+      - 其他节点
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Google.svg
+  - name: AI
+    type: select
+    empty-fallback: REJECT
+    default-selected: 美国稳定
+    proxies:
+      - 美国稳定
+      - AI应急故转
+      - 美国自动
+      - 默认代理
+      - 手动选择
+      - 自动选择
+      - 负载均衡
+      - 香港自动
+      - 日本自动
+      - 新加坡自动
+      - 台湾自动
+      - 欧洲自动
+      - 低倍率节点
+      - 高倍率节点
+      - 家宽节点
+      - 其他节点
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/OpenAI.svg
+  - name: GitHub
+    type: select
+    empty-fallback: REJECT
+    proxies:
+      - 默认代理
+      - 手动选择
+      - 自动选择
+      - 负载均衡
+      - 香港自动
+      - 日本自动
+      - 美国自动
+      - 新加坡自动
+      - 台湾自动
+      - 欧洲自动
+      - 低倍率节点
+      - 高倍率节点
+      - 家宽节点
+      - 其他节点
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/GitHub.svg
+  - name: Microsoft
+    type: select
+    empty-fallback: REJECT
+    proxies:
+      - 默认代理
+      - 手动选择
+      - 自动选择
+      - 负载均衡
+      - 直连
+      - 香港自动
+      - 日本自动
+      - 美国自动
+      - 新加坡自动
+      - 台湾自动
+      - 欧洲自动
+      - 低倍率节点
+      - 高倍率节点
+      - 家宽节点
+      - 其他节点
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Microsoft.svg
+  - name: Apple
+    type: select
+    empty-fallback: REJECT
+    proxies:
+      - 默认代理
+      - 手动选择
+      - 自动选择
+      - 负载均衡
+      - 直连
+      - 香港自动
+      - 日本自动
+      - 美国自动
+      - 新加坡自动
+      - 台湾自动
+      - 欧洲自动
+      - 低倍率节点
+      - 高倍率节点
+      - 家宽节点
+      - 其他节点
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Apple.svg
+  - name: Telegram
+    type: select
+    empty-fallback: REJECT
+    proxies:
+      - 默认代理
+      - 手动选择
+      - 自动选择
+      - 负载均衡
+      - 香港自动
+      - 日本自动
+      - 美国自动
+      - 新加坡自动
+      - 台湾自动
+      - 欧洲自动
+      - 低倍率节点
+      - 高倍率节点
+      - 家宽节点
+      - 其他节点
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Telegram.svg
+  - name: Steam
+    type: select
+    empty-fallback: REJECT
+    proxies:
+      - 默认代理
+      - 手动选择
+      - 自动选择
+      - 负载均衡
+      - 直连
+      - 香港自动
+      - 日本自动
+      - 美国自动
+      - 新加坡自动
+      - 台湾自动
+      - 欧洲自动
+      - 低倍率节点
+      - 高倍率节点
+      - 家宽节点
+      - 其他节点
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Steam.svg
+  - name: TikTok
+    type: select
+    empty-fallback: REJECT
+    proxies:
+      - 默认代理
+      - 手动选择
+      - 自动选择
+      - 负载均衡
+      - 香港自动
+      - 日本自动
+      - 美国自动
+      - 新加坡自动
+      - 台湾自动
+      - 欧洲自动
+      - 低倍率节点
+      - 高倍率节点
+      - 家宽节点
+      - 其他节点
+    default-selected: 日本自动
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/TikTok.svg
+  - name: Twitter
+    type: select
+    empty-fallback: REJECT
+    proxies:
+      - 默认代理
+      - 手动选择
+      - 自动选择
+      - 负载均衡
+      - 香港自动
+      - 日本自动
+      - 美国自动
+      - 新加坡自动
+      - 台湾自动
+      - 欧洲自动
+      - 低倍率节点
+      - 高倍率节点
+      - 家宽节点
+      - 其他节点
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Twitter.svg
+  - name: Meta
+    type: select
+    empty-fallback: REJECT
+    proxies:
+      - 默认代理
+      - 手动选择
+      - 自动选择
+      - 负载均衡
+      - 香港自动
+      - 日本自动
+      - 美国自动
+      - 新加坡自动
+      - 台湾自动
+      - 欧洲自动
+      - 低倍率节点
+      - 高倍率节点
+      - 家宽节点
+      - 其他节点
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Meta.svg
+  - name: Line
+    type: select
+    empty-fallback: REJECT
+    proxies:
+      - 默认代理
+      - 手动选择
+      - 自动选择
+      - 负载均衡
+      - 香港自动
+      - 日本自动
+      - 美国自动
+      - 新加坡自动
+      - 台湾自动
+      - 欧洲自动
+      - 低倍率节点
+      - 高倍率节点
+      - 家宽节点
+      - 其他节点
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Line.svg
+  - name: Netflix
+    type: select
+    empty-fallback: REJECT
+    proxies:
+      - 默认代理
+      - 手动选择
+      - 自动选择
+      - 负载均衡
+      - 香港自动
+      - 日本自动
+      - 美国自动
+      - 新加坡自动
+      - 台湾自动
+      - 欧洲自动
+      - 低倍率节点
+      - 高倍率节点
+      - 家宽节点
+      - 其他节点
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Netflix.svg
+  - name: Emby
+    type: select
+    empty-fallback: REJECT
+    proxies:
+      - 默认代理
+      - 手动选择
+      - 自动选择
+      - 负载均衡
+      - 直连
+      - 香港自动
+      - 日本自动
+      - 美国自动
+      - 新加坡自动
+      - 台湾自动
+      - 欧洲自动
+      - 低倍率节点
+      - 高倍率节点
+      - 家宽节点
+      - 其他节点
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Emby.svg
+  - name: PikPak
+    type: select
+    empty-fallback: REJECT
+    proxies:
+      - 默认代理
+      - 手动选择
+      - 自动选择
+      - 负载均衡
+      - 直连
+      - 香港自动
+      - 日本自动
+      - 美国自动
+      - 新加坡自动
+      - 台湾自动
+      - 欧洲自动
+      - 低倍率节点
+      - 高倍率节点
+      - 家宽节点
+      - 其他节点
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/PikPak.svg
+  - name: Spotify
+    type: select
+    empty-fallback: REJECT
+    proxies:
+      - 默认代理
+      - 手动选择
+      - 自动选择
+      - 负载均衡
+      - 直连
+      - 香港自动
+      - 日本自动
+      - 美国自动
+      - 新加坡自动
+      - 台湾自动
+      - 欧洲自动
+      - 低倍率节点
+      - 高倍率节点
+      - 家宽节点
+      - 其他节点
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Spotify.svg
+  - name: Crypto
+    type: select
+    empty-fallback: REJECT
+    proxies:
+      - 日本稳定
+      - 默认代理
+      - 手动选择
+      - 自动选择
+      - 负载均衡
+      - 香港自动
+      - 日本自动
+      - 美国自动
+      - 新加坡自动
+      - 台湾自动
+      - 欧洲自动
+      - 低倍率节点
+      - 高倍率节点
+      - 家宽节点
+      - 其他节点
+    default-selected: 日本自动
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Bitcoin.svg
+  - name: PayPal
+    type: select
+    empty-fallback: REJECT
+    proxies:
+      - 美国稳定
+      - 默认代理
+      - 手动选择
+      - 自动选择
+      - 负载均衡
+      - 香港自动
+      - 日本自动
+      - 美国自动
+      - 新加坡自动
+      - 台湾自动
+      - 欧洲自动
+      - 低倍率节点
+      - 高倍率节点
+      - 家宽节点
+      - 其他节点
+    default-selected: 美国自动
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/PayPal.svg
+  - name: Patreon
+    type: select
+    empty-fallback: REJECT
+    proxies:
+      - 默认代理
+      - 手动选择
+      - 自动选择
+      - 负载均衡
+      - 香港自动
+      - 日本自动
+      - 美国自动
+      - 新加坡自动
+      - 台湾自动
+      - 欧洲自动
+      - 低倍率节点
+      - 高倍率节点
+      - 家宽节点
+      - 其他节点
+    default-selected: 香港自动
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Patreon.svg
+  - name: EHentai
+    type: select
+    empty-fallback: REJECT
+    proxies:
+      - 默认代理
+      - 手动选择
+      - 自动选择
+      - 负载均衡
+      - 直连
+      - 香港自动
+      - 日本自动
+      - 美国自动
+      - 新加坡自动
+      - 台湾自动
+      - 欧洲自动
+      - 低倍率节点
+      - 高倍率节点
+      - 家宽节点
+      - 其他节点
+    default-selected: 美国自动
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/EHentai.svg
+  - name: AdBlock
+    type: select
+    empty-fallback: REJECT
+    proxies:
+      - REJECT
+      - REJECT-DROP
+      - PASS
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/AdBlock.svg
+  - name: 漏网之鱼
+    type: select
+    empty-fallback: REJECT
+    proxies:
+      - 默认代理
+      - 手动选择
+      - 自动选择
+      - 负载均衡
+      - 直连
+      - 香港自动
+      - 日本自动
+      - 美国自动
+      - 新加坡自动
+      - 台湾自动
+      - 欧洲自动
+      - 低倍率节点
+      - 高倍率节点
+      - 家宽节点
+      - 其他节点
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Stack.svg
+  - name: 直连
+    type: select
+    empty-fallback: REJECT
+    proxies:
+      - 🇨🇳 直连 | 双栈
+      - 🇨🇳 直连 | IPv4优先
+      - 🇨🇳 直连 | IPv6优先
+      - 🇨🇳 直连 | 仅IPv4
+      - 🇨🇳 直连 | 仅IPv6
+    default-selected: 🇨🇳 直连 | IPv4优先
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/China.svg
+  - name: 香港自动
+    hidden: false
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 900
+    lazy: true
+    timeout: 5000
+    max-failed-times: 8
+    empty-fallback: REJECT
+    include-all-providers: true
+    exclude-type: direct|reject
+    exclude-filter: (?i)(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))
+    type: url-test
+    tolerance: 80
+    filter: (?i)香港|港区|港服|🇭🇰|(?:^|[^a-z0-9])HK(?:$|[^a-z])|Hong[ _-]?Kong|\bHKG\b|\bHKT\b|\bHKBN\b
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
+  - name: 日本自动
+    hidden: false
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 900
+    lazy: true
+    timeout: 5000
+    max-failed-times: 8
+    empty-fallback: REJECT
+    include-all-providers: true
+    exclude-type: direct|reject
+    exclude-filter: (?i)(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))
+    type: url-test
+    tolerance: 80
+    filter: (?i)日本|东京|大阪|日区|日服|🇯🇵|(?:^|[^a-z0-9])JP(?:$|[^a-z])|Japan|Tokyo|Osaka|Fukuoka|\bTYO\b|\bOSA\b|\bNRT\b|\bHND\b|\bKIX\b|\bCTS\b|\bFUK\b
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
+  - name: 美国自动
+    hidden: false
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 900
+    lazy: true
+    timeout: 5000
+    max-failed-times: 8
+    empty-fallback: REJECT
+    include-all-providers: true
+    exclude-type: direct|reject
+    exclude-filter: (?i)(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))
+    type: url-test
+    tolerance: 80
+    filter: (?i)美国|美区|美服|洛杉矶|洛杉磯|硅谷|西雅图|美國|🇺🇸|🇺🇲|(?:^|[^a-z0-9])US(?:$|[^a-z])|\bUSA\b|United[ _-]?States|\bSJC\b|\bJFK\b|\bLAX\b|\bORD\b|\bATL\b|\bDFW\b|\bSFO\b|\bMIA\b|\bSEA\b|\bIAD\b
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg
+  - name: 新加坡自动
+    hidden: false
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 900
+    lazy: true
+    timeout: 5000
+    max-failed-times: 8
+    empty-fallback: REJECT
+    include-all-providers: true
+    exclude-type: direct|reject
+    exclude-filter: (?i)(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))
+    type: url-test
+    tolerance: 80
+    filter: (?i)新加坡|狮城|獅城|🇸🇬|(?:^|[^a-z0-9])SG(?:$|[^a-z])|Singapore|\bSGP\b|\bSIN\b|\bXSP\b
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Singapore.svg
+  - name: 台湾自动
+    hidden: false
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 900
+    lazy: true
+    timeout: 5000
+    max-failed-times: 8
+    empty-fallback: REJECT
+    include-all-providers: true
+    exclude-type: direct|reject
+    exclude-filter: (?i)(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))
+    type: url-test
+    tolerance: 80
+    filter: (?i)台湾|台区|台灣|🇹🇼|(?:^|[^a-z0-9])TW(?:$|[^a-z])|\bTPE\b|\bTSA\b|\bKHH\b|Taiwan|Taipei|Kaohsiung
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Taiwan.svg
+  - name: 欧洲自动
+    hidden: false
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 900
+    lazy: true
+    timeout: 5000
+    max-failed-times: 8
+    empty-fallback: REJECT
+    include-all-providers: true
+    exclude-type: direct|reject
+    exclude-filter: (?i)(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))
+    type: url-test
+    tolerance: 80
+    filter: (?i)欧洲|歐洲|🇪🇺|\bEurope\b|\bEU\b|奥地利|奥地利共和国|比利时|保加利亚|克罗地亚|塞浦路斯|捷克|丹麦|爱沙尼亚|芬兰|法国|德国|希腊|匈牙利|爱尔兰|意大利|拉脱维亚|立陶宛|卢森堡|荷兰|波兰|葡萄牙|罗马尼亚|斯洛伐克|斯洛文尼亚|西班牙|瑞典|英国|London|United\s?Kingdom|England|Germany|France|Netherlands|Amsterdam|Frankfurt|Paris|\bLON\b|\bUK\b|\bGB\b|\bGBR\b|🇧🇪|🇨🇿|🇩🇰|🇫🇮|🇫🇷|🇩🇪|🇮🇪|🇮🇹|🇱🇹|🇱🇺|🇳🇱|🇵🇱|🇸🇪|🇬🇧|\bCDG\b|\bFRA\b|\bAMS\b|\bMAD\b|\bBCN\b|\bFCO\b|\bMUC\b|\bBRU\b|\bLHR\b|\bLGW\b
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Global.svg
+  - name: 低倍率节点
+    type: select
+    empty-fallback: REJECT
+    include-all-providers: true
+    exclude-type: direct|reject
+    filter: (?i)(^(?!.*(?:剩|期)).*(?:(?<![\d.])0(\.[0-5]|[*×✕✖⨯⨉x倍]))|(?:[*×✕✖⨯⨉x]0)|^(?!.*(?:客户端|软件)).*下载|低倍|免费|(?<![A-Za-z])free(?![A-Za-z]))
+    proxies:
+      - 低倍率节点-自动选择
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Available.svg
+  - name: 低倍率节点-自动选择
+    hidden: true
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 900
+    lazy: true
+    timeout: 5000
+    max-failed-times: 8
+    empty-fallback: REJECT
+    include-all-providers: true
+    exclude-type: direct|reject
+    exclude-filter: (?i)(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))
+    type: url-test
+    tolerance: 80
+    filter: (?i)(^(?!.*(?:剩|期)).*(?:(?<![\d.])0(\.[0-5]|[*×✕✖⨯⨉x倍]))|(?:[*×✕✖⨯⨉x]0)|^(?!.*(?:客户端|软件)).*下载|低倍|免费|(?<![A-Za-z])free(?![A-Za-z]))
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  - name: 高倍率节点
+    type: select
+    empty-fallback: REJECT
+    include-all-providers: true
+    exclude-type: direct|reject
+    filter: (?i)(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Airport.svg
+  - name: 家宽节点
+    type: select
+    include-all-providers: true
+    empty-fallback: REJECT
+    exclude-type: direct|reject
+    filter: (?i)家宽|🏠|家庭宽带|宽带|住宅|民宅|\bResidential\b|\bHome\b|\bISP\b|Broadband
+    proxies:
+      - 家宽节点-自动选择
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Home.svg
+  - name: 家宽节点-自动选择
+    hidden: true
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 900
+    lazy: true
+    timeout: 5000
+    max-failed-times: 8
+    empty-fallback: REJECT
+    include-all-providers: true
+    exclude-type: direct|reject
+    exclude-filter: (?i)(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))
+    type: url-test
+    tolerance: 80
+    filter: (?i)家宽|🏠|家庭宽带|宽带|住宅|民宅|\bResidential\b|\bHome\b|\bISP\b|Broadband
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  - name: 其他节点
+    type: select
+    include-all-providers: true
+    empty-fallback: REJECT
+    exclude-type: direct|reject
+    exclude-filter: (?i)香港|港区|港服|🇭🇰|(?:^|[^a-z0-9])HK(?:$|[^a-z])|Hong[ _-]?Kong|\bHKG\b|\bHKT\b|\bHKBN\b|日本|东京|大阪|日区|日服|🇯🇵|(?:^|[^a-z0-9])JP(?:$|[^a-z])|Japan|Tokyo|Osaka|Fukuoka|\bTYO\b|\bOSA\b|\bNRT\b|\bHND\b|\bKIX\b|\bCTS\b|\bFUK\b|美国|美区|美服|洛杉矶|洛杉磯|硅谷|西雅图|美國|🇺🇸|🇺🇲|(?:^|[^a-z0-9])US(?:$|[^a-z])|\bUSA\b|United[ _-]?States|\bSJC\b|\bJFK\b|\bLAX\b|\bORD\b|\bATL\b|\bDFW\b|\bSFO\b|\bMIA\b|\bSEA\b|\bIAD\b|新加坡|狮城|獅城|🇸🇬|(?:^|[^a-z0-9])SG(?:$|[^a-z])|Singapore|\bSGP\b|\bSIN\b|\bXSP\b|台湾|台区|台灣|🇹🇼|(?:^|[^a-z0-9])TW(?:$|[^a-z])|\bTPE\b|\bTSA\b|\bKHH\b|Taiwan|Taipei|Kaohsiung|欧洲|歐洲|🇪🇺|\bEurope\b|\bEU\b|奥地利|奥地利共和国|比利时|保加利亚|克罗地亚|塞浦路斯|捷克|丹麦|爱沙尼亚|芬兰|法国|德国|希腊|匈牙利|爱尔兰|意大利|拉脱维亚|立陶宛|卢森堡|荷兰|波兰|葡萄牙|罗马尼亚|斯洛伐克|斯洛文尼亚|西班牙|瑞典|英国|London|United\s?Kingdom|England|Germany|France|Netherlands|Amsterdam|Frankfurt|Paris|\bLON\b|\bUK\b|\bGB\b|\bGBR\b|🇧🇪|🇨🇿|🇩🇰|🇫🇮|🇫🇷|🇩🇪|🇮🇪|🇮🇹|🇱🇹|🇱🇺|🇳🇱|🇵🇱|🇸🇪|🇬🇧|\bCDG\b|\bFRA\b|\bAMS\b|\bMAD\b|\bBCN\b|\bFCO\b|\bMUC\b|\bBRU\b|\bLHR\b|\bLGW\b
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
+  - name: Streaming
+    type: select
+    default-selected: 默认代理
+    proxies:
+      - 默认代理
+      - 负载均衡
+      - 家宽节点
+      - 手动选择
+      - 香港自动
+      - 日本自动
+      - 台湾自动
+      - 新加坡自动
+      - 美国自动
+      - 欧洲自动
+      - 其他节点
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/YouTube.svg
+    hidden: true
+  - name: Games
+    type: select
+    default-selected: 默认代理
+    proxies:
+      - 默认代理
+      - 负载均衡
+      - 家宽节点
+      - 手动选择
+      - 香港自动
+      - 日本自动
+      - 台湾自动
+      - 新加坡自动
+      - 美国自动
+      - 欧洲自动
+      - 其他节点
+      - DIRECT
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Steam.svg
+    hidden: true
+  - name: VoWiFi
+    type: select
+    default-selected: 欧洲自动
+    proxies:
+      - 欧洲自动
+      - 美国自动
+      - DIRECT
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Fcm.svg
+    hidden: true
+
+rules:
+  - OR,((PROCESS-NAME,tailscaled),(PROCESS-NAME,tailscaled.exe),(PROCESS-NAME,tailscale),(PROCESS-NAME,tailscale.exe),(PROCESS-NAME,tailscale-ipn.exe),(PROCESS-NAME,com.tailscale.ipn)),DIRECT
+  - DOMAIN-SUFFIX,ts.net,DIRECT
+  - IP-CIDR,100.64.0.0/10,DIRECT,no-resolve
+  - IP-CIDR6,fd7a:115c:a1e0::/48,DIRECT,no-resolve
+  - AND,((NETWORK,UDP),(SRC-PORT,41641)),DIRECT
+  - AND,((NETWORK,UDP),(DST-PORT,41641)),DIRECT
+  - DOMAIN-REGEX,(?i)(^|[.-])(?:stun|turn)s?[0-9]*([.-]|$),默认代理
+  - OR,((DST-PORT,3478),(DST-PORT,3479),(DST-PORT,5349),(DST-PORT,19302-19309)),默认代理
+  - AND,((NETWORK,UDP),(DST-PORT,443),(NOT,((OR,((RULE-SET,cn_domain),(RULE-SET,private_domain),(RULE-SET,private_ip,no-resolve),(RULE-SET,cn_ip,no-resolve)))))),REJECT
+  - DOMAIN,clientservices.googleapis.com,AI
+  - DOMAIN-SUFFIX,gemini.google.com,AI
+  - DOMAIN-SUFFIX,gemini.google,AI
+  - DOMAIN-SUFFIX,gemini.gstatic.com,AI
+  - DOMAIN-SUFFIX,aistudio.google.com,AI
+  - DOMAIN,geminiweb-pa.googleapis.com,AI
+  - DOMAIN,geminiweb-pa.clients6.google.com,AI
+  - DOMAIN,generativelanguage.googleapis.com,AI
+  - DOMAIN,alkalimakersuite-pa.googleapis.com,AI
+  - DOMAIN,cloudcode-pa.googleapis.com,AI
+  - DOMAIN-SUFFIX,capy.ai,AI
+  # 可选本地规则，和下方同名规则源同时取消注释。
+  # - RULE-SET,my_custom_ad,AdBlock
+  - RULE-SET,ads_domain,AdBlock
+  - OR,((RULE-SET,private_domain),(RULE-SET,private_ip,no-resolve)),DIRECT
+  - OR,((DOMAIN-SUFFIX,3gppnetwork.org),(AND,((NETWORK,UDP),(DST-PORT,500))),(AND,((NETWORK,UDP),(DST-PORT,4500))),(RULE-SET,vowifi),(RULE-SET,vowifi_ip,no-resolve)),VoWiFi
+  - OR,((RULE-SET,microsoft_cn),(RULE-SET,apple_cn),(RULE-SET,synology),(RULE-SET,nvidia_cn),(DOMAIN,fsend.cn),(DOMAIN,international-gfe.download.nvidia.com),(DOMAIN-SUFFIX,ctaiot.com),(RULE-SET,speedtest_domain)),DIRECT
+  - OR,((RULE-SET,ai),(DOMAIN,cdn.usefathom.com),(DOMAIN-SUFFIX,intercom.io),(DOMAIN-SUFFIX,intercomcdn.com)),AI
+  - RULE-SET,github_domain,GitHub
+  - RULE-SET,youtube_domain,YouTube
+  - OR,((RULE-SET,instagram_domain),(RULE-SET,twitch_domain),(RULE-SET,twitch_ip,no-resolve)),Streaming
+  - RULE-SET,googlefcm,FCM
+  - RULE-SET,google_domain,Google
+  - DOMAIN,cmp1-tyo3.steamserver.net,Steam
+  - DOMAIN,cmp2-tyo3.steamserver.net,Steam
+  - OR,((RULE-SET,steam_cn),(DOMAIN-SUFFIX,steamcontent.com),(DOMAIN-SUFFIX,steamchina.com),(DOMAIN-SUFFIX,wmsjsteam.com),(DOMAIN,steampipe.akamaized.net),(DOMAIN,client-download.steampowered.com),(DOMAIN,cs.steampowered.com),(DOMAIN-KEYWORD,epicgames-download),(DOMAIN,download.epicgames.com),(DOMAIN,download2.epicgames.com),(DOMAIN,download3.epicgames.com),(DOMAIN,download4.epicgames.com),(DOMAIN,fastly-download.epicgames.com),(DOMAIN-SUFFIX,epicgamescdn.com),(DOMAIN,egdownload.fastly-edge.com)),DIRECT
+  - OR,((DOMAIN,store.steampowered.com),(DOMAIN-SUFFIX,steamcommunity.com),(DOMAIN,checkout.steampowered.com),(DOMAIN,login.steampowered.com),(DOMAIN,help.steampowered.com),(DOMAIN,api.steampowered.com),(DOMAIN-SUFFIX,steamstatic.com)),Steam
+  - OR,((DOMAIN,store.epicgames.com),(DOMAIN,www.epicgames.com),(DOMAIN,launcher-public-service-prod06.ol.epicgames.com),(DOMAIN,catalog-public-service-prod06.ol.epicgames.com),(DOMAIN,account-public-service-prod03.ol.epicgames.com),(DOMAIN,entitlement-public-service-prod08.ol.epicgames.com),(DOMAIN,ecommerceintegration-public-service-ecomprod02.ol.epicgames.com),(DOMAIN,payment-website-pci.ol.epicgames.com),(DOMAIN-SUFFIX,store-site-backend-static.ak.epicgames.com),(DOMAIN-SUFFIX,store-site-backend-static-ipv4.ak.epicgames.com),(DOMAIN-SUFFIX,cdn1.epicgames.com),(DOMAIN-SUFFIX,cdn2.epicgames.com)),Games
+  - OR,((RULE-SET,games_cn_domain),(RULE-SET,steam),(DOMAIN-SUFFIX,steampowered.com),(DOMAIN-SUFFIX,steamserver.net),(DOMAIN-SUFFIX,steamgames.com),(DOMAIN-SUFFIX,epicgames.com)),DIRECT
+  - RULE-SET,games_domain,Games
+  - OR,((RULE-SET,onedrive_domain),(RULE-SET,microsoft_domain)),Microsoft
+  - RULE-SET,appletv_domain,Streaming
+  - OR,((RULE-SET,emby),(RULE-SET,emby_domain),(RULE-SET,add_emby),(DOMAIN-KEYWORD,emby)),Emby
+  - RULE-SET,emby_ip,Emby,no-resolve
+  - RULE-SET,apple_domain,Apple
+  - RULE-SET,telegram_domain,Telegram
+  - OR,((RULE-SET,line_domain),(RULE-SET,line_ip,no-resolve)),Line
+  - OR,((RULE-SET,whatsapp_domain),(RULE-SET,whatsapp_ip,no-resolve)),Telegram
+  - RULE-SET,douyin_domain,DIRECT
+  - RULE-SET,meta,Meta
+  - RULE-SET,pikpak,PikPak
+  - RULE-SET,patreon,Patreon
+  - RULE-SET,ehentai,EHentai
+  - RULE-SET,tiktok_domain,TikTok
+  - RULE-SET,twitter_domain,Twitter
+  - RULE-SET,netflix_domain,Netflix
+  - RULE-SET,disney_domain,Streaming
+  - RULE-SET,spotify_domain,Spotify
+  - RULE-SET,crypto_domain,Crypto
+  - OR,((RULE-SET,paypal_domain),(RULE-SET,finance_domain)),PayPal
+  - RULE-SET,add_direct_domain,DIRECT
+  - RULE-SET,google_ip,Google,no-resolve
+  - RULE-SET,telegram_ip,Telegram,no-resolve
+  - RULE-SET,twitter_ip,Twitter,no-resolve
+  - RULE-SET,netflix_ip,Netflix,no-resolve
+  - OR,((RULE-SET,cn_domain),(RULE-SET,geolocation-cn),(RULE-SET,cn_ip,no-resolve)),DIRECT
+  - RULE-SET,steam_ip,DIRECT,no-resolve
+  - RULE-SET,facebook_ip,Meta,no-resolve
+  - RULE-SET,spotify_ip,Spotify,no-resolve
+  - RULE-SET,microsoft_ip,Microsoft,no-resolve
+  - RULE-SET,apple_ip,Apple,no-resolve
+  - RULE-SET,tiktok_ip,TikTok,no-resolve
+  - RULE-SET,geolocation-!cn,默认代理
+  - MATCH,漏网之鱼
+
+# 订阅与规则缓存由内核或客户端管理。各刷新间隔以秒为单位。
+rule-providers:
+  # my_custom_ad: {type: file, behavior: classical, format: yaml, path: ./my-ad.yaml}
+  synology:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 216000
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/synology.mrs
+  nvidia_cn:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 216277
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/nvidia@cn.mrs
+  geolocation-cn:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/geolocation-cn.mrs
+  microsoft_ip:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: ipcidr
+    format: mrs
+    interval: 165600
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/microsoft.mrs
+  apple_ip:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: ipcidr
+    format: mrs
+    interval: 165877
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/apple.mrs
+  tiktok_ip:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: ipcidr
+    format: mrs
+    interval: 166154
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/tiktok.mrs
+  microsoft_cn:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 129600
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/microsoft@cn.mrs
+  apple_cn:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 129877
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/apple@cn.mrs
+  steam_cn:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 86677
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/steam@cn.mrs
+  fakeip_filter:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 86954
+    url: https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/fakeip-filter.mrs
+  ads_domain:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 87231
+    url: https://anti-ad.net/mihomo.mrs
+  private_domain:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 87508
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/private.mrs
+  speedtest_domain:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 216554
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/ookla-speedtest.mrs
+  ai:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 87785
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-ai-!cn.mrs
+  github_domain:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 130154
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/github.mrs
+  youtube_domain:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 88062
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/youtube.mrs
+  instagram_domain:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 130431
+    url: https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/instagram_domain.mrs
+  twitch_domain:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 88339
+    url: https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/twitch_domain.mrs
+  twitch_ip:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: ipcidr
+    format: mrs
+    interval: 166431
+    url: https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/twitch_ip.mrs
+  google_domain:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 88616
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/google.mrs
+  onedrive_domain:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 130708
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/onedrive.mrs
+  microsoft_domain:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 130985
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/microsoft.mrs
+  appletv_domain:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 88893
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/apple-tvplus.mrs
+  emby:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 216831
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-emby.mrs
+  emby_domain:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 217108
+    url: https://fastly.jsdelivr.net/gh/666OS/rules@release/mihomo/domain/Emby.mrs
+  add_emby:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 217385
+    url: https://fastly.jsdelivr.net/gh/Chunlion/Clash-Icons@main/Emby.mrs
+  vowifi:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 89170
+    url: https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/UK-wifi-call.mrs
+  vowifi_ip:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: ipcidr
+    format: mrs
+    interval: 89447
+    url: https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/UK-wifi-call-ip.mrs
+  apple_domain:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 131262
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/apple.mrs
+  telegram_domain:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 131539
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/telegram.mrs
+  line_domain:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 131816
+    url: https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/line_domain.mrs
+  line_ip:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: ipcidr
+    format: mrs
+    interval: 166708
+    url: https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/line_ip.mrs
+  whatsapp_domain:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 132093
+    url: https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/whatsapp_domain.mrs
+  whatsapp_ip:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: ipcidr
+    format: mrs
+    interval: 166985
+    url: https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/whatsapp_ip.mrs
+  douyin_domain:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 132370
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/douyin.mrs
+  tiktok_domain:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 89724
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/tiktok.mrs
+  twitter_domain:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 132647
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/twitter.mrs
+  netflix_domain:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 90001
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/netflix.mrs
+  disney_domain:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 90278
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/disney.mrs
+  spotify_domain:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 90555
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/spotify.mrs
+  crypto_domain:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 132924
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-cryptocurrency.mrs
+  paypal_domain:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 133201
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/paypal.mrs
+  finance_domain:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 133478
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-finance.mrs
+  games_cn_domain:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 90832
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-games@cn.mrs
+  games_domain:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 91109
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-games.mrs
+  geolocation-!cn:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 91386
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/geolocation-!cn.mrs
+  cn_domain:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 91663
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/cn.mrs
+  add_direct_domain:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 91940
+    url: https://fastly.jsdelivr.net/gh/Seven1echo/Yaml@main/rules/Seven1_Direct_Domain.mrs
+  private_ip:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: ipcidr
+    format: mrs
+    interval: 92217
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/private.mrs
+  google_ip:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: ipcidr
+    format: mrs
+    interval: 167262
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/google.mrs
+  emby_ip:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: ipcidr
+    format: mrs
+    interval: 217662
+    url: https://fastly.jsdelivr.net/gh/666OS/rules@release/mihomo/ip/Emby.mrs
+  telegram_ip:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: ipcidr
+    format: mrs
+    interval: 167539
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/telegram.mrs
+  twitter_ip:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: ipcidr
+    format: mrs
+    interval: 167816
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/twitter.mrs
+  netflix_ip:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: ipcidr
+    format: mrs
+    interval: 168093
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/netflix.mrs
+  cn_ip:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: ipcidr
+    format: mrs
+    interval: 92494
+    url: https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/cn.mrs
+  googlefcm:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 133755
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/googlefcm.mrs
+  steam:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 92771
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/steam.mrs
+  meta:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 134032
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/meta.mrs
+  pikpak:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 217939
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/pikpak.mrs
+  patreon:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 218216
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/patreon.mrs
+  ehentai:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: domain
+    format: mrs
+    interval: 218493
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/ehentai.mrs
+  steam_ip:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: ipcidr
+    format: mrs
+    interval: 168370
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/steam.mrs
+  facebook_ip:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: ipcidr
+    format: mrs
+    interval: 168647
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/facebook.mrs
+  spotify_ip:
+    type: http
+    size-limit: 8388608
+    proxy: 规则更新
+    behavior: ipcidr
+    format: mrs
+    interval: 168924
+    url: https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/spotify.mrs
