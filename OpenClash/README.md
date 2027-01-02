@@ -15,7 +15,7 @@ OpenClash **不支持 `.js` 脚本**。本目录提供专属静态 YAML 与非�
 | `config-rule.conf` | 本地模板传参模块（轻量版，填 `SUB_URL1`） | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/config-rule.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/config-rule.conf) |
 | `Chunlion_7_Gemini.conf` | 进阶版配套主覆写（参数留空，支持直链订阅，需配合 `Multi_Sub` 模块） | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/Chunlion_7_Gemini.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/Chunlion_7_Gemini.conf) |
 | `config-rule-overwrite.conf` | **现有订阅纯覆写**（保留原节点，不替换配置） | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/config-rule-overwrite.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/config-rule-overwrite.conf) |
-| `Multi_Sub_7.conf` | **参数化多订阅** · 7 机场 `param` 传参完整替换（支持直链订阅） | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/Multi_Sub_7.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/Multi_Sub_7.conf) |
+| `Multi_Sub_Param.conf` | **参数化多机场** · 多机场 `param` 传参完整替换（支持直链订阅） | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/Multi_Sub_Param.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/Multi_Sub_Param.conf) |
 | `Private_DoH_3_1_1.conf` | **参数化私有 DoH** · 3 组节点域名（3+1+1）`param` 传参（支持直链订阅） | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/Private_DoH_3_1_1.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/Private_DoH_3_1_1.conf) |
 | `Multi_Sub.conf` | 本地编辑版 · 追加第 2/3 个机场订阅（`proxy-providers+`） | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/Multi_Sub.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/Multi_Sub.conf) |
 | `Private_DoH.conf` | 本地编辑版 · 按节点域名合并私有 DoH | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/Private_DoH.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/Private_DoH.conf) |
@@ -38,7 +38,7 @@ OpenClash **不支持 `.js` 脚本**。本目录提供专属静态 YAML 与非�
    - 在 OpenClash「配置管理」上传或直链订阅 `Chunlion_7_Gemini.yaml`（保持原文件名，路径为 `/etc/openclash/config/Chunlion_7_Gemini.yaml`，YAML 内 `proxy-providers: {}` 无需手工编辑）。
    - 在运行状态页顶部 **「覆写模块」** 订阅或导入以下 `.conf`，且**全部仅匹配 `/etc/openclash/config/Chunlion_7_Gemini.yaml`**：
      - `Chunlion_7_Gemini.conf`：参数留空；
-     - `Multi_Sub_7.conf`（必选，停用其他 `Multi_Sub` 模块）：点击齿轮 → 参数（`param`）粘贴一整行 `SUB_NAME1=Airport1;SUB_URL1=https://...;...;SUB_NAME7=Airport7;SUB_URL7=https://...`（英文分号分隔，不加引号，7 组全部必填且名称唯一）；
+     - `Multi_Sub_Param.conf`（必选，停用其他 `Multi_Sub` 模块）：点击齿轮 → 参数（`param`）粘贴一整行 `SUB_NAME1=Airport1;SUB_URL1=https://...;SUB_NAME2=Airport2;SUB_URL2=https://...`（按模块内预设槽位填写全部名称与链接，英文分号分隔、不加引号、名称须唯一；本地副本可按需增删槽位）；
      - `Private_DoH_3_1_1.conf`（可选，无私有 DoH 则不启用，停用其他私有 DoH 模块）：参数填 `DOH_DOMAIN1=...;DOH_URL1=...;DOH_URL1B=...;DOH_URL1C=...;DOH_DOMAIN2=...;DOH_URL2=...;DOH_DOMAIN3=...;DOH_URL3=...`（域名不加 `+.` / `*.`，URL 不含 `#DIRECT`，模板自动补全）；
      - `Emby/Emby_Custom_1.conf` ～ `Emby_Custom.conf`（可选，按去重域名数只选 1 份）：参数填 `EMBY_DOMAIN1=...;EMBY_DOMAIN2=...`（主域名或专用子域，不含协议/端口/路径）。
    - 填参并开启模块开关后点击 **「重启」** 生效；后续远程更新 YAML / `.conf` 时，OpenClash 会保留各模块条目中的本地 `param`（更新后仍建议复查）。

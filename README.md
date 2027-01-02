@@ -52,7 +52,7 @@ Flclash-rule/
     ├── config-rule.conf                   #   本地模板传参模块（轻量版）
     ├── Chunlion_7_Gemini.conf             #   进阶版配套主覆写（参数留空，支持直链订阅）
     ├── config-rule-overwrite.conf         #   现有订阅纯覆写模块（保留原有节点）
-    ├── Multi_Sub_7.conf                   #   参数化多订阅模块：7 机场 param 传参（proxy-providers!）
+    ├── Multi_Sub_Param.conf               #   参数化多机场模块：多机场 param 传参（proxy-providers!）
     ├── Private_DoH_3_1_1.conf             #   参数化私有 DoH 模块：3 组节点域名 3+1+1（param 传参）
     ├── Multi_Sub.conf                     #   本地编辑版：追加第 2/3 个机场订阅（proxy-providers+）
     ├── Private_DoH.conf                   #   本地编辑版：按节点域名合并私有 DoH

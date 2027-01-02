@@ -9,7 +9,7 @@ mixed-port: 7893
 allow-lan: true
 bind-address: '*'
 
-# 提供者由 Multi_Sub.conf 完整写入，保留空映射。
+# 提供者由 Multi_Sub 模块完整写入，保留空映射。
 proxy-providers: {}
 
 find-process-mode: strict
