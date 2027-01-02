@@ -1,28 +1,51 @@
-# OpenClash 分流配置
+# 🌐 OpenClash 分流配置（OpenWrt 软路由 / 旁路由）
 
-## 选择一套配置
+> ⬅️ [返回项目总览](../README.md)
 
-- **轻量版** 打开 `config-rule.yaml`，填写 `proxy-providers` 下 `Airport1` 的 `url`。使用 26 个规则源、31 个策略组。
-- **进阶版** 打开 `Chunlion_7_Gemini.yaml`，填写 `Provider1` 的 `url`。使用 64 个规则源、50 个策略组。适合需要稳定出口、倍率分组、家宽节点或 VoWiFi 的场景。
+## 🚀 快速上手
 
-保留订阅地址外侧的引号，勿改动 `health-check.url`。多订阅可取消第二个订阅块的整段注释，保留不同的名称与前缀。若服务商要求私有 DNS，在 `dns` 下搜索 `proxy-server-nameserver-policy`，去掉示例三行的注释，换成服务商提供的节点域名和解析地址。`example.invalid` 仅为示例。请勿公开填写后的配置。
+> ⚠️ **URL 导入提醒**：请右键（或手机长按）下方 **jsDelivr 加速** / **GitHub Raw** 超链接选择「复制链接地址」或另存为本地文件，不要直接复制浏览器地址栏的网页链接。国内直连建议优先使用 **jsDelivr 加速**。
 
-## OpenClash 导入方式
+OpenClash **不支持 `.js` 脚本**。本目录提供专属静态 YAML 与非侵入式本地覆写模块（默认沿用插件当前的运行模式、协议栈与 IPv6 设置，不会每日自动拉取上游覆盖本地修改）：
 
-以下三种方式任选其一。应用前备份配置，重启可能短暂断开连接。
+| 文件 | 用途 | 直链（下载或模块导入） |
+| :--- | :--- | :--- |
+| `config-rule.yaml` | **轻量版** · 专属静态 YAML（31 策略组 / 26 规则源，推荐首选） | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/config-rule.yaml) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/config-rule.yaml) |
+| `Chunlion_7_Gemini.yaml` | **进阶版** · 专属静态 YAML（50 策略组 / 64 规则源） | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/Chunlion_7_Gemini.yaml) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/Chunlion_7_Gemini.yaml) |
+| `config-rule.conf` | 本地模板传参模块（轻量版） | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/config-rule.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/config-rule.conf) |
+| `Chunlion_7_Gemini.conf` | 本地模板传参模块（进阶版） | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/Chunlion_7_Gemini.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/Chunlion_7_Gemini.conf) |
+| `config-rule-overwrite.conf` | **现有订阅纯覆写**（保留原节点，不替换配置） | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/config-rule-overwrite.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/config-rule-overwrite.conf) |
+| `Multi_Sub.conf` | 补充模块 · 追加第 2/3 个机场订阅 | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/Multi_Sub.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/Multi_Sub.conf) |
+| `Private_DoH.conf` | 补充模块 · 按节点域名合并私有 DoH | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/Private_DoH.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/Private_DoH.conf) |
 
-1. **直接导入** 填好 YAML 后上传到配置管理，作为新配置使用。无需额外加载同名模块。
-2. **模板模块传参** 上传原文件名的 YAML，并导入同名 `.conf` 作为本地模块，限定匹配这份 YAML。保留 `Airport1` 或 `Provider1` 键名，必须在模块中填 `SUB_URL1=你的订阅链接`。模块从本地配置注入参数。检查 `[General]` 的 DNS、嗅探和规则选项，运行模式和协议栈默认沿用插件设置。
-3. **覆写现有订阅** 单独加载 `config-rule-overwrite.conf`，只匹配目标订阅。将替换策略组和规则，保留原有节点。请核实生效配置有可用的 `proxy-server-nameserver`。
+### 导入方式（以下三种任选其一，应用前请先备份配置）
 
-`Multi_Sub.conf` 可选追加订阅。`Private_DoH.conf` 可选添加私有解析映射。填入真实参数后再启用，勿重复添加同一订阅或映射。局域网监听、混合端口认证和防火墙应在插件中核对。异常时停用新增模块，切回原配置并恢复之前的插件设置。
+1. **方式一：直接导入静态 YAML（最省心，推荐首选）**
+   - **轻量版**：下载 `config-rule.yaml`，填写 `proxy-providers` 下 `Airport1` 的 `url`（保留外侧引号，勿改动 `health-check.url`）。
+   - **进阶版**：下载 `Chunlion_7_Gemini.yaml`，填写 `proxy-providers` 下 `Provider1` 的 `url`（适合需要稳定出口、倍率分组、家宽节点或 VoWiFi 的场景）。
+   - 上传到 OpenClash **配置管理** 并切换启用即可，**无需再加载同名 `.conf` 模块**。
+   - 多订阅可取消第二个订阅块的整段注释，保留不同的名称与前缀。若服务商要求私有 DNS，在 `dns` 下搜索 `proxy-server-nameserver-policy`，去掉示例三行的注释，换成服务商提供的节点域名和解析地址（`example.invalid` 仅为示例）。请勿公开填写后的配置。
+2. **方式二：本地模板 + 同名模块传参**
+   - 先将 `config-rule.yaml` 或 `Chunlion_7_Gemini.yaml` **按原文件名**上传到 OpenClash「配置管理」（保留 `Airport1` 或 `Provider1` 键名）。
+   - 在运行状态页顶部点击 **「覆写模块」** → 导入同名 `.conf` 作为本地模块 → **仅匹配这份 YAML** → 在参数（`param`）中必填 `SUB_URL1=https://你的订阅链接` → 开启开关并点击 **「重启」** 生效。
+   - 启用前请检查模块 `[General]` 中的 DNS、嗅探和规则选项（运行模式和协议栈默认沿用插件设置）。
+3. **方式三：纯覆写现有机场订阅**
+   - 单独加载 `config-rule-overwrite.conf` 并**仅匹配目标订阅**（无需参数）。将替换策略组和规则、合并防泄露 DNS 并保留原有节点与私有 DoH；应用前请核实最终生效配置有可用的 `proxy-server-nameserver`。
 
-## 出口和更新
+### 可选补充模块与安全提醒
+- `Multi_Sub.conf` 可选追加多订阅；`Private_DoH.conf` 可选按节点域名合并私有解析映射。填入真实参数后再启用并限定匹配同一目标配置，勿重复添加同一订阅或映射。
+- 局域网监听、混合端口认证和防火墙规则请在 OpenClash 插件中核对。重启可能短暂断开连接；如遇异常，停用新增模块、切回原配置并恢复之前的插件设置即可回退。
 
-- 默认使用「跨区故障转移」。应用会记住上次选择。若组里只有 REJECT，先检查订阅、节点名称和倍率筛选。轻量版可在「🌐 全部节点」、进阶版可在「手动选择」找回其他可用节点。
-- AI 默认优先美国。只在愿意切换地区时选「AI应急故转」，候选顺序为美国、日本、新加坡。节点可连通不代表业务可用。自动和故转组排除能识别为高于 2 倍的节点，按流量计费的用户仍应核对线路。
-- 「DNS主出口」和「DNS第二出口」都可能发送查询，默认可能选到相同节点。「规则更新」单独选路。引导包含直连的 Cloudflare DoT，无法访问时可删去 `default-nameserver` 列表里的 `tls://1.1.1.1:853`，保留其他有效上游。
-- 节点按需每 900 秒测速，跨区组每 180 秒检查候选出口。规则源周期约为 24～61 小时，初次使用仍需下载。规则源与节点健康检查的 `interval` 以秒计。
-- `my-ad.yaml` 只是可选规则源，默认关闭。若客户端允许访问内核工作目录，请将其放到可访问的位置，核对 `path`，再同时取消主 YAML 中 `my_custom_ad` 的两行注释。客户端自动管理规则缓存时应先确认路径有效。轻量版直接拦截，进阶版由 AdBlock 组控制。
+---
+
+## 出口与更新说明
+
+- **默认与容灾**：默认使用「跨区故障转移」。应用会记住上次选择；若组里只有 `REJECT`，先检查订阅、节点名称和倍率筛选。轻量版可在「🌐 全部节点」、进阶版可在「手动选择」找回其他可用节点。
+- **AI 与倍率过滤**：AI 默认优先美国，仅在愿意跨区应急时手动切到「AI应急故转」（候选顺序：美国 → 日本 → 新加坡）。节点可连通不代表业务可用。自动和故转组排除能识别为高于 2 倍的节点，按流量计费的用户仍应核对线路。
+- **双 DNS 出口与引导**：「DNS主出口」和「DNS第二出口」均可能发送查询，默认可能选到相同节点；「规则更新」单独选路。引导包含直连的 Cloudflare DoT，若当地网络无法访问，可删去 `default-nameserver` 列表里的 `tls://1.1.1.1:853`，保留其他有效上游。
+- **低噪测速与错峰刷新**：节点按需每 `900` 秒测速，跨区组每 `180` 秒检查候选出口。规则源周期约为 `24～61` 小时（错峰刷新），初次使用仍需下载。规则源与节点健康检查的 `interval` 均以秒计。
+- **可选自定义广告**：`my-ad.yaml` 默认关闭。将其放到内核可访问的工作目录并核对 `path`，再同时取消主 YAML 中 `my_custom_ad` 的两行注释。轻量版直接拦截，进阶版由 `AdBlock` 组控制。
+
+---
 
 原项目 [Flclash-rule](https://github.com/yudong820/Flclash-rule) · 进阶模板 [Chunlion](https://github.com/Chunlion/Clash_Rule-Set) · [Seven1echo](https://github.com/Seven1echo/Yaml)

@@ -98,56 +98,15 @@ Flclash-rule/
 
 ## 🚀 快速上手
 
-> ⚠️ **URL 导入提醒**：请右键（或手机长按）下方 **jsDelivr 加速** / **GitHub Raw** 超链接选择「复制链接地址」导入客户端，不要直接复制浏览器地址栏的网页链接。国内直连建议优先使用 **jsDelivr 加速**。
+请根据你使用的客户端，直接进入对应目录查看 **jsDelivr / GitHub Raw 导入直链** 与详细导入步骤：
 
-### 一、FlClash（Concord 内核）
-
-完整步骤见 [FlClash/README.md](FlClash/README.md)。已有订阅推荐绑定拓展脚本（无需改 YAML，自动保留原订阅私有 DoH）：
-
-| 文件 | 用途 | 导入直链（右键 / 长按复制链接） |
+| 客户端 | 推荐导入方式 | 专属说明与导入直链 |
 | :--- | :--- | :--- |
-| `FlClash/scripts/config-rule.js` | **轻量版脚本**（推荐） | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/FlClash/scripts/config-rule.js) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/FlClash/scripts/config-rule.js) |
-| `FlClash/scripts/Chunlion_7_Gemini.js` | **进阶版脚本**（推荐） | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/FlClash/scripts/Chunlion_7_Gemini.js) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/FlClash/scripts/Chunlion_7_Gemini.js) |
-| `FlClash/config-rule.yaml` | 静态配置（轻量版） | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/FlClash/config-rule.yaml) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/FlClash/config-rule.yaml) |
-| `FlClash/Chunlion_7_Gemini.yaml` | 静态配置（进阶版） | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/FlClash/Chunlion_7_Gemini.yaml) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/FlClash/Chunlion_7_Gemini.yaml) |
+| **FlClash**（Concord 内核） | 已有订阅优先绑定 `scripts/*.js`；或直接导入静态 `*.yaml` | [🚀 查看 FlClash 快速上手](FlClash/README.md) |
+| **BettBox**（Mihomo 内核） | 已有订阅优先绑定 `scripts/*.js`（原生图形化开关与私有 DoH）；或导入 `*.yaml` | [🧰 查看 BettBox 快速上手](BettBox/README.md) |
+| **OpenClash**（OpenWrt 软路由） | 直接上传 `*.yaml`、本地模板传参 `*.conf` 或现有订阅纯覆写 | [🌐 查看 OpenClash 快速上手](OpenClash/README.md) |
 
-- **脚本用法**：先导入并选中机场订阅 → 编辑该订阅 → 扩展模式选 **脚本** → 绑定上述 `.js` → 保持 **网络 → DNS 覆写项** 留空，应用即可（不要把脚本再叠加到成品 YAML 上）。
-- **静态 YAML 用法**：下载后替换 `Airport1.url` / `Provider1.url` 并作为本地配置导入，保持局域网共享关闭。
-
----
-
-### 二、BettBox（Mihomo 内核）
-
-完整步骤见 [BettBox/README.md](BettBox/README.md)。脚本原生支持 BettBox 图形化开关、策略组图标与合并订阅私有 DoH 自动保留：
-
-| 文件 | 用途 | 导入直链（右键 / 长按复制链接） |
-| :--- | :--- | :--- |
-| `BettBox/scripts/config-rule.js` | **轻量版脚本**（推荐） | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/BettBox/scripts/config-rule.js) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/BettBox/scripts/config-rule.js) |
-| `BettBox/scripts/Chunlion_7_Gemini.js` | **进阶版脚本**（推荐） | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/BettBox/scripts/Chunlion_7_Gemini.js) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/BettBox/scripts/Chunlion_7_Gemini.js) |
-| `BettBox/config-rule.yaml` | 静态配置（轻量版） | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/BettBox/config-rule.yaml) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/BettBox/config-rule.yaml) |
-| `BettBox/Chunlion_7_Gemini.yaml` | 静态配置（进阶版） | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/BettBox/Chunlion_7_Gemini.yaml) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/BettBox/Chunlion_7_Gemini.yaml) |
-
-- **脚本用法**：打开 **设置 → 高级设置 → 脚本 → 添加** 导入 `.js` → 在对应订阅（或合并订阅）的 **覆写** 中选 **脚本** 并勾选 → 关闭 **设置 → 网络 → 覆写 DNS** 与 **追加系统 DNS**。
-
----
-
-### 三、OpenClash（OpenWrt 软路由 / 旁路由）
-
-完整步骤见 [OpenClash/README.md](OpenClash/README.md)。OpenClash 不支持 `.js` 脚本，以下三种导入方式任选其一（模块默认沿用插件当前的运行模式、协议栈与 IPv6 设置，不会每日覆盖本地修改）：
-
-| 文件 | 用途 | 直链（下载或订阅导入） |
-| :--- | :--- | :--- |
-| `OpenClash/config-rule.yaml` | **轻量版** · 专属静态 YAML（推荐首选） | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/config-rule.yaml) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/config-rule.yaml) |
-| `OpenClash/Chunlion_7_Gemini.yaml` | **进阶版** · 专属静态 YAML | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/Chunlion_7_Gemini.yaml) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/Chunlion_7_Gemini.yaml) |
-| `OpenClash/config-rule.conf` | 本地模板传参模块（轻量版） | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/config-rule.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/config-rule.conf) |
-| `OpenClash/Chunlion_7_Gemini.conf` | 本地模板传参模块（进阶版） | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/Chunlion_7_Gemini.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/Chunlion_7_Gemini.conf) |
-| `OpenClash/config-rule-overwrite.conf` | **现有订阅纯覆写**（保留原节点，不替换配置） | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/config-rule-overwrite.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/config-rule-overwrite.conf) |
-| `OpenClash/Multi_Sub.conf` | 补充模块 · 追加第 2/3 个机场订阅 | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/Multi_Sub.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/Multi_Sub.conf) |
-| `OpenClash/Private_DoH.conf` | 补充模块 · 按节点域名合并私有 DoH | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/Private_DoH.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/Private_DoH.conf) |
-
-1. **直接导入 YAML（最省心）**：下载 `OpenClash/*.yaml`，填入 `Airport1.url` / `Provider1.url` 后上传到「配置管理」并切换启用，无需再挂同名 `.conf` 模块。
-2. **本地模板传参**：将 `OpenClash/*.yaml` 按原文件名上传至「配置管理」→ 在运行状态页顶部 **「覆写模块」** 导入同名 `.conf` → **仅匹配该目标配置文件** → 填写参数 `SUB_URL1=https://你的订阅链接` → 开启开关并点击 **「重启」**（需保留 `Airport1` / `Provider1` 键名）。
-3. **覆写现有订阅**：单独导入 `OpenClash/config-rule-overwrite.conf` 并仅匹配目标订阅（无需参数），自动替换策略组与规则并保留原有节点与私有 DoH。
+> 💡 **Clash Verge Rev / Clash Party / Clash Meta for Android** 用户可直接参考 [BettBox/README.md](BettBox/README.md) 获取通用 Mihomo 静态配置与脚本直链。
 
 ---
 
