@@ -1,7 +1,7 @@
 # OpenClash · config-rule 轻量版 · 通用模板
 # 原项目 https://github.com/yudong820/Flclash-rule
 # 使用原文件名，主 YAML 和同名主 CONF 无需填写参数。
-# 逐行版必须接入 LOCAL_OVERWRITE.txt 并启用 Multi_Sub_.conf，至少填写一个有效 SUB 编号参数。
+# 在本地 Multi_Sub_.conf 的 proxy-providers! 下填写机场订阅，启用该模块。详见 LOCAL.md。
 # 两个境外 DNS 出口分别选路，均可能发出请求。规则下载跟随默认代理。
 # ChatGPT 默认选择「🔯 美国故转」，按美国节点顺序回退。
 mode: rule
@@ -91,7 +91,7 @@ dns:
     - https://223.5.5.5/dns-query
     - tls://223.6.6.6:853
     - tls://1.1.1.1:853
-  # 机场私有解析通过 Private_DoH.conf 模块参数配置，公共解析保持原样。
+  # 私有节点解析地址只写入本地 Private_DoH.conf，公共解析保持原样。
   proxy-server-nameserver:
     - tls://dns.alidns.com:853
     - https://doh.pub/dns-query
