@@ -2,8 +2,8 @@
 # 原项目 https://github.com/yudong820/Flclash-rule  |  https://github.com/Chunlion/Clash_Rule-Set
 # 导入前填写 Provider1.url，保留外侧引号。填写后仅供自用。
 # 也可仅使用同名模块传入 SUB_URL1。保留文件名、订阅键名，只匹配本文件。
-# 两个境外 DNS 出口分别选路，均可能发出请求。规则下载可在「规则更新」组单独选择。
-# AI 默认首选美国组。需要跨区时再选「AI应急故转」。
+# 两个境外 DNS 出口分别选路，均可能发出请求。规则下载跟随默认代理。
+# AI 默认选择「美国故转」，按美国节点顺序回退。
 mode: rule
 mixed-port: 7893
 allow-lan: true
@@ -255,9 +255,9 @@ proxy-groups:
   - name: 默认代理
     type: select
     empty-fallback: REJECT
-    default-selected: 跨区故障转移
+    default-selected: 自动选择
     proxies:
-      - 跨区故障转移
+      - 自动选择
       - 香港自动
       - 日本自动
       - 美国自动
@@ -268,7 +268,6 @@ proxy-groups:
       - 高倍率节点
       - 家宽节点
       - 手动选择
-      - 自动选择
       - 负载均衡
       - 其他节点
     icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
@@ -278,22 +277,6 @@ proxy-groups:
     include-all-providers: true
     exclude-type: direct|reject
     icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
-  - name: 跨区故障转移
-    url: https://www.gstatic.com/generate_204
-    expected-status: 204
-    interval: 180
-    lazy: true
-    timeout: 5000
-    max-failed-times: 3
-    empty-fallback: REJECT
-    type: fallback
-    proxies:
-      - 香港自动
-      - 日本自动
-      - 新加坡自动
-      - 台湾自动
-      - 自动选择
-    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Bypass.svg
   - name: 自动选择
     hidden: true
     url: https://www.gstatic.com/generate_204
@@ -327,10 +310,9 @@ proxy-groups:
   - name: AI
     type: select
     empty-fallback: REJECT
-    default-selected: 美国稳定
+    default-selected: 美国故转
     proxies:
-      - 美国稳定
-      - AI应急故转
+      - 美国故转
       - 美国自动
       - 默认代理
       - 手动选择
@@ -728,7 +710,7 @@ proxy-groups:
     type: select
     empty-fallback: REJECT
     proxies:
-      - 美国稳定
+      - 美国故转
       - 默认代理
       - 手动选择
       - 自动选择
@@ -749,7 +731,7 @@ proxy-groups:
     type: select
     empty-fallback: REJECT
     proxies:
-      - 日本稳定
+      - 日本故转
       - 默认代理
       - 手动选择
       - 自动选择
@@ -828,15 +810,15 @@ proxy-groups:
   - name: DNS主出口
     type: select
     empty-fallback: REJECT
-    default-selected: 跨区故障转移
+    default-selected: 默认代理
     proxies:
-      - 跨区故障转移
+      - 默认代理
       - 自动选择
       - 香港自动
       - 日本自动
       - 新加坡自动
       - 台湾自动
-      - 美国稳定
+      - 美国故转
       - 欧洲自动
       - 手动选择
     icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Server.svg
@@ -846,44 +828,15 @@ proxy-groups:
     default-selected: 自动选择
     proxies:
       - 自动选择
-      - 跨区故障转移
+      - 默认代理
       - 新加坡自动
       - 日本自动
       - 台湾自动
-      - 美国稳定
+      - 美国故转
       - 香港自动
       - 欧洲自动
       - 手动选择
     icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Global.svg
-  - name: 规则更新
-    type: select
-    empty-fallback: REJECT
-    default-selected: 跨区故障转移
-    proxies:
-      - 跨区故障转移
-      - 自动选择
-      - 日本自动
-      - 香港自动
-      - 美国稳定
-      - 新加坡自动
-      - 台湾自动
-      - 欧洲自动
-      - 手动选择
-    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
-  - name: AI应急故转
-    url: https://www.gstatic.com/generate_204
-    expected-status: 204
-    interval: 300
-    lazy: true
-    timeout: 5000
-    max-failed-times: 3
-    empty-fallback: REJECT
-    type: fallback
-    proxies:
-      - 美国稳定
-      - 日本稳定
-      - 新加坡自动
-    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Smart.svg
   - name: 香港自动
     hidden: false
     url: https://www.gstatic.com/generate_204
@@ -916,7 +869,7 @@ proxy-groups:
     tolerance: 80
     filter: (?i)日本|东京|大阪|日区|日服|🇯🇵|(?:^|[^a-z0-9])JP(?:$|[^a-z])|Japan|Tokyo|Osaka|Fukuoka|\bTYO\b|\bOSA\b|\bNRT\b|\bHND\b|\bKIX\b|\bCTS\b|\bFUK\b
     icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
-  - name: 日本稳定
+  - name: 日本故转
     hidden: false
     url: https://www.gstatic.com/generate_204
     expected-status: 204
@@ -979,7 +932,7 @@ proxy-groups:
     tolerance: 80
     filter: (?i)美国|美区|美服|洛杉矶|洛杉磯|硅谷|西雅图|美國|🇺🇸|🇺🇲|(?:^|[^a-z0-9])US(?:$|[^a-z])|\bUSA\b|United[ _-]?States|\bSJC\b|\bJFK\b|\bLAX\b|\bORD\b|\bATL\b|\bDFW\b|\bSFO\b|\bMIA\b|\bSEA\b|\bIAD\b
     icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg
-  - name: 美国稳定
+  - name: 美国故转
     hidden: false
     url: https://www.gstatic.com/generate_204
     expected-status: 204
@@ -1156,7 +1109,7 @@ rule-providers:
   synology:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 216000
@@ -1164,7 +1117,7 @@ rule-providers:
   nvidia_cn:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 216277
@@ -1172,7 +1125,7 @@ rule-providers:
   geolocation-cn:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 86400
@@ -1180,7 +1133,7 @@ rule-providers:
   microsoft_ip:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: ipcidr
     format: mrs
     interval: 165600
@@ -1188,7 +1141,7 @@ rule-providers:
   apple_ip:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: ipcidr
     format: mrs
     interval: 165877
@@ -1196,7 +1149,7 @@ rule-providers:
   tiktok_ip:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: ipcidr
     format: mrs
     interval: 166154
@@ -1204,7 +1157,7 @@ rule-providers:
   microsoft_cn:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 129600
@@ -1212,7 +1165,7 @@ rule-providers:
   apple_cn:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 129877
@@ -1220,7 +1173,7 @@ rule-providers:
   steam_cn:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 86677
@@ -1228,7 +1181,7 @@ rule-providers:
   fakeip_filter:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 86954
@@ -1236,7 +1189,7 @@ rule-providers:
   ads_domain:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 87231
@@ -1244,7 +1197,7 @@ rule-providers:
   private_domain:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 87508
@@ -1252,7 +1205,7 @@ rule-providers:
   speedtest_domain:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 216554
@@ -1260,7 +1213,7 @@ rule-providers:
   ai:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 87785
@@ -1268,7 +1221,7 @@ rule-providers:
   github_domain:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 130154
@@ -1276,7 +1229,7 @@ rule-providers:
   youtube_domain:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 88062
@@ -1284,7 +1237,7 @@ rule-providers:
   instagram_domain:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 130431
@@ -1292,7 +1245,7 @@ rule-providers:
   twitch_domain:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 88339
@@ -1300,7 +1253,7 @@ rule-providers:
   twitch_ip:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: ipcidr
     format: mrs
     interval: 166431
@@ -1308,7 +1261,7 @@ rule-providers:
   google_domain:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 88616
@@ -1316,7 +1269,7 @@ rule-providers:
   onedrive_domain:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 130708
@@ -1324,7 +1277,7 @@ rule-providers:
   microsoft_domain:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 130985
@@ -1332,7 +1285,7 @@ rule-providers:
   appletv_domain:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 88893
@@ -1340,7 +1293,7 @@ rule-providers:
   emby:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 216831
@@ -1348,7 +1301,7 @@ rule-providers:
   emby_domain:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 217108
@@ -1356,7 +1309,7 @@ rule-providers:
   add_emby:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 217385
@@ -1364,7 +1317,7 @@ rule-providers:
   vowifi:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 89170
@@ -1372,7 +1325,7 @@ rule-providers:
   vowifi_ip:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: ipcidr
     format: mrs
     interval: 89447
@@ -1380,7 +1333,7 @@ rule-providers:
   apple_domain:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 131262
@@ -1388,7 +1341,7 @@ rule-providers:
   telegram_domain:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 131539
@@ -1396,7 +1349,7 @@ rule-providers:
   line_domain:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 131816
@@ -1404,7 +1357,7 @@ rule-providers:
   line_ip:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: ipcidr
     format: mrs
     interval: 166708
@@ -1412,7 +1365,7 @@ rule-providers:
   whatsapp_domain:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 132093
@@ -1420,7 +1373,7 @@ rule-providers:
   whatsapp_ip:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: ipcidr
     format: mrs
     interval: 166985
@@ -1428,7 +1381,7 @@ rule-providers:
   douyin_domain:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 132370
@@ -1436,7 +1389,7 @@ rule-providers:
   tiktok_domain:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 89724
@@ -1444,7 +1397,7 @@ rule-providers:
   twitter_domain:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 132647
@@ -1452,7 +1405,7 @@ rule-providers:
   netflix_domain:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 90001
@@ -1460,7 +1413,7 @@ rule-providers:
   disney_domain:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 90278
@@ -1468,7 +1421,7 @@ rule-providers:
   spotify_domain:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 90555
@@ -1476,7 +1429,7 @@ rule-providers:
   crypto_domain:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 132924
@@ -1484,7 +1437,7 @@ rule-providers:
   paypal_domain:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 133201
@@ -1492,7 +1445,7 @@ rule-providers:
   finance_domain:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 133478
@@ -1500,7 +1453,7 @@ rule-providers:
   games_cn_domain:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 90832
@@ -1508,7 +1461,7 @@ rule-providers:
   games_domain:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 91109
@@ -1516,7 +1469,7 @@ rule-providers:
   geolocation-!cn:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 91386
@@ -1524,7 +1477,7 @@ rule-providers:
   cn_domain:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 91663
@@ -1532,7 +1485,7 @@ rule-providers:
   add_direct_domain:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 91940
@@ -1540,7 +1493,7 @@ rule-providers:
   private_ip:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: ipcidr
     format: mrs
     interval: 92217
@@ -1548,7 +1501,7 @@ rule-providers:
   google_ip:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: ipcidr
     format: mrs
     interval: 167262
@@ -1556,7 +1509,7 @@ rule-providers:
   emby_ip:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: ipcidr
     format: mrs
     interval: 217662
@@ -1564,7 +1517,7 @@ rule-providers:
   telegram_ip:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: ipcidr
     format: mrs
     interval: 167539
@@ -1572,7 +1525,7 @@ rule-providers:
   twitter_ip:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: ipcidr
     format: mrs
     interval: 167816
@@ -1580,7 +1533,7 @@ rule-providers:
   netflix_ip:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: ipcidr
     format: mrs
     interval: 168093
@@ -1588,7 +1541,7 @@ rule-providers:
   cn_ip:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: ipcidr
     format: mrs
     interval: 92494
@@ -1596,7 +1549,7 @@ rule-providers:
   googlefcm:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 133755
@@ -1604,7 +1557,7 @@ rule-providers:
   steam:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 92771
@@ -1612,7 +1565,7 @@ rule-providers:
   meta:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 134032
@@ -1620,7 +1573,7 @@ rule-providers:
   pikpak:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 217939
@@ -1628,7 +1581,7 @@ rule-providers:
   patreon:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 218216
@@ -1636,7 +1589,7 @@ rule-providers:
   ehentai:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: domain
     format: mrs
     interval: 218493
@@ -1644,7 +1597,7 @@ rule-providers:
   steam_ip:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: ipcidr
     format: mrs
     interval: 168370
@@ -1652,7 +1605,7 @@ rule-providers:
   facebook_ip:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: ipcidr
     format: mrs
     interval: 168647
@@ -1660,7 +1613,7 @@ rule-providers:
   spotify_ip:
     type: http
     size-limit: 8388608
-    proxy: 规则更新
+    proxy: 默认代理
     behavior: ipcidr
     format: mrs
     interval: 168924

@@ -672,22 +672,6 @@ function prepareHomeChain(config, cleanProxies, reservedNames) {
   return result;
 }
 
-// 使用分组出口探测跨区可用性。全量节点检测由地区组与订阅负责。
-function makeCrossFallback(proxies) {
-  return {
-    name: '跨区故障转移',
-    type: 'fallback',
-    proxies,
-    url: TEST_URL,
-    'expected-status': '204',
-    interval: 180,
-    timeout: 5000,
-    'max-failed-times': 3,
-    'empty-fallback': 'REJECT',
-    lazy: true,
-  };
-}
-
 function main(config) {
   if (!config || typeof config !== 'object') {
     return config;
@@ -700,11 +684,9 @@ function main(config) {
 
   // 2. 收集保留名称，清洗节点与检测 proxy-providers
   const minimalMode = !!ruleOptionsEnable.极简国内外分流模式;
-  const crossEnabled = !minimalMode && ruleOptionsEnable.启用故障转移组;
-  const routeGroup = crossEnabled ? '跨区故障转移' : '🚀 默认代理';
+  const routeGroup = '🚀 默认代理';
   const reservedNames = new Set([
-    'DNS主出口', 'DNS第二出口', '规则更新', 'AI应急故转', '日本稳定',
-    '跨区故障转移',
+    'DNS主出口', 'DNS第二出口',
     'GLOBAL',
     'DIRECT',
     'REJECT',
@@ -991,14 +973,8 @@ function main(config) {
   };
 
   const defaultProxyChoices = uniqueList(
-    [].concat(fallbackNames, autoNames, ['♻️ 自动选择'], selectNames, ['🌐 全部节点', '直连'])
+    ['♻️ 自动选择'].concat(fallbackNames, autoNames, selectNames, ['🌐 全部节点', '直连'])
   );
-  const crossGroups = [];
-  if (crossEnabled) {
-    const routeChoices = autoNames.length ? autoNames : fallbackNames;
-    crossGroups.push(makeCrossFallback(routeChoices.concat('♻️ 自动选择')));
-    defaultProxyChoices.unshift(routeGroup);
-  }
   const serviceProxyChoices = uniqueList(
     [].concat(
       usFirst(fallbackNames),
@@ -1061,7 +1037,6 @@ function main(config) {
         icon: `${ICON_BASE}Proxy.svg`,
       },
     ],
-    crossGroups,
     homeChainGroups,
     serviceGroups,
     [
@@ -1242,14 +1217,13 @@ function main(config) {
   return clientTune(config,{adv:false,fl:true,manageDNS:!!ruleOptionsEnable.覆盖DNS配置,minimal:minimalMode,doTime:true});
 }
 
-// 按客户端设置独立出口、规则周期及可用的应急组。
+// 按客户端设置 DNS 出口、地区故转及规则下载周期。
 
 function clientTune(config,opts) {
   const {fl,adv,manageDNS,minimal,doTime}=opts;
   const groups=config['proxy-groups'];
   const get=name=>groups.find(g=>g.name===name);
   const rules=config['rule-providers'];
-  const cross=get('跨区故障转移');
   const auto=adv?'自动选择':'♻️ 自动选择';
   const backup=adv?'手动选择':'🌐 全部节点';
   const add=(group)=>{if(!get(group.name))groups.push(group)};
@@ -1258,16 +1232,16 @@ function clientTune(config,opts) {
     const list=candidates(choices);
     if(list.length)add({name,type:'select',proxies:list,'default-selected':list[0],'empty-fallback':'REJECT'});
   };
-  const route=cross?cross.name:adv?'默认代理':'🚀 默认代理';
-  const areas=adv?['香港自动','日本自动','新加坡自动','台湾自动','美国稳定','欧洲自动']:['♻️ 香港自动','♻️ 日本自动','♻️ 狮城自动','♻️ 美国自动'];
+  const route=adv?'默认代理':'🚀 默认代理';
+  const areas=adv?['香港自动','日本自动','新加坡自动','台湾自动','美国故转','欧洲自动']:['♻️ 香港自动','♻️ 日本自动','♻️ 狮城自动','♻️ 美国自动'];
   const choices=[route,auto].concat(areas,backup);
   if(adv&&!minimal){
     const jp=get('日本自动');
-    if(jp&&!get('日本稳定')){
-      const stable=Object.assign({},jp,{name:'日本稳定',type:'fallback'});
+    if(jp&&!get('日本故转')){
+      const stable=Object.assign({},jp,{name:'日本故转',type:'fallback'});
       delete stable.tolerance;add(stable);
     }
-    for(const pair of [['Crypto','日本稳定'],['PayPal','美国稳定']]){
+    for(const pair of [['Crypto','日本故转'],['PayPal','美国故转']]){
       const g=get(pair[0]);
       if(g&&get(pair[1])&&!g.proxies.includes(pair[1]))g.proxies=g.proxies.concat(pair[1]);
     }
@@ -1276,13 +1250,6 @@ function clientTune(config,opts) {
     if(manageDNS){
       selector('DNS主出口',choices);
       selector('DNS第二出口',[auto,route].concat(areas,backup));
-    }
-    selector('规则更新',choices);
-    const ai=get(adv?'AI':'🤖 ChatGPT');
-    const emergency=candidates(adv?['美国稳定','日本稳定','新加坡自动']:['🔯 美国故转','🔯 日本故转','🔯 狮城故转']);
-    if(ai&&emergency.length>=2&&!get('AI应急故转')){
-      add({name:'AI应急故转',type:'fallback',proxies:emergency,url:'https://www.gstatic.com/generate_204','expected-status':204,interval:300,timeout:5000,lazy:true,'max-failed-times':3,'empty-fallback':'REJECT'});
-      ai.proxies=ai.proxies.slice();ai.proxies.splice(1,0,'AI应急故转');
     }
   }
   if(manageDNS&&config.dns){
@@ -1299,7 +1266,7 @@ function clientTune(config,opts) {
     const p=rules[key];if(p.type!=='http')continue;
     const h=day.has(key)?24:slow.has(key)?60:p.behavior==='ipcidr'?46:36;
     const i=counts[h]||0;counts[h]=i+1;
-    rules[key]=Object.assign({},p,{proxy:minimal?route:'规则更新',interval:h*3600+i*277});
+    rules[key]=Object.assign({},p,{proxy:route,interval:h*3600+i*277});
   }
   for(const g of groups){
     if(g.interval===900)g['max-failed-times']=8;
@@ -1310,17 +1277,17 @@ function clientTune(config,opts) {
   if(doTime){config['keep-alive-idle']=300;config['keep-alive-interval']=30;}
   // 仅调整面板展示，保留组内候选、默认出口和规则优先级。
   const panelOrder = [
-    "🚀 默认代理", "🌐 全部节点", "跨区故障转移", "♻️ 自动选择",
+    "🚀 默认代理", "🌐 全部节点", "♻️ 自动选择",
     "🤖 ChatGPT", "🍀 Google", "👨🏿‍💻 GitHub", "🪟 Microsoft", "🐬 OneDrive",
     "📹 YouTube", "🎥 NETFLIX", "🎵 TikTok", "📲 Telegram", "💶 PayPal", "🐟 漏网之鱼",
-    "DNS主出口", "DNS第二出口", "规则更新", "AI应急故转",
+    "DNS主出口", "DNS第二出口",
     "🇭🇰 香港节点", "♻️ 香港自动", "🔯 香港故转",
     "🇯🇵 日本节点", "♻️ 日本自动", "🔯 日本故转",
     "🇸🇬 狮城节点", "♻️ 狮城自动", "🔯 狮城故转",
     "🇺🇲 美国节点", "♻️ 美国自动", "🔯 美国故转",
     "🏠 链式家宽落地", "🚀 前置中转",
   ];
-  const panelIcons = {"跨区故障转移":"Bypass","DNS主出口":"Server","DNS第二出口":"Global","规则更新":"Auto","AI应急故转":"Smart"};
+  const panelIcons = {"DNS主出口":"Server","DNS第二出口":"Global"};
   for (const group of groups) {
     if (!group.icon && panelIcons[group.name]) group.icon = ICON_BASE + panelIcons[group.name] + ".svg";
   }
