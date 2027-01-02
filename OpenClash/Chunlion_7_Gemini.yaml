@@ -1,7 +1,7 @@
 # OpenClash · Chunlion 7 Gemini 进阶版 · 通用模板
 # 原项目 https://github.com/yudong820/Flclash-rule  |  https://github.com/Chunlion/Clash_Rule-Set
 # 使用原文件名，主 YAML 和同名主 CONF 无需填写参数。
-# 在本地 Multi_Sub_.conf 的 proxy-providers! 下填写机场订阅，启用该模块。详见 LOCAL.md。
+# 在本地 Multi_Sub.conf 的 proxy-providers! 下填写机场订阅，启用该模块。详见 LOCAL.md。
 # 两个境外 DNS 出口分别选路，均可能发出请求。规则下载跟随默认代理。
 # AI 默认选择「美国故转」，按美国节点顺序回退。
 mode: rule
@@ -9,7 +9,7 @@ mixed-port: 7893
 allow-lan: true
 bind-address: '*'
 
-# 提供者由 Multi_Sub_.conf 完整写入，保留空映射。
+# 提供者由 Multi_Sub.conf 完整写入，保留空映射。
 proxy-providers: {}
 
 find-process-mode: strict

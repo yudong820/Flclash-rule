@@ -53,7 +53,7 @@ Flclash-rule/
     ├── config-rule.conf                   #   轻量版配套主覆写（环境变量留空，支持直链订阅）
     ├── Chunlion_7_Gemini.conf             #   进阶版配套主覆写（环境变量留空，支持直链订阅）
     ├── config-rule-overwrite.conf         #   现有外部订阅纯覆写模块（保留原有节点）
-    ├── Multi_Sub_.conf                    #   本地多机场模块（proxy-providers! 完整替换，按需增删）
+    ├── Multi_Sub.conf                     #   本地多机场模块（proxy-providers! 完整替换，按需增删）
     ├── Private_DoH.conf                   #   本地私有 DoH 模块（proxy-server-nameserver-policy+，可选）
     └── Emby_Custom.conf                   #   本地自定义 Emby 分流模块（+rules 前置，仅进阶版）
 ```
@@ -106,7 +106,7 @@ Flclash-rule/
 | :--- | :--- | :--- |
 | **FlClash**（Concord 内核） | 已有订阅优先绑定 `scripts/*.js`；或直接导入静态 `*.yaml` | [🚀 查看 FlClash 快速上手](FlClash/README.md) |
 | **BettBox**（Mihomo 内核） | 已有订阅优先绑定 `scripts/*.js`（原生图形化开关与私有 DoH）；或导入 `*.yaml` | [🧰 查看 BettBox 快速上手](BettBox/README.md) |
-| **OpenClash**（OpenWrt 软路由） | 主模板 YAML + 同名主 CONF + 本地功能模块（`Multi_Sub_.conf` 等，零脚本/零环境变量）或现有订阅纯覆写 | [🌐 查看 OpenClash 快速上手](OpenClash/README.md) |
+| **OpenClash**（OpenWrt 软路由） | 主模板 YAML + 同名主 CONF + 本地功能模块（`Multi_Sub.conf` 等，零脚本/零环境变量）或现有订阅纯覆写 | [🌐 查看 OpenClash 快速上手](OpenClash/README.md) |
 
 > 💡 **Clash Verge Rev / Clash Party / Clash Meta for Android** 用户可直接参考 [BettBox/README.md](BettBox/README.md) 获取通用 Mihomo 静态配置与脚本直链。
 
@@ -116,7 +116,7 @@ Flclash-rule/
 
 ### 🔄 静态 YAML 添加多订阅
 - **FlClash / BettBox**：静态 YAML 均启用 `include-all-providers: true` 并省略 `path:`（由内核自动隔离缓存）；在 `proxy-providers` 下取消第二个订阅块的注释，确保名称与 `additional-prefix` 唯一即可。
-- **OpenClash**：两套主模板的 `proxy-providers` 均留空，直接在本地 [OpenClash/Multi_Sub_.conf](OpenClash/Multi_Sub_.conf) 的 `proxy-providers!:` 下填写任意数量机场并以「本地模块」导入（详见 [OpenClash/LOCAL.md](OpenClash/LOCAL.md)），远程更新主 YAML / 主 CONF 不覆盖本地编辑内容。
+- **OpenClash**：两套主模板的 `proxy-providers` 均留空，直接在本地 [OpenClash/Multi_Sub.conf](OpenClash/Multi_Sub.conf) 的 `proxy-providers!:` 下填写任意数量机场并以「本地模块」导入（详见 [OpenClash/LOCAL.md](OpenClash/LOCAL.md)），远程更新主 YAML / 主 CONF 不覆盖本地编辑内容。
 
 ### 🏠 链式家宽落地（`dialer-proxy`）
 `FlClash/scripts/*.js` 与 `BettBox/scripts/*.js` 均内置可选的 **「链式家宽落地」**（默认关闭，流量路径 `本机 → 🚀 前置中转 → 🏠 链式家宽落地 → 目标网站`，自动隔离防死循环）：
@@ -149,7 +149,7 @@ Flclash-rule/
 - 全部 6 份主配置及衍生样例（含脚本输出、多订阅、本地广告与模拟覆写）共 **69 项**通过 **Mihomo v1.19.36** 配置校验；
 - `FlClash/` 两份主配置及衍生样例通过 **Concord v0.1.1.3** 桌面端与 Android 端配置校验（各 **36 项**）；
 - 4 份拓展脚本完成 **264 项**单开关组合与静态/动态节点模拟测试（校验不涉及真实机场节点测速、私有 DNS 实机连通或路由器端模块命令）；
-- 本次更新已完成全部静态 YAML / 覆写模块的策略组引用一致性校验、4 份拓展脚本 Node.js 实跑输出校验，以及 OpenClash 本地覆写模块（`Multi_Sub_.conf` / `Private_DoH.conf` / `Emby_Custom.conf` 含展开全部示例）离线解析与合并模拟校验（以上 Mihomo / Concord 内核批量校验为早期基线记录）。
+- 本次更新已完成全部静态 YAML / 覆写模块的策略组引用一致性校验、4 份拓展脚本 Node.js 实跑输出校验，以及 OpenClash 本地覆写模块（`Multi_Sub.conf` / `Private_DoH.conf` / `Emby_Custom.conf` 含展开全部示例）离线解析与合并模拟校验（以上 Mihomo / Concord 内核批量校验为早期基线记录）。
 
 ---
 

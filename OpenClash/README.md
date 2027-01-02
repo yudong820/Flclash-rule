@@ -15,11 +15,11 @@
 
 **本地覆写版**直接在下方 `.conf` 文件里填写私人链接，无需环境变量、额外脚本或生成器，先看 [本地填写与迁移指南（`LOCAL.md`）](LOCAL.md)。
 
-先替换 [Multi_Sub_.conf](Multi_Sub_.conf) 里第一个机场的名称、订阅地址和前缀；多个机场可取消后续注释或复制四行示例继续添加。两个可选模块只在有需求时填写并启用。请使用 **「本地模块」** 导入填写后的文件，避免订阅更新覆盖编辑内容。
+先替换 [Multi_Sub.conf](Multi_Sub.conf) 里第一个机场的名称、订阅地址和前缀；多个机场可取消后续注释或复制四行示例继续添加。两个可选模块只在有需求时填写并启用。请使用 **「本地模块」** 导入填写后的文件，避免订阅更新覆盖编辑内容。
 
 | 模块 | 用途 | 使用条件 | 模板下载（填好后以「本地模块」导入） |
 | :--- | :--- | :--- | :--- |
-| [Multi_Sub_.conf](Multi_Sub_.conf) | 所有机场、订阅链接及节点名前缀（`proxy-providers!:`） | **两套模板均须启用**，完整替换提供者 | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/Multi_Sub_.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/Multi_Sub_.conf) |
+| [Multi_Sub.conf](Multi_Sub.conf) | 所有机场、订阅链接及节点名前缀（`proxy-providers!:`） | **两套模板均须启用**，完整替换提供者 | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/Multi_Sub.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/Multi_Sub.conf) |
 | [Private_DoH.conf](Private_DoH.conf) | 节点域名后缀和对应的多个 DoH 地址，可选固定 IP | 需要私有节点解析时按需启用 | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/Private_DoH.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/Private_DoH.conf) |
 | [Emby_Custom.conf](Emby_Custom.conf) | 多个媒体域名及可选独享 IP 前置分流 | **仅适用于进阶版**（轻量版无 Emby 组） | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/Emby_Custom.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/Emby_Custom.conf) |
 | [config-rule-overwrite.conf](config-rule-overwrite.conf) | **现有外部订阅纯覆写**（保留原节点，无需参数） | 单独覆写外部机场配置时使用，**勿与主模板叠加** | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/config-rule-overwrite.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/config-rule-overwrite.conf) |
