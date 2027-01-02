@@ -1,8 +1,10 @@
-# 自定义广告拦截规则集（Classical YAML 格式）
-# 项目地址：https://github.com/yudong820/Flclash-rule
-# 在 config-rule.yaml 中取消 my_custom_ad 相关注释即可启用
+# 自定义广告规则 · Classical YAML
+# 将文件放在核心工作目录，或在主 YAML 中把 my_custom_ad.path 改成实际路径。
+# 同时取消 rules 与 rule-providers 中 my_custom_ad 两处注释。
+# 精确域名使用 DOMAIN，连同子域名拦截使用 DOMAIN-SUFFIX。
+# 轻量版使用 REJECT，进阶版跟随 AdBlock 策略组。不要添加 MATCH 兜底规则。
 payload:
-  # 示例：按需添加你想屏蔽的广告域名
-  # - DOMAIN-SUFFIX,example-ad.com
-  # - DOMAIN-KEYWORD,adservice
-  - DOMAIN,ad.invalid
+  # - DOMAIN,ads.example.org
+  # - DOMAIN-SUFFIX,tracking.example.org
+  # - DOMAIN-SUFFIX,ads.example.com
+  - DOMAIN,ad.invalid  # 保留一条无实际站点的规则，避免空列表。

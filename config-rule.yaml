@@ -14,7 +14,7 @@ provider-common: &provider_common
   health-check:
     enable: true
     url: "https://www.gstatic.com/generate_204"
-    interval: 600
+    interval: 900
     timeout: 5000
     lazy: true
     expected-status: 204
@@ -39,7 +39,7 @@ proxies:
 # -------- 全局设置 --------
 mode: rule
 mixed-port: 7890
-allow-lan: false
+allow-lan: false  # 客户端默认仅本机使用
 bind-address: "*"
 ipv6: false
 unified-delay: true
@@ -102,28 +102,31 @@ dns:
   use-hosts: true
   use-system-hosts: true
   cache-algorithm: arc
-  listen: 0.0.0.0:1053
+  listen: 127.0.0.1:1053
   ipv6: false
   respect-rules: true
   enhanced-mode: fake-ip
   fake-ip-range: 198.18.0.1/16
   fake-ip-filter-mode: blacklist
-  default-nameserver:
-    - https://223.5.5.5/dns-query
-    - https://1.12.12.12/dns-query
-  proxy-server-nameserver:
-    - tls://dns.alidns.com:853#DIRECT
-    - https://doh.pub/dns-query#DIRECT
-  # 若有私有机场 DoH，可取消注释并按节点域名配置（切勿上传含私有 token 的配置到公开仓库）：
-  # proxy-server-nameserver-policy:
-  #   '+.你的节点域名':
-  #     - 'https://你的私有DoH/dns-query/你的token#DIRECT'
-  direct-nameserver:
-    - tls://dns.alidns.com:853
-    - https://doh.pub/dns-query
-  nameserver:
-    - https://8.8.8.8/dns-query
-    - https://1.1.1.1/dns-query
+  # 节点解析使用独立上游，避免建立代理时依赖代理自身。
+  default-nameserver: ['https://223.5.5.5/dns-query', 'tls://223.6.6.6:853']
+  proxy-server-nameserver: ['tls://dns.alidns.com:853', 'https://doh.pub/dns-query']
+  # 私有节点解析可在此添加 proxy-server-nameserver-policy。
+  direct-nameserver: ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+  nameserver: ['https://cloudflare-dns.com/dns-query#跨区故障转移', 'https://dns.google/dns-query#跨区故障转移']
+  nameserver-policy:
+    "rule-set:cn_domain": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    "rule-set:private_domain": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    "rule-set:steam_cn": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    "+.steamcontent.com": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    "+.epicgamescdn.com": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    "epicgames-download1.akamaized.net": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    "+.epicgames-download1-1251447533.file.myqcloud.com": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    "fastly-download.epicgames.com": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    "download.epicgames.com": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    "download2.epicgames.com": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    "download3.epicgames.com": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    "download4.epicgames.com": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
   fake-ip-filter:
     - "+.lan"
     - "+.local"
@@ -146,6 +149,7 @@ dns:
 # 提示：如仅使用 FlClash v0.9.6+（Concord 内核），可将下方 url_test_nodes 的 type 改为 smart 启用智能选路
 group-anchor: &group_anchor
   service_proxies: &service_proxies
+    - 🚀 默认代理
     - 🔯 美国故转
     - 🔯 香港故转
     - 🔯 日本故转
@@ -171,7 +175,7 @@ group-anchor: &group_anchor
     include-all-providers: true
     url: "https://www.gstatic.com/generate_204"
     expected-status: 204
-    interval: 600
+    interval: 900
     timeout: 5000
     max-failed-times: 5
     empty-fallback: REJECT
@@ -182,23 +186,35 @@ group-anchor: &group_anchor
     include-all-providers: true
     url: "https://www.gstatic.com/generate_204"
     expected-status: 204
-    interval: 600
+    interval: 900
     timeout: 5000
     max-failed-times: 5
     empty-fallback: REJECT
-    tolerance: 20
+    tolerance: 80
     lazy: true
     exclude-type: "direct|reject"
 
 # -------- 策略组 --------
 # 所有节点池均显式使用 use 绑定 proxy-providers，并使用标准 filter + exclude-filter（适配 Concord 原生 Rust 正则引擎）
 proxy-groups:
-  - {name: 🚀 默认代理, type: select, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg", proxies: [🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}
+  - {name: 🚀 默认代理, type: select, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg", proxies: [跨区故障转移, 🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, 🔯 美国故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}
+
+  # 仅探测候选组当前出口，全部地区均不可用时尝试全区自动组。
+  - name: 跨区故障转移
+    type: fallback
+    proxies: ['♻️ 香港自动', '♻️ 日本自动', '♻️ 狮城自动', '♻️ 美国自动', '♻️ 自动选择']
+    url: 'https://www.gstatic.com/generate_204'
+    expected-status: 204
+    interval: 180
+    timeout: 5000
+    max-failed-times: 3
+    lazy: true
+    empty-fallback: REJECT
 
   # 服务专属
   - {name: 📹 YouTube, type: select, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/YouTube.svg", proxies: *service_proxies}
   - {name: 🍀 Google, type: select, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Google.svg", proxies: *service_proxies}
-  - {name: 🤖 ChatGPT, type: select, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/OpenAI.svg", proxies: *service_proxies}
+  - {name: 🤖 ChatGPT, type: select, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/OpenAI.svg", proxies: ['🔯 美国故转', '🚀 默认代理', '🔯 香港故转', '🔯 日本故转', '🔯 狮城故转', '♻️ 美国自动', '♻️ 香港自动', '♻️ 日本自动', '♻️ 狮城自动', '♻️ 自动选择', '🇭🇰 香港节点', '🇯🇵 日本节点', '🇸🇬 狮城节点', '🇺🇲 美国节点', '🌐 全部节点', '直连']}
   - {name: 👨🏿‍💻 GitHub, type: select, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/GitHub.svg", proxies: *service_proxies}
   - {name: 🐬 OneDrive, type: select, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Microsoft.svg", proxies: *service_proxies}
   - {name: 🪟 Microsoft, type: select, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Microsoft.svg", proxies: *service_proxies}
@@ -209,27 +225,28 @@ proxy-groups:
   - {name: 🐟 漏网之鱼, type: select, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Stack.svg", proxies: [🚀 默认代理, 🔯 美国故转, 🔯 香港故转, 🔯 日本故转, 🔯 狮城故转, ♻️ 美国自动, ♻️ 香港自动, ♻️ 日本自动, ♻️ 狮城自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇲 美国节点, 🌐 全部节点, 直连]}
 
   # 地域节点池
-  - {<<: *select_nodes, name: 🇭🇰 香港节点, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg", filter: "(?i)港|hk|hongkong|hong kong|🇭🇰", exclude-filter: "(?i)台|日|韩|新|美"}
-  - {<<: *select_nodes, name: 🇯🇵 日本节点, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg", filter: "(?i)日|jp|japan|东京|大阪|🇯🇵", exclude-filter: "(?i)港|台|韩|新|美"}
-  - {<<: *select_nodes, name: 🇸🇬 狮城节点, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Singapore.svg", filter: "(?i)新加坡|坡|狮城|sg|singapore|🇸🇬", exclude-filter: "(?i)港|台|日|韩|美"}
-  - {<<: *select_nodes, name: 🇺🇲 美国节点, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg", filter: "(?i)美|us|united states|america|洛杉矶|硅谷|西雅图|🇺🇸|🇺🇲", exclude-filter: "(?i)港|台|日|韩|新"}
+  - {<<: *select_nodes, name: 🇭🇰 香港节点, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg", filter: "(?i)香港|港区|港服|🇭🇰|hong[ _-]?kong|(?:^|[^a-z0-9])(?:hk|hkg|hkbn)(?:$|[^a-z])", exclude-filter: "(?i)台|日|韩|新加坡|狮城|獅城|美"}
+  - {<<: *select_nodes, name: 🇯🇵 日本节点, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg", filter: "(?i)日本|日区|日服|东京|大阪|🇯🇵|japan|tokyo|osaka|(?:^|[^a-z0-9])(?:jp|jpn|tyo|osa|nrt|hnd|kix)(?:$|[^a-z])", exclude-filter: "(?i)港|台|韩|新加坡|狮城|獅城|美"}
+  - {<<: *select_nodes, name: 🇸🇬 狮城节点, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Singapore.svg", filter: "(?i)新加坡|狮城|獅城|坡区|🇸🇬|singapore|(?:^|[^a-z0-9])(?:sg|sgp|sin|xsp)(?:$|[^a-z])", exclude-filter: "(?i)港|台|日|韩|美"}
+  - {<<: *select_nodes, name: 🇺🇲 美国节点, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg", filter: "(?i)美国|美國|美区|美服|洛杉矶|洛杉磯|硅谷|西雅图|🇺🇸|🇺🇲|united[ _-]?states|(?:^|[^a-z0-9])(?:us|usa|lax|sjc|sfo|jfk|ord|atl|dfw|mia|sea|iad)(?:$|[^a-z])", exclude-filter: "(?i)港|台|日|韩|新加坡|狮城|獅城"}
 
   # 故障转移
-  - {<<: *fallback_nodes, name: 🔯 香港故转, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg", filter: "(?i)港|hk|hongkong|hong kong|🇭🇰", exclude-filter: "(?i)台|日|韩|新|美"}
-  - {<<: *fallback_nodes, name: 🔯 日本故转, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg", filter: "(?i)日|jp|japan|东京|大阪|🇯🇵", exclude-filter: "(?i)港|台|韩|新|美"}
-  - {<<: *fallback_nodes, name: 🔯 狮城故转, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Singapore.svg", filter: "(?i)新加坡|坡|狮城|sg|singapore|🇸🇬", exclude-filter: "(?i)港|台|日|韩|美"}
-  - {<<: *fallback_nodes, name: 🔯 美国故转, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg", filter: "(?i)美|us|united states|america|洛杉矶|硅谷|西雅图|🇺🇸|🇺🇲", exclude-filter: "(?i)港|台|日|韩|新"}
+  - {<<: *fallback_nodes, name: 🔯 香港故转, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg", filter: "(?i)香港|港区|港服|🇭🇰|hong[ _-]?kong|(?:^|[^a-z0-9])(?:hk|hkg|hkbn)(?:$|[^a-z])", exclude-filter: "(?i)台|日|韩|新加坡|狮城|獅城|美"}
+  - {<<: *fallback_nodes, name: 🔯 日本故转, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg", filter: "(?i)日本|日区|日服|东京|大阪|🇯🇵|japan|tokyo|osaka|(?:^|[^a-z0-9])(?:jp|jpn|tyo|osa|nrt|hnd|kix)(?:$|[^a-z])", exclude-filter: "(?i)港|台|韩|新加坡|狮城|獅城|美"}
+  - {<<: *fallback_nodes, name: 🔯 狮城故转, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Singapore.svg", filter: "(?i)新加坡|狮城|獅城|坡区|🇸🇬|singapore|(?:^|[^a-z0-9])(?:sg|sgp|sin|xsp)(?:$|[^a-z])", exclude-filter: "(?i)港|台|日|韩|美"}
+  - {<<: *fallback_nodes, name: 🔯 美国故转, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg", filter: "(?i)美国|美國|美区|美服|洛杉矶|洛杉磯|硅谷|西雅图|🇺🇸|🇺🇲|united[ _-]?states|(?:^|[^a-z0-9])(?:us|usa|lax|sjc|sfo|jfk|ord|atl|dfw|mia|sea|iad)(?:$|[^a-z])", exclude-filter: "(?i)港|台|日|韩|新加坡|狮城|獅城"}
 
   # 自动测速（排除严格大于 2 倍率节点，保留 2 倍及以下）
-  - {<<: *url_test_nodes, name: ♻️ 香港自动, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg", filter: "(?i)港|hk|hongkong|hong kong|🇭🇰", exclude-filter: '(?i)台|日|韩|新|美|(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?![A-Za-z0-9]))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))'}
-  - {<<: *url_test_nodes, name: ♻️ 日本自动, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg", filter: "(?i)日|jp|japan|东京|大阪|🇯🇵", exclude-filter: '(?i)港|台|韩|新|美|(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?![A-Za-z0-9]))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))'}
-  - {<<: *url_test_nodes, name: ♻️ 狮城自动, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Singapore.svg", filter: "(?i)新加坡|坡|狮城|sg|singapore|🇸🇬", exclude-filter: '(?i)港|台|日|韩|美|(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?![A-Za-z0-9]))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))'}
-  - {<<: *url_test_nodes, name: ♻️ 美国自动, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg", filter: "(?i)美|us|united states|america|洛杉矶|硅谷|西雅图|🇺🇸|🇺🇲", exclude-filter: '(?i)港|台|日|韩|新|(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?![A-Za-z0-9]))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))'}
+  - {<<: *url_test_nodes, name: ♻️ 香港自动, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg", filter: "(?i)香港|港区|港服|🇭🇰|hong[ _-]?kong|(?:^|[^a-z0-9])(?:hk|hkg|hkbn)(?:$|[^a-z])", exclude-filter: '(?i)台|日|韩|新加坡|狮城|獅城|美|(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?![A-Za-z0-9]))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))'}
+  - {<<: *url_test_nodes, name: ♻️ 日本自动, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg", filter: "(?i)日本|日区|日服|东京|大阪|🇯🇵|japan|tokyo|osaka|(?:^|[^a-z0-9])(?:jp|jpn|tyo|osa|nrt|hnd|kix)(?:$|[^a-z])", exclude-filter: '(?i)港|台|韩|新加坡|狮城|獅城|美|(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?![A-Za-z0-9]))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))'}
+  - {<<: *url_test_nodes, name: ♻️ 狮城自动, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Singapore.svg", filter: "(?i)新加坡|狮城|獅城|坡区|🇸🇬|singapore|(?:^|[^a-z0-9])(?:sg|sgp|sin|xsp)(?:$|[^a-z])", exclude-filter: '(?i)港|台|日|韩|美|(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?![A-Za-z0-9]))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))'}
+  - {<<: *url_test_nodes, name: ♻️ 美国自动, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg", filter: "(?i)美国|美國|美区|美服|洛杉矶|洛杉磯|硅谷|西雅图|🇺🇸|🇺🇲|united[ _-]?states|(?:^|[^a-z0-9])(?:us|usa|lax|sjc|sfo|jfk|ord|atl|dfw|mia|sea|iad)(?:$|[^a-z])", exclude-filter: '(?i)港|台|日|韩|新加坡|狮城|獅城|(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?![A-Za-z0-9]))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))'}
   - {<<: *url_test_nodes, name: ♻️ 自动选择, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg", exclude-filter: '(?i)直连|拒绝|(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?![A-Za-z0-9]))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))'}
   - {<<: *select_nodes, name: 🌐 全部节点, icon: "https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg", exclude-filter: "(?i)直连|拒绝"}
 
-# -------- 分流规则（广告永远在最前）--------
+# -------- 分流规则（指定 AI 域名优先）--------
 rules:
+  - DOMAIN-SUFFIX,capy.ai,🤖 ChatGPT
   # 广告拦截 – 直接 REJECT，无需经过策略组
   - RULE-SET,adblock,REJECT
   - RULE-SET,AdGuard,REJECT
@@ -254,8 +271,17 @@ rules:
   - OR,((DOMAIN-SUFFIX,steampowered.com),(DOMAIN-SUFFIX,steamserver.net),(DOMAIN-SUFFIX,steamgames.com),(DOMAIN-SUFFIX,epicgames.com)),直连
 
   # 服务分流（域名规则）
-  - RULE-SET,proxylite,🚀 默认代理
+  - DOMAIN-SUFFIX,gemini.google.com,🤖 ChatGPT
+  - DOMAIN-SUFFIX,gemini.google,🤖 ChatGPT
+  - DOMAIN-SUFFIX,gemini.gstatic.com,🤖 ChatGPT
+  - DOMAIN-SUFFIX,aistudio.google.com,🤖 ChatGPT
+  - DOMAIN,geminiweb-pa.googleapis.com,🤖 ChatGPT
+  - DOMAIN,geminiweb-pa.clients6.google.com,🤖 ChatGPT
+  - DOMAIN,generativelanguage.googleapis.com,🤖 ChatGPT
+  - DOMAIN,alkalimakersuite-pa.googleapis.com,🤖 ChatGPT
+  - DOMAIN,cloudcode-pa.googleapis.com,🤖 ChatGPT
   - RULE-SET,ai,🤖 ChatGPT
+  - RULE-SET,proxylite,🚀 默认代理
   - RULE-SET,github_domain,👨🏿‍💻 GitHub
   - RULE-SET,youtube_domain,📹 YouTube
   - RULE-SET,google_domain,🍀 Google
@@ -277,18 +303,18 @@ rules:
   - RULE-SET,geolocation-!cn,🚀 默认代理
   # 国内域名/IP 直连
   - RULE-SET,cn_domain,直连
-  - RULE-SET,cn_ip,直连
+  - RULE-SET,cn_ip,直连,no-resolve
 
   # 兜底
   - MATCH,🐟 漏网之鱼
 
 # -------- 规则集锚点 --------
 rule-anchor: &rule_anchor
-  ip: &ip {type: http, interval: 86400, behavior: ipcidr, format: mrs}
-  domain: &domain {type: http, interval: 86400, behavior: domain, format: mrs}
-  class: &class {type: http, interval: 86400, behavior: classical, format: text}
-  text_domain: &text_domain {type: http, interval: 86400, behavior: domain, format: text}
-  class_yaml: &class_yaml {type: http, interval: 86400, behavior: classical, format: yaml}
+  ip: &ip {type: http, interval: 86400, proxy: 跨区故障转移, behavior: ipcidr, format: mrs}
+  domain: &domain {type: http, interval: 86400, proxy: 跨区故障转移, behavior: domain, format: mrs}
+  class: &class {type: http, interval: 86400, proxy: 跨区故障转移, behavior: classical, format: text}
+  text_domain: &text_domain {type: http, interval: 86400, proxy: 跨区故障转移, behavior: domain, format: text}
+  class_yaml: &class_yaml {type: http, interval: 86400, proxy: 跨区故障转移, behavior: classical, format: yaml}
 
 # -------- 规则集 --------
 rule-providers:
@@ -297,7 +323,7 @@ rule-providers:
   AdGuard: { <<: *class_yaml, url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/AdGuardSDNSFilter/AdGuardSDNSFilter_Classical.yaml" }
   AWAvenue: { <<: *domain, url: "https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Clash.mrs" }
   # 自定义广告规则（可选）
-  # my_custom_ad: { <<: *class_yaml, url: "https://raw.githubusercontent.com/yudong820/Flclash-rule/main/my-ad.yaml" }
+  # my_custom_ad: {type: file, behavior: classical, format: yaml, path: ./my-ad.yaml}
 
   # 其他规则集
   fakeipfilter_domain: { <<: *domain, url: "https://raw.githubusercontent.com/wwqgtxx/clash-rules/release/fakeip-filter.mrs" }

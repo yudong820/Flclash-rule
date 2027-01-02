@@ -123,10 +123,10 @@ const REGION_DEFS = [
     fallbackName: '🔯 香港故转',
     autoName: '♻️ 香港自动',
     icon: `${ICON_BASE}HongKong.svg`,
-    filter: '(?i)港|hk|hongkong|hong kong',
-    excludeFilter: '(?i)台|日|韩|新|美|到期|流量|官网|重置|过期|剩余|套餐',
-    includeRegex: /港|\bhk\b|hong\s?kong|🇭🇰/i,
-    excludeRegex: /台|日|韩|新|美/i,
+    filter: "(?i)香港|港区|港服|🇭🇰|hong[ _-]?kong|(?:^|[^a-z0-9])(?:hk|hkg|hkbn)(?:$|[^a-z])",
+    excludeFilter: '(?i)台|日|韩|新加坡|狮城|獅城|美|到期|流量|官网|重置|过期|剩余|套餐',
+    includeRegex: /香港|港区|港服|🇭🇰|hong[ _-]?kong|(?:^|[^a-z0-9])(?:hk|hkg|hkbn)(?:$|[^a-z])/i,
+    excludeRegex: /台|日|韩|新加坡|狮城|獅城|美/i,
   },
   {
     optKey: '🇯🇵 日本',
@@ -134,10 +134,10 @@ const REGION_DEFS = [
     fallbackName: '🔯 日本故转',
     autoName: '♻️ 日本自动',
     icon: `${ICON_BASE}Japan.svg`,
-    filter: '(?i)日|jp|japan|东京|大阪',
-    excludeFilter: '(?i)港|台|韩|新|美|到期|流量|官网|重置|过期|剩余|套餐',
-    includeRegex: /日|\bjp\b|japan|东京|大阪|🇯🇵/i,
-    excludeRegex: /港|台|韩|新|美/i,
+    filter: "(?i)日本|日区|日服|东京|大阪|🇯🇵|japan|tokyo|osaka|(?:^|[^a-z0-9])(?:jp|jpn|tyo|osa|nrt|hnd|kix)(?:$|[^a-z])",
+    excludeFilter: '(?i)港|台|韩|新加坡|狮城|獅城|美|到期|流量|官网|重置|过期|剩余|套餐',
+    includeRegex: /日本|日区|日服|东京|大阪|🇯🇵|japan|tokyo|osaka|(?:^|[^a-z0-9])(?:jp|jpn|tyo|osa|nrt|hnd|kix)(?:$|[^a-z])/i,
+    excludeRegex: /港|台|韩|新加坡|狮城|獅城|美/i,
   },
   {
     optKey: '🇸🇬 狮城',
@@ -145,9 +145,9 @@ const REGION_DEFS = [
     fallbackName: '🔯 狮城故转',
     autoName: '♻️ 狮城自动',
     icon: `${ICON_BASE}Singapore.svg`,
-    filter: '(?i)新加坡|坡|狮城|sg|singapore',
+    filter: "(?i)新加坡|狮城|獅城|坡区|🇸🇬|singapore|(?:^|[^a-z0-9])(?:sg|sgp|sin|xsp)(?:$|[^a-z])",
     excludeFilter: '(?i)港|台|日|韩|美|到期|流量|官网|重置|过期|剩余|套餐',
-    includeRegex: /新加坡|坡|狮城|\bsg\b|singapore|🇸🇬/i,
+    includeRegex: /新加坡|狮城|獅城|坡区|🇸🇬|singapore|(?:^|[^a-z0-9])(?:sg|sgp|sin|xsp)(?:$|[^a-z])/i,
     excludeRegex: /港|台|日|韩|美/i,
   },
   {
@@ -156,10 +156,10 @@ const REGION_DEFS = [
     fallbackName: '🔯 美国故转',
     autoName: '♻️ 美国自动',
     icon: `${ICON_BASE}America.svg`,
-    filter: '(?i)美|us|united states|america|洛杉矶|硅谷|西雅图',
-    excludeFilter: '(?i)港|台|日|韩|新|到期|流量|官网|重置|过期|剩余|套餐',
-    includeRegex: /美|\bus\b|\busa\b|united\s?states|america|洛杉矶|硅谷|西雅图|🇺🇸|🇺🇲/i,
-    excludeRegex: /港|台|日|韩|新/i,
+    filter: "(?i)美国|美國|美区|美服|洛杉矶|洛杉磯|硅谷|西雅图|🇺🇸|🇺🇲|united[ _-]?states|(?:^|[^a-z0-9])(?:us|usa|lax|sjc|sfo|jfk|ord|atl|dfw|mia|sea|iad)(?:$|[^a-z])",
+    excludeFilter: '(?i)港|台|日|韩|新加坡|狮城|獅城|到期|流量|官网|重置|过期|剩余|套餐',
+    includeRegex: /美国|美國|美区|美服|洛杉矶|洛杉磯|硅谷|西雅图|🇺🇸|🇺🇲|united[ _-]?states|(?:^|[^a-z0-9])(?:us|usa|lax|sjc|sfo|jfk|ord|atl|dfw|mia|sea|iad)(?:$|[^a-z])/i,
+    excludeRegex: /港|台|日|韩|新加坡|狮城|獅城/i,
   },
 ];
 
@@ -660,7 +660,7 @@ function prepareHomeChain(config, cleanProxies, reservedNames) {
       'health-check': {
         enable: true,
         url: TEST_URL,
-        interval: 600,
+        interval: 900,
         timeout: 5000,
         lazy: true,
         'expected-status': '204',
@@ -671,6 +671,22 @@ function prepareHomeChain(config, cleanProxies, reservedNames) {
 
   result.active = result.landingNodeNames.length > 0 || result.hasChainProvider;
   return result;
+}
+
+// 使用分组出口探测跨区可用性。全量节点检测由地区组与订阅负责。
+function makeCrossFallback(proxies) {
+  return {
+    name: '跨区故障转移',
+    type: 'fallback',
+    proxies,
+    url: TEST_URL,
+    'expected-status': '204',
+    interval: 180,
+    timeout: 5000,
+    'max-failed-times': 3,
+    'empty-fallback': 'REJECT',
+    lazy: true,
+  };
 }
 
 function main(config) {
@@ -684,7 +700,11 @@ function main(config) {
   delete config['external-ui-url'];
 
   // 2. 收集保留名称，清洗节点与检测 proxy-providers
+  const minimalMode = !!ruleOptionsEnable.极简国内外分流模式;
+  const crossEnabled = !minimalMode && ruleOptionsEnable.启用故障转移组;
+  const routeGroup = crossEnabled ? '跨区故障转移' : '🚀 默认代理';
   const reservedNames = new Set([
+    '跨区故障转移',
     'GLOBAL',
     'DIRECT',
     'REJECT',
@@ -761,6 +781,24 @@ function main(config) {
   }
 
   if (ruleOptionsEnable.覆盖DNS配置) {
+    const localDns = ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT'];
+    const localPolicy = {};
+    for (const pattern of [
+      'rule-set:cn_domain',
+      'rule-set:private_domain',
+      'rule-set:steam_cn',
+      '+.steamcontent.com',
+      '+.epicgamescdn.com',
+      'epicgames-download1.akamaized.net',
+      '+.epicgames-download1-1251447533.file.myqcloud.com',
+      'fastly-download.epicgames.com',
+      'download.epicgames.com',
+      'download2.epicgames.com',
+      'download3.epicgames.com',
+      'download4.epicgames.com',
+    ]) {
+      localPolicy[pattern] = localDns.slice();
+    }
     const baseProxyServerNs = [
       'tls://dns.alidns.com:853',
       'https://doh.pub/dns-query',
@@ -778,18 +816,13 @@ function main(config) {
       'enhanced-mode': 'fake-ip',
       'fake-ip-range': '198.18.0.1/16',
       'fake-ip-filter-mode': 'blacklist',
-      'default-nameserver': [
-        'https://223.5.5.5/dns-query',
-        'https://1.12.12.12/dns-query',
-      ],
+      'default-nameserver': ['https://223.5.5.5/dns-query', 'tls://223.6.6.6:853'],
       'proxy-server-nameserver': proxyServerNs,
-      'direct-nameserver': [
-        'tls://dns.alidns.com:853',
-        'https://doh.pub/dns-query',
-      ],
+      'direct-nameserver': localDns,
+      'nameserver-policy': localPolicy,
       nameserver: [
-        'https://8.8.8.8/dns-query',
-        'https://1.1.1.1/dns-query',
+        'https://cloudflare-dns.com/dns-query#' + routeGroup,
+        'https://dns.google/dns-query#' + routeGroup,
       ],
       'fake-ip-filter': uniqueList(
         [
@@ -817,10 +850,9 @@ function main(config) {
 
   // 6. 构建策略组（自动选择组排除严格大于 2 倍率的节点，保留 2 倍及以下）
   const autoGroupType = ruleOptionsEnable.启用Concord智能选路 ? 'smart' : 'url-test';
-  const minimalMode = !!ruleOptionsEnable.极简国内外分流模式;
   const normalRateNodeNames = allNodeNames.filter((n) => !isRateAbove2x(n));
 
-  const allBaseGroup = { 'exclude-type': 'direct|reject' };
+  const allBaseGroup = { 'exclude-type': 'direct|reject', 'empty-fallback': 'REJECT' };
   if (allNodeNames.length > 0) allBaseGroup.proxies = allNodeNames;
   if (providerNames.length > 0) {
     allBaseGroup.use = providerNames;
@@ -829,7 +861,7 @@ function main(config) {
       : '(?i)直连|拒绝';
   }
 
-  const autoBaseGroup = { 'exclude-type': 'direct|reject' };
+  const autoBaseGroup = { 'exclude-type': 'direct|reject', 'empty-fallback': 'REJECT' };
   const globalAutoStatic = normalRateNodeNames.length > 0 ? normalRateNodeNames : allNodeNames;
   if (globalAutoStatic.length > 0) autoBaseGroup.proxies = globalAutoStatic;
   if (providerNames.length > 0) {
@@ -845,10 +877,10 @@ function main(config) {
       type: autoGroupType,
       url: TEST_URL,
       'expected-status': '204',
-      interval: 600,
+      interval: 900,
       timeout: 5000,
       'max-failed-times': 5,
-      tolerance: 20,
+      tolerance: 80,
       lazy: true,
       icon: `${ICON_BASE}Auto.svg`,
     },
@@ -878,7 +910,7 @@ function main(config) {
       });
       if (matchedStatic.length === 0 && providerNames.length === 0) continue;
 
-      const baseRegion = { 'exclude-type': 'direct|reject' };
+      const baseRegion = { 'exclude-type': 'direct|reject', 'empty-fallback': 'REJECT' };
       if (matchedStatic.length > 0) baseRegion.proxies = matchedStatic;
       if (providerNames.length > 0) {
         baseRegion.use = providerNames;
@@ -901,7 +933,7 @@ function main(config) {
               type: 'fallback',
               url: TEST_URL,
               'expected-status': '204',
-              interval: 600,
+              interval: 900,
               timeout: 5000,
               'max-failed-times': 5,
               lazy: true,
@@ -915,7 +947,7 @@ function main(config) {
       if (ruleOptionsEnable.启用自动测速组) {
         const matchedAutoStatic = matchedStatic.filter((n) => !isRateAbove2x(n));
         if (matchedAutoStatic.length > 0 || providerNames.length > 0) {
-          const autoRegion = { 'exclude-type': 'direct|reject' };
+          const autoRegion = { 'exclude-type': 'direct|reject', 'empty-fallback': 'REJECT' };
           if (matchedAutoStatic.length > 0) autoRegion.proxies = matchedAutoStatic;
           if (providerNames.length > 0) {
             autoRegion.use = providerNames;
@@ -929,10 +961,10 @@ function main(config) {
                 type: autoGroupType,
                 url: TEST_URL,
                 'expected-status': '204',
-                interval: 600,
+                interval: 900,
                 timeout: 5000,
                 'max-failed-times': 5,
-                tolerance: 20,
+                tolerance: 80,
                 lazy: true,
                 icon: region.icon,
               },
@@ -957,6 +989,12 @@ function main(config) {
   const defaultProxyChoices = uniqueList(
     [].concat(fallbackNames, autoNames, ['♻️ 自动选择'], selectNames, ['🌐 全部节点', '直连'])
   );
+  const crossGroups = [];
+  if (crossEnabled) {
+    const routeChoices = autoNames.length ? autoNames : fallbackNames;
+    crossGroups.push(makeCrossFallback(routeChoices.concat('♻️ 自动选择')));
+    defaultProxyChoices.unshift(routeGroup);
+  }
   const serviceProxyChoices = uniqueList(
     [].concat(
       usFirst(fallbackNames),
@@ -1002,7 +1040,9 @@ function main(config) {
       serviceGroups.push({
         name: svc.name,
         type: 'select',
-        proxies: serviceProxyChoices.slice(),
+        proxies: svc.domainRule === 'ai' && fallbackNames.includes('🔯 美国故转')
+          ? uniqueList(['🔯 美国故转'].concat(finalChoices))
+          : finalChoices.slice(),
         icon: svc.icon,
       });
     }
@@ -1017,6 +1057,7 @@ function main(config) {
         icon: `${ICON_BASE}Proxy.svg`,
       },
     ],
+    crossGroups,
     homeChainGroups,
     serviceGroups,
     [
@@ -1121,10 +1162,12 @@ function main(config) {
     }
   }
 
+  for (const provider of Object.values(ruleProviders)) provider.proxy = routeGroup;
   config['rule-providers'] = ruleProviders;
 
   // 8. 分流规则（MATCH 始终位于最后，杜绝 Concord rule_unreachable 告警）
   const rules = [];
+  if (!minimalMode && ruleOptionsEnable['🤖 ChatGPT']) rules.push('DOMAIN-SUFFIX,capy.ai,🤖 ChatGPT');
 
   if (ruleOptionsEnable.广告拦截) {
     rules.push(
@@ -1148,14 +1191,28 @@ function main(config) {
     'OR,((RULE-SET,steam_cn),(DOMAIN-SUFFIX,steamcontent.com),(DOMAIN-SUFFIX,steamchina.com),(DOMAIN-SUFFIX,wmsjsteam.com),(DOMAIN,steampipe.akamaized.net),(DOMAIN,client-download.steampowered.com),(DOMAIN,cs.steampowered.com),(DOMAIN-KEYWORD,epicgames-download),(DOMAIN,download.epicgames.com),(DOMAIN,download2.epicgames.com),(DOMAIN,download3.epicgames.com),(DOMAIN,download4.epicgames.com),(DOMAIN,fastly-download.epicgames.com),(DOMAIN-SUFFIX,epicgamescdn.com),(DOMAIN,egdownload.fastly-edge.com)),直连',
     'OR,((DOMAIN,store.steampowered.com),(DOMAIN-SUFFIX,steamcommunity.com),(DOMAIN,checkout.steampowered.com),(DOMAIN,login.steampowered.com),(DOMAIN,help.steampowered.com),(DOMAIN,api.steampowered.com),(DOMAIN-SUFFIX,steamstatic.com)),🚀 默认代理',
     'OR,((DOMAIN,store.epicgames.com),(DOMAIN,www.epicgames.com),(DOMAIN,launcher-public-service-prod06.ol.epicgames.com),(DOMAIN,catalog-public-service-prod06.ol.epicgames.com),(DOMAIN,account-public-service-prod03.ol.epicgames.com),(DOMAIN,entitlement-public-service-prod08.ol.epicgames.com),(DOMAIN,ecommerceintegration-public-service-ecomprod02.ol.epicgames.com),(DOMAIN,payment-website-pci.ol.epicgames.com),(DOMAIN-SUFFIX,store-site-backend-static.ak.epicgames.com),(DOMAIN-SUFFIX,store-site-backend-static-ipv4.ak.epicgames.com),(DOMAIN-SUFFIX,cdn1.epicgames.com),(DOMAIN-SUFFIX,cdn2.epicgames.com)),🚀 默认代理',
-    'OR,((DOMAIN-SUFFIX,steampowered.com),(DOMAIN-SUFFIX,steamserver.net),(DOMAIN-SUFFIX,steamgames.com),(DOMAIN-SUFFIX,epicgames.com)),直连',
-    'RULE-SET,proxylite,🚀 默认代理'
+    'OR,((DOMAIN-SUFFIX,steampowered.com),(DOMAIN-SUFFIX,steamserver.net),(DOMAIN-SUFFIX,steamgames.com),(DOMAIN-SUFFIX,epicgames.com)),直连'
   );
 
+  if (!minimalMode && ruleOptionsEnable['🤖 ChatGPT']) {
+    rules.push(
+      'DOMAIN-SUFFIX,gemini.google.com,🤖 ChatGPT',
+      'DOMAIN-SUFFIX,gemini.google,🤖 ChatGPT',
+      'DOMAIN-SUFFIX,gemini.gstatic.com,🤖 ChatGPT',
+      'DOMAIN-SUFFIX,aistudio.google.com,🤖 ChatGPT',
+      'DOMAIN,geminiweb-pa.googleapis.com,🤖 ChatGPT',
+      'DOMAIN,geminiweb-pa.clients6.google.com,🤖 ChatGPT',
+      'DOMAIN,generativelanguage.googleapis.com,🤖 ChatGPT',
+      'DOMAIN,alkalimakersuite-pa.googleapis.com,🤖 ChatGPT',
+      'DOMAIN,cloudcode-pa.googleapis.com,🤖 ChatGPT',
+      'RULE-SET,ai,🤖 ChatGPT'
+    );
+  }
+  rules.push('RULE-SET,proxylite,🚀 默认代理');
   if (!minimalMode) {
     for (let i = 0; i < SERVICE_DEFS.length; i++) {
       const svc = SERVICE_DEFS[i];
-      if (!ruleOptionsEnable[svc.optKey]) continue;
+      if (!ruleOptionsEnable[svc.optKey] || svc.domainRule === 'ai') continue;
       rules.push(`RULE-SET,${svc.domainRule},${svc.name}`);
     }
   }
@@ -1173,7 +1230,7 @@ function main(config) {
   rules.push(
     'RULE-SET,geolocation-!cn,🚀 默认代理',
     'RULE-SET,cn_domain,直连',
-    'RULE-SET,cn_ip,直连',
+    'RULE-SET,cn_ip,直连,no-resolve',
     'MATCH,🐟 漏网之鱼'
   );
 

@@ -20,7 +20,7 @@ Anchor_PR: &Anchor_PR
   health-check:
     enable: true
     url: 'https://www.gstatic.com/generate_204'
-    interval: 600
+    interval: 900
     timeout: 5000
     lazy: true
     expected-status: 204
@@ -44,9 +44,9 @@ Anchor_UT: &Anchor_UT
   empty-fallback: REJECT
   expected-status: 204
   url: 'https://www.gstatic.com/generate_204'
-  interval: 600
+  interval: 900
   lazy: true
-  tolerance: 50
+  tolerance: 80
   timeout: 5000
   max-failed-times: 5
   hidden: false
@@ -55,27 +55,21 @@ Anchor_UT: &Anchor_UT
 
 # 通用策略组参数
 Anchor_Select: &Anchor_Select
-  type: 'select'
-  interval: 600
-  timeout: 5000
-  max-failed-times: 5
-  empty-fallback: 'REJECT'
-  url: 'https://www.gstatic.com/generate_204'
-  expected-status: 204
-  lazy: true
+  type: select
+  empty-fallback: REJECT
 
 Anchor_Auto: &Anchor_Auto
   type: 'url-test'
   include-all-providers: true
   exclude-filter: *Anchor_RATE_ABOVE_2X
-  interval: 600
+  interval: 900
   timeout: 5000
   max-failed-times: 5
   empty-fallback: 'REJECT'
   url: 'https://www.gstatic.com/generate_204'
   expected-status: 204
   lazy: true
-  tolerance: 50
+  tolerance: 80
   exclude-type: 'direct|reject'
   hidden: true
 
@@ -88,19 +82,19 @@ Choices_Direct: &Choices_Direct
    '低倍率节点', '高倍率节点', '家宽节点', '其他节点']
 
 # 规则集模板
-Anchor_DN: &Anchor_DN {type: http, interval: 86400, size-limit: 8388608, proxy: 默认代理, behavior: domain, format: mrs}
-Anchor_IP: &Anchor_IP {type: http, interval: 86400, size-limit: 8388608, proxy: 默认代理, behavior: ipcidr, format: mrs}
+Anchor_DN: &Anchor_DN {type: http, interval: 86400, size-limit: 8388608, proxy: 跨区故障转移, behavior: domain, format: mrs}
+Anchor_IP: &Anchor_IP {type: http, interval: 86400, size-limit: 8388608, proxy: 跨区故障转移, behavior: ipcidr, format: mrs}
 
 # 地区筛选（纯原生 Rust regex 语法，去掉多余前后瞻，Concord 零回溯高速匹配）
-Anchor_HK: &Anchor_HK '(?i)香港|🇭🇰|\bHK\b|Hong(?:\s?Kong)?|\bHKG\b|\bHKT\b|\bHKBN\b'
-Anchor_TW: &Anchor_TW '(?i)台湾|台灣|🇹🇼|\bTW\b|\bTPE\b|\bTSA\b|\bKHH\b|Taiwan|Taipei|Kaohsiung'
-Anchor_JP: &Anchor_JP '(?i)日本|🇯🇵|\bJP\b|Japan|Tokyo|Osaka|Fukuoka|\bTYO\b|\bOSA\b|\bNRT\b|\bHND\b|\bKIX\b|\bCTS\b|\bFUK\b'
-Anchor_SG: &Anchor_SG '(?i)新加坡|🇸🇬|\bSG\b|Singapore|\bSGP\b|\bSIN\b|\bXSP\b'
-Anchor_US: &Anchor_US '(?i)美国|美國|🇺🇸|🇺🇲|\bUS\b|\bUSA\b|\bNA\b|United\s?States|America|\bSJC\b|\bJFK\b|\bLAX\b|\bORD\b|\bATL\b|\bDFW\b|\bSFO\b|\bMIA\b|\bSEA\b|\bIAD\b'
+Anchor_HK: &Anchor_HK '(?i)香港|港区|港服|🇭🇰|(?:^|[^a-z0-9])HK(?:$|[^a-z])|Hong[ _-]?Kong|\bHKG\b|\bHKT\b|\bHKBN\b'
+Anchor_TW: &Anchor_TW '(?i)台湾|台区|台灣|🇹🇼|(?:^|[^a-z0-9])TW(?:$|[^a-z])|\bTPE\b|\bTSA\b|\bKHH\b|Taiwan|Taipei|Kaohsiung'
+Anchor_JP: &Anchor_JP '(?i)日本|东京|大阪|日区|日服|🇯🇵|(?:^|[^a-z0-9])JP(?:$|[^a-z])|Japan|Tokyo|Osaka|Fukuoka|\bTYO\b|\bOSA\b|\bNRT\b|\bHND\b|\bKIX\b|\bCTS\b|\bFUK\b'
+Anchor_SG: &Anchor_SG '(?i)新加坡|狮城|獅城|🇸🇬|(?:^|[^a-z0-9])SG(?:$|[^a-z])|Singapore|\bSGP\b|\bSIN\b|\bXSP\b'
+Anchor_US: &Anchor_US '(?i)美国|美区|美服|洛杉矶|洛杉磯|硅谷|西雅图|美國|🇺🇸|🇺🇲|(?:^|[^a-z0-9])US(?:$|[^a-z])|\bUSA\b|United[ _-]?States|\bSJC\b|\bJFK\b|\bLAX\b|\bORD\b|\bATL\b|\bDFW\b|\bSFO\b|\bMIA\b|\bSEA\b|\bIAD\b'
 Anchor_HOME: &Anchor_HOME '(?i)家宽|🏠|家庭宽带|宽带|住宅|民宅|\bResidential\b|\bHome\b|\bISP\b|Broadband'
 Anchor_EU: &Anchor_EU '(?i)欧洲|歐洲|🇪🇺|\bEurope\b|\bEU\b|奥地利|奥地利共和国|比利时|保加利亚|克罗地亚|塞浦路斯|捷克|丹麦|爱沙尼亚|芬兰|法国|德国|希腊|匈牙利|爱尔兰|意大利|拉脱维亚|立陶宛|卢森堡|荷兰|波兰|葡萄牙|罗马尼亚|斯洛伐克|斯洛文尼亚|西班牙|瑞典|英国|London|United\s?Kingdom|England|Germany|France|Netherlands|Amsterdam|Frankfurt|Paris|\bLON\b|\bUK\b|\bGB\b|\bGBR\b|🇧🇪|🇨🇿|🇩🇰|🇫🇮|🇫🇷|🇩🇪|🇮🇪|🇮🇹|🇱🇹|🇱🇺|🇳🇱|🇵🇱|🇸🇪|🇬🇧|\bCDG\b|\bFRA\b|\bAMS\b|\bMAD\b|\bBCN\b|\bFCO\b|\bMUC\b|\bBRU\b|\bLHR\b|\bLGW\b'
 # 用于「其他节点」的 exclude-filter（排除上述 6 地区，无需负向前瞻）
-Anchor_ALL_REGIONS: &Anchor_ALL_REGIONS '(?i)香港|🇭🇰|\bHK\b|Hong(?:\s?Kong)?|\bHKG\b|\bHKT\b|\bHKBN\b|日本|🇯🇵|\bJP\b|Japan|Tokyo|Osaka|Fukuoka|\bTYO\b|\bOSA\b|\bNRT\b|\bHND\b|\bKIX\b|\bCTS\b|\bFUK\b|美国|美國|🇺🇸|🇺🇲|\bUS\b|\bUSA\b|\bNA\b|United\s?States|America|\bSJC\b|\bJFK\b|\bLAX\b|\bORD\b|\bATL\b|\bDFW\b|\bSFO\b|\bMIA\b|\bSEA\b|\bIAD\b|新加坡|🇸🇬|\bSG\b|Singapore|\bSGP\b|\bSIN\b|\bXSP\b|台湾|台灣|🇹🇼|\bTW\b|\bTPE\b|\bTSA\b|\bKHH\b|Taiwan|Taipei|Kaohsiung|欧洲|歐洲|🇪🇺|\bEurope\b|\bEU\b|奥地利|奥地利共和国|比利时|保加利亚|克罗地亚|塞浦路斯|捷克|丹麦|爱沙尼亚|芬兰|法国|德国|希腊|匈牙利|爱尔兰|意大利|拉脱维亚|立陶宛|卢森堡|荷兰|波兰|葡萄牙|罗马尼亚|斯洛伐克|斯洛文尼亚|西班牙|瑞典|英国|London|United\s?Kingdom|England|Germany|France|Netherlands|Amsterdam|Frankfurt|Paris|\bLON\b|\bUK\b|\bGB\b|\bGBR\b|🇧🇪|🇨🇿|🇩🇰|🇫🇮|🇫🇷|🇩🇪|🇮🇪|🇮🇹|🇱🇹|🇱🇺|🇳🇱|🇵🇱|🇸🇪|🇬🇧|\bCDG\b|\bFRA\b|\bAMS\b|\bMAD\b|\bBCN\b|\bFCO\b|\bMUC\b|\bBRU\b|\bLHR\b|\bLGW\b'
+Anchor_ALL_REGIONS: &Anchor_ALL_REGIONS '(?i)香港|港区|港服|🇭🇰|(?:^|[^a-z0-9])HK(?:$|[^a-z])|Hong[ _-]?Kong|\bHKG\b|\bHKT\b|\bHKBN\b|日本|东京|大阪|日区|日服|🇯🇵|(?:^|[^a-z0-9])JP(?:$|[^a-z])|Japan|Tokyo|Osaka|Fukuoka|\bTYO\b|\bOSA\b|\bNRT\b|\bHND\b|\bKIX\b|\bCTS\b|\bFUK\b|美国|美区|美服|洛杉矶|洛杉磯|硅谷|西雅图|美國|🇺🇸|🇺🇲|(?:^|[^a-z0-9])US(?:$|[^a-z])|\bUSA\b|United[ _-]?States|\bSJC\b|\bJFK\b|\bLAX\b|\bORD\b|\bATL\b|\bDFW\b|\bSFO\b|\bMIA\b|\bSEA\b|\bIAD\b|新加坡|狮城|獅城|🇸🇬|(?:^|[^a-z0-9])SG(?:$|[^a-z])|Singapore|\bSGP\b|\bSIN\b|\bXSP\b|台湾|台区|台灣|🇹🇼|(?:^|[^a-z0-9])TW(?:$|[^a-z])|\bTPE\b|\bTSA\b|\bKHH\b|Taiwan|Taipei|Kaohsiung|欧洲|歐洲|🇪🇺|\bEurope\b|\bEU\b|奥地利|奥地利共和国|比利时|保加利亚|克罗地亚|塞浦路斯|捷克|丹麦|爱沙尼亚|芬兰|法国|德国|希腊|匈牙利|爱尔兰|意大利|拉脱维亚|立陶宛|卢森堡|荷兰|波兰|葡萄牙|罗马尼亚|斯洛伐克|斯洛文尼亚|西班牙|瑞典|英国|London|United\s?Kingdom|England|Germany|France|Netherlands|Amsterdam|Frankfurt|Paris|\bLON\b|\bUK\b|\bGB\b|\bGBR\b|🇧🇪|🇨🇿|🇩🇰|🇫🇮|🇫🇷|🇩🇪|🇮🇪|🇮🇹|🇱🇹|🇱🇺|🇳🇱|🇵🇱|🇸🇪|🇬🇧|\bCDG\b|\bFRA\b|\bAMS\b|\bMAD\b|\bBCN\b|\bFCO\b|\bMUC\b|\bBRU\b|\bLHR\b|\bLGW\b'
 
 # ── 节点订阅（可自由修改机场名、复制增删多订阅；省略 path 由内核自动隔离缓存，防止复制时互相覆盖）──
 proxy-providers:
@@ -119,7 +113,7 @@ proxy-providers:
 
 # ── 核心配置 ──
 find-process-mode: strict
-allow-lan: true          # 旁路由需开启；单机使用可按需改为 false
+allow-lan: false  # 客户端默认仅本机使用
 bind-address: '*'
 tcp-concurrent: false  # 多 IP 目标按顺序尝试，减少拥塞时的并发拨号与超时告警
 unified-delay: true
@@ -249,40 +243,32 @@ dns:
     - "time.apple.com"
     - "time-ios.apple.com"
     - "time.google.com"
-  default-nameserver:
-    - 223.5.5.5
-    - 119.29.29.29
-  # 并用 DoT (853) 与 DoH (443)，避免双公共上游全部依赖 TCP 443
-  proxy-server-nameserver:
-    - 'tls://dns.alidns.com:853#DIRECT'
-    - 'https://doh.pub/dns-query#DIRECT'
+  # 节点解析使用独立上游，避免建立代理时依赖代理自身。
+  default-nameserver: ['https://223.5.5.5/dns-query', 'tls://223.6.6.6:853']
+  proxy-server-nameserver: ['tls://dns.alidns.com:853', 'https://doh.pub/dns-query']
   # 如需为私有机场按节点域名配置私有 DoH，请仅在本机取消注释并填写：
   # proxy-server-nameserver-policy:
   #   '+.你的节点域名':
   #     - 'https://你的私有DoH/dns-query/你的token#DIRECT'
-  direct-nameserver:
-    - 223.5.5.5
-    - 119.29.29.29
+  direct-nameserver: ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
   direct-nameserver-follow-policy: true
   nameserver-policy:
-    "+.ts.net": [223.5.5.5, 119.29.29.29]
-    "rule-set:add_direct_domain": [223.5.5.5, 119.29.29.29]
-    "rule-set:cn_domain": [223.5.5.5, 119.29.29.29]
-    "rule-set:private_domain": [223.5.5.5, 119.29.29.29]
-    "rule-set:steam_cn": [223.5.5.5, 119.29.29.29]
-    "+.steamcontent.com": [223.5.5.5, 119.29.29.29]
-    "epicgames-download1.akamaized.net": [223.5.5.5, 119.29.29.29]
-    "+.epicgames-download1-1251447533.file.myqcloud.com": [223.5.5.5, 119.29.29.29]
-    "fastly-download.epicgames.com": [223.5.5.5, 119.29.29.29]
-    "download.epicgames.com": [223.5.5.5, 119.29.29.29]
-    "download2.epicgames.com": [223.5.5.5, 119.29.29.29]
-    "download3.epicgames.com": [223.5.5.5, 119.29.29.29]
-    "download4.epicgames.com": [223.5.5.5, 119.29.29.29]
-    "+.epicgamescdn.com": [223.5.5.5, 119.29.29.29]
-  # 未命中专用策略时并用 DoT 和 DoH 并显式直连，避免回环与 443 单点拥塞
-  nameserver:
-    - 'tls://dns.alidns.com:853#DIRECT'
-    - 'https://doh.pub/dns-query#DIRECT'
+    "+.ts.net": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    "rule-set:add_direct_domain": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    "rule-set:cn_domain": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    "rule-set:private_domain": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    "rule-set:steam_cn": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    "+.steamcontent.com": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    "epicgames-download1.akamaized.net": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    "+.epicgames-download1-1251447533.file.myqcloud.com": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    "fastly-download.epicgames.com": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    "download.epicgames.com": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    "download2.epicgames.com": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    "download3.epicgames.com": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    "download4.epicgames.com": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+    "+.epicgamescdn.com": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+  # 默认查询经跨区组，直连域名使用上面的加密解析策略。
+  nameserver: ['https://cloudflare-dns.com/dns-query#跨区故障转移', 'https://dns.google/dns-query#跨区故障转移']
 
 # 直连协议选项
 proxies:
@@ -297,10 +283,36 @@ proxy-groups:
   # 默认出口和节点选择
   - name: 默认代理
     <<: *Anchor_Select
+    default-selected: 跨区故障转移
     proxies:
-      ['香港自动', '日本自动', '美国自动', '新加坡自动', '台湾自动', '欧洲自动', '低倍率节点', '高倍率节点', '家宽节点', '手动选择',
+      ['跨区故障转移', '香港自动', '日本自动', '美国自动', '新加坡自动', '台湾自动', '欧洲自动', '低倍率节点', '高倍率节点', '家宽节点', '手动选择',
        '自动选择', '负载均衡', '其他节点']
     icon: 'https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg'
+  # 仅探测候选组当前出口，全部地区均不可用时尝试全区自动组。
+  - name: 跨区故障转移
+    type: fallback
+    proxies: ['香港自动', '日本自动', '新加坡自动', '台湾自动', '自动选择']
+    url: 'https://www.gstatic.com/generate_204'
+    expected-status: 204
+    interval: 180
+    timeout: 5000
+    max-failed-times: 3
+    lazy: true
+    empty-fallback: REJECT
+  - name: 美国稳定
+    type: fallback
+    include-all-providers: true
+    filter: *Anchor_US
+    exclude-filter: *Anchor_RATE_ABOVE_2X
+    interval: 900
+    timeout: 5000
+    max-failed-times: 5
+    empty-fallback: 'REJECT'
+    url: 'https://www.gstatic.com/generate_204'
+    expected-status: 204
+    lazy: true
+    exclude-type: 'direct|reject'
+    hidden: false
   - name: 手动选择
     <<: *Anchor_Select
     include-all-providers: true
@@ -312,7 +324,7 @@ proxy-groups:
   - name: 负载均衡
     type: 'load-balance'
     include-all-providers: true
-    interval: 600
+    interval: 900
     timeout: 5000
     max-failed-times: 5
     empty-fallback: 'REJECT'
@@ -340,8 +352,8 @@ proxy-groups:
     icon: 'https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Google.svg'
   - name: AI
     <<: *Anchor_Select
-    proxies: *Choices_Proxy
-    default-selected: '美国自动'
+    proxies: ['美国稳定', '美国自动', '默认代理', '手动选择', '自动选择', '负载均衡', '香港自动', '日本自动', '新加坡自动', '台湾自动', '欧洲自动', '低倍率节点', '高倍率节点', '家宽节点', '其他节点']
+    default-selected: '美国稳定'
     icon: 'https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/OpenAI.svg'
   - name: GitHub
     <<: *Anchor_Select
@@ -522,15 +534,25 @@ rules:
   - IP-CIDR6,fd7a:115c:a1e0::/48,DIRECT,no-resolve
   - AND,((NETWORK,UDP),(SRC-PORT,41641)),DIRECT
   - AND,((NETWORK,UDP),(DST-PORT,41641)),DIRECT
-  # WebRTC 防泄漏：STUN/TURN 全部走代理（否则国内 STUN 直连会暴露真实宽带 IP）
-  # 必须排在国内直连规则之前，否则 stun.qq.com 等会被 cn_domain → DIRECT 抢先命中
-  - OR,((DOMAIN-KEYWORD,stun),(DOMAIN-KEYWORD,turn)),默认代理
+  # 只匹配 STUN/TURN 标签、编号和地区前后缀，避免误判 return 等普通域名。
+  - 'DOMAIN-REGEX,(?i)(^|[.-])(?:stun|turn)s?[0-9]*([.-]|$),默认代理'
   - OR,((DST-PORT,3478),(DST-PORT,3479),(DST-PORT,5349),(DST-PORT,19302-19309)),默认代理
   # 仅屏蔽境外 UDP 443（IP 规则附加 no-resolve 避免 Fake-IP 下提前触发 DNS 解析）
   - AND,((NETWORK,UDP),(DST-PORT,443),(NOT,((OR,((RULE-SET,cn_domain),(RULE-SET,private_domain),(RULE-SET,private_ip,no-resolve),(RULE-SET,cn_ip,no-resolve)))))),REJECT
   # Chrome 配置服务和 Gemini 共用 AI 出口，优先于广告过滤
   - DOMAIN,clientservices.googleapis.com,AI
-  - DOMAIN,gemini.google.com,AI
+  - DOMAIN-SUFFIX,gemini.google.com,AI
+  - DOMAIN-SUFFIX,gemini.google,AI
+  - DOMAIN-SUFFIX,gemini.gstatic.com,AI
+  - DOMAIN-SUFFIX,aistudio.google.com,AI
+  - DOMAIN,geminiweb-pa.googleapis.com,AI
+  - DOMAIN,geminiweb-pa.clients6.google.com,AI
+  - DOMAIN,generativelanguage.googleapis.com,AI
+  - DOMAIN,alkalimakersuite-pa.googleapis.com,AI
+  - DOMAIN,cloudcode-pa.googleapis.com,AI
+  - DOMAIN-SUFFIX,capy.ai,AI
+  # 可选本地广告规则，与下方同名规则源一起取消注释。使用 AdBlock 策略组。
+  # - RULE-SET,my_custom_ad,AdBlock
   - RULE-SET,ads_domain,AdBlock
   # 私网直连
   - OR,((RULE-SET,private_domain),(RULE-SET,private_ip,no-resolve)),DIRECT
@@ -598,6 +620,7 @@ rules:
 
 # 规则来源（统一使用 fastly.jsdelivr.net / GitHub Raw，规避 cdn.jsdelivr.net SSL 异常）
 rule-providers:
+  # my_custom_ad: {type: file, behavior: classical, format: yaml, path: ./my-ad.yaml}
   # 补充直连和应用 IP 规则集
   synology: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/synology.mrs"}
   nvidia_cn: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/nvidia@cn.mrs"}
