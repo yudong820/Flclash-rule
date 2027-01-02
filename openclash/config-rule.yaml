@@ -18,7 +18,8 @@ provider-common: &provider_common
   health-check:
     enable: true
     url: "https://www.gstatic.com/generate_204"
-    interval: 300
+    interval: 600
+    timeout: 5000
     lazy: true
     expected-status: 204
 
@@ -44,7 +45,7 @@ allow-lan: true
 bind-address: "*"
 ipv6: false
 unified-delay: true
-tcp-concurrent: true
+tcp-concurrent: false  # 多 IP 目标按顺序尝试，减少拥塞时的并发拨号与超时告警
 log-level: warning
 find-process-mode: strict
 keep-alive-idle: 600
@@ -53,10 +54,10 @@ profile:
   store-selected: true
   store-fake-ip: true
 
-# -------- NTP 校时（OpenWrt 路由器启用系统校时）--------
+# -------- NTP 校时（write-to-system 设为 false，避免与 OpenWrt sysntpd 或权限策略冲突）--------
 ntp:
   enable: true
-  write-to-system: true
+  write-to-system: false
   server: time.apple.com
   port: 123
   interval: 30
@@ -121,15 +122,16 @@ dns:
   default-nameserver:
     - https://223.5.5.5/dns-query
     - https://1.12.12.12/dns-query
+  # 节点域名由内核独立直连解析；省略组名避免 OpenClash 自动补写上游，并用 DoT + DoH 双冗余
   proxy-server-nameserver:
-    - https://dns.alidns.com/dns-query
+    - tls://dns.alidns.com:853
     - https://doh.pub/dns-query
   # 若有私有机场 DoH，可取消注释并按节点域名配置（切勿上传含私有 token 的配置到公开仓库）：
   # proxy-server-nameserver-policy:
   #   '+.你的节点域名':
   #     - 'https://你的私有DoH/dns-query/你的token#DIRECT'
   direct-nameserver:
-    - https://dns.alidns.com/dns-query
+    - tls://dns.alidns.com:853
     - https://doh.pub/dns-query
   nameserver:
     - https://8.8.8.8/dns-query
@@ -181,9 +183,9 @@ group-anchor: &group_anchor
     include-all-providers: true
     url: "https://www.gstatic.com/generate_204"
     expected-status: 204
-    interval: 300
+    interval: 600
     timeout: 5000
-    max-failed-times: 3
+    max-failed-times: 5
     empty-fallback: REJECT
     lazy: true
     exclude-type: "direct|reject"
@@ -192,9 +194,9 @@ group-anchor: &group_anchor
     include-all-providers: true
     url: "https://www.gstatic.com/generate_204"
     expected-status: 204
-    interval: 300
+    interval: 600
     timeout: 5000
-    max-failed-times: 2
+    max-failed-times: 5
     empty-fallback: REJECT
     tolerance: 20
     lazy: true
@@ -254,6 +256,9 @@ rules:
   - RULE-SET,private_ip,直连,no-resolve
   - RULE-SET,private_domain,直连
 
+  # Steam 东京 CM 连接服务器易直连超时，走默认代理（不影响下方下载 CDN 直连）
+  - DOMAIN,cmp1-tyo3.steamserver.net,🚀 默认代理
+  - DOMAIN,cmp2-tyo3.steamserver.net,🚀 默认代理
   # Steam & Epic 下载 CDN 强制直连；仅 Steam 市场/商店/社区与 Epic 市场/商店走代理；其余 Steam/Epic 流量直连
   - OR,((RULE-SET,steam_cn),(DOMAIN-SUFFIX,steamcontent.com),(DOMAIN-SUFFIX,steamchina.com),(DOMAIN-SUFFIX,wmsjsteam.com),(DOMAIN,steampipe.akamaized.net),(DOMAIN,client-download.steampowered.com),(DOMAIN,cs.steampowered.com),(DOMAIN-KEYWORD,epicgames-download),(DOMAIN,download.epicgames.com),(DOMAIN,download2.epicgames.com),(DOMAIN,download3.epicgames.com),(DOMAIN,download4.epicgames.com),(DOMAIN,fastly-download.epicgames.com),(DOMAIN-SUFFIX,epicgamescdn.com),(DOMAIN,egdownload.fastly-edge.com)),直连
   - OR,((DOMAIN,store.steampowered.com),(DOMAIN-SUFFIX,steamcommunity.com),(DOMAIN,checkout.steampowered.com),(DOMAIN,login.steampowered.com),(DOMAIN,help.steampowered.com),(DOMAIN,api.steampowered.com),(DOMAIN-SUFFIX,steamstatic.com)),🚀 默认代理

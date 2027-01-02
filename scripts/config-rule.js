@@ -661,6 +661,7 @@ function prepareHomeChain(config, cleanProxies, reservedNames) {
         enable: true,
         url: TEST_URL,
         interval: 600,
+        timeout: 5000,
         lazy: true,
         'expected-status': '204',
       },
@@ -724,7 +725,7 @@ function main(config) {
 
   // 3. 安全通用选项（不覆盖客户端托管的端口、allow-lan、external-controller 与 TUN 栈）
   config['unified-delay'] = true;
-  config['tcp-concurrent'] = true;
+  config['tcp-concurrent'] = false;
   config.profile = Object.assign({}, config.profile, {
     'store-selected': true,
     'store-fake-ip': true,
@@ -761,7 +762,7 @@ function main(config) {
 
   if (ruleOptionsEnable.覆盖DNS配置) {
     const baseProxyServerNs = [
-      'https://dns.alidns.com/dns-query',
+      'tls://dns.alidns.com:853',
       'https://doh.pub/dns-query',
     ];
     const proxyServerNs =
@@ -783,7 +784,7 @@ function main(config) {
       ],
       'proxy-server-nameserver': proxyServerNs,
       'direct-nameserver': [
-        'https://dns.alidns.com/dns-query',
+        'tls://dns.alidns.com:853',
         'https://doh.pub/dns-query',
       ],
       nameserver: [
@@ -843,7 +844,10 @@ function main(config) {
       name: '♻️ 自动选择',
       type: autoGroupType,
       url: TEST_URL,
-      interval: 300,
+      'expected-status': '204',
+      interval: 600,
+      timeout: 5000,
+      'max-failed-times': 5,
       tolerance: 20,
       lazy: true,
       icon: `${ICON_BASE}Auto.svg`,
@@ -896,7 +900,10 @@ function main(config) {
               name: region.fallbackName,
               type: 'fallback',
               url: TEST_URL,
-              interval: 300,
+              'expected-status': '204',
+              interval: 600,
+              timeout: 5000,
+              'max-failed-times': 5,
               lazy: true,
               icon: region.icon,
             },
@@ -921,7 +928,10 @@ function main(config) {
                 name: region.autoName,
                 type: autoGroupType,
                 url: TEST_URL,
-                interval: 300,
+                'expected-status': '204',
+                interval: 600,
+                timeout: 5000,
+                'max-failed-times': 5,
                 tolerance: 20,
                 lazy: true,
                 icon: region.icon,
@@ -1133,6 +1143,8 @@ function main(config) {
   rules.push(
     'RULE-SET,private_ip,直连,no-resolve',
     'RULE-SET,private_domain,直连',
+    'DOMAIN,cmp1-tyo3.steamserver.net,🚀 默认代理',
+    'DOMAIN,cmp2-tyo3.steamserver.net,🚀 默认代理',
     'OR,((RULE-SET,steam_cn),(DOMAIN-SUFFIX,steamcontent.com),(DOMAIN-SUFFIX,steamchina.com),(DOMAIN-SUFFIX,wmsjsteam.com),(DOMAIN,steampipe.akamaized.net),(DOMAIN,client-download.steampowered.com),(DOMAIN,cs.steampowered.com),(DOMAIN-KEYWORD,epicgames-download),(DOMAIN,download.epicgames.com),(DOMAIN,download2.epicgames.com),(DOMAIN,download3.epicgames.com),(DOMAIN,download4.epicgames.com),(DOMAIN,fastly-download.epicgames.com),(DOMAIN-SUFFIX,epicgamescdn.com),(DOMAIN,egdownload.fastly-edge.com)),直连',
     'OR,((DOMAIN,store.steampowered.com),(DOMAIN-SUFFIX,steamcommunity.com),(DOMAIN,checkout.steampowered.com),(DOMAIN,login.steampowered.com),(DOMAIN,help.steampowered.com),(DOMAIN,api.steampowered.com),(DOMAIN-SUFFIX,steamstatic.com)),🚀 默认代理',
     'OR,((DOMAIN,store.epicgames.com),(DOMAIN,www.epicgames.com),(DOMAIN,launcher-public-service-prod06.ol.epicgames.com),(DOMAIN,catalog-public-service-prod06.ol.epicgames.com),(DOMAIN,account-public-service-prod03.ol.epicgames.com),(DOMAIN,entitlement-public-service-prod08.ol.epicgames.com),(DOMAIN,ecommerceintegration-public-service-ecomprod02.ol.epicgames.com),(DOMAIN,payment-website-pci.ol.epicgames.com),(DOMAIN-SUFFIX,store-site-backend-static.ak.epicgames.com),(DOMAIN-SUFFIX,store-site-backend-static-ipv4.ak.epicgames.com),(DOMAIN-SUFFIX,cdn1.epicgames.com),(DOMAIN-SUFFIX,cdn2.epicgames.com)),🚀 默认代理',

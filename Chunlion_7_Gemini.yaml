@@ -20,7 +20,8 @@ Anchor_PR: &Anchor_PR
   health-check:
     enable: true
     url: 'https://www.gstatic.com/generate_204'
-    interval: 300
+    interval: 600
+    timeout: 5000
     lazy: true
     expected-status: 204
   exclude-filter: '(?i)群|返利|邀请|客服|工单|官网|网站|网址|邮箱|订阅|套餐|流量|到期|过期|剩余|重置|通知|更新|作者|频道|获取|下次|版本|官址|已用|联系|贩卖|倒卖|地址|说明|教程|关注|加入|http|expire|traffic|reset|subscription|remaining|used|total|email|panel|channel|author'
@@ -43,11 +44,11 @@ Anchor_UT: &Anchor_UT
   empty-fallback: REJECT
   expected-status: 204
   url: 'https://www.gstatic.com/generate_204'
-  interval: 300
+  interval: 600
   lazy: true
   tolerance: 50
   timeout: 5000
-  max-failed-times: 3
+  max-failed-times: 5
   hidden: false
   exclude-type: 'direct|reject'
   exclude-filter: *Anchor_RATE_ABOVE_2X
@@ -56,8 +57,8 @@ Anchor_UT: &Anchor_UT
 Anchor_Select: &Anchor_Select
   type: 'select'
   interval: 600
-  timeout: 3000
-  max-failed-times: 3
+  timeout: 5000
+  max-failed-times: 5
   empty-fallback: 'REJECT'
   url: 'https://www.gstatic.com/generate_204'
   expected-status: 204
@@ -67,9 +68,9 @@ Anchor_Auto: &Anchor_Auto
   type: 'url-test'
   include-all-providers: true
   exclude-filter: *Anchor_RATE_ABOVE_2X
-  interval: 300
-  timeout: 3000
-  max-failed-times: 3
+  interval: 600
+  timeout: 5000
+  max-failed-times: 5
   empty-fallback: 'REJECT'
   url: 'https://www.gstatic.com/generate_204'
   expected-status: 204
@@ -120,7 +121,7 @@ proxy-providers:
 find-process-mode: strict
 allow-lan: true          # 旁路由需开启；单机使用可按需改为 false
 bind-address: '*'
-tcp-concurrent: true
+tcp-concurrent: false  # 多 IP 目标按顺序尝试，减少拥塞时的并发拨号与超时告警
 unified-delay: true
 keep-alive-idle: 600
 keep-alive-interval: 60
@@ -251,8 +252,9 @@ dns:
   default-nameserver:
     - 223.5.5.5
     - 119.29.29.29
+  # 并用 DoT (853) 与 DoH (443)，避免双公共上游全部依赖 TCP 443
   proxy-server-nameserver:
-    - 'https://dns.alidns.com/dns-query#DIRECT'
+    - 'tls://dns.alidns.com:853#DIRECT'
     - 'https://doh.pub/dns-query#DIRECT'
   # 如需为私有机场按节点域名配置私有 DoH，请仅在本机取消注释并填写：
   # proxy-server-nameserver-policy:
@@ -277,9 +279,10 @@ dns:
     "download3.epicgames.com": [223.5.5.5, 119.29.29.29]
     "download4.epicgames.com": [223.5.5.5, 119.29.29.29]
     "+.epicgamescdn.com": [223.5.5.5, 119.29.29.29]
+  # 未命中专用策略时并用 DoT 和 DoH 并显式直连，避免回环与 443 单点拥塞
   nameserver:
-    - https://dns.alidns.com/dns-query
-    - https://doh.pub/dns-query
+    - 'tls://dns.alidns.com:853#DIRECT'
+    - 'https://doh.pub/dns-query#DIRECT'
 
 # 直连协议选项
 proxies:
@@ -310,8 +313,8 @@ proxy-groups:
     type: 'load-balance'
     include-all-providers: true
     interval: 600
-    timeout: 3000
-    max-failed-times: 3
+    timeout: 5000
+    max-failed-times: 5
     empty-fallback: 'REJECT'
     url: 'https://www.gstatic.com/generate_204'
     expected-status: 204
@@ -543,6 +546,9 @@ rules:
   - OR,((RULE-SET,instagram_domain),(RULE-SET,twitch_domain),(RULE-SET,twitch_ip,no-resolve)),Streaming
   - RULE-SET,googlefcm,FCM
   - RULE-SET,google_domain,Google
+  # Steam 东京 CM 连接服务器易直连超时，交由 Steam 组走代理（不影响下方下载 CDN 直连）
+  - DOMAIN,cmp1-tyo3.steamserver.net,Steam
+  - DOMAIN,cmp2-tyo3.steamserver.net,Steam
   # Steam & Epic 下载 CDN 强制直连；仅 Steam 市场/商店/社区与 Epic 市场/商店走代理；其余 Steam/Epic 流量全走直连
   - OR,((RULE-SET,steam_cn),(DOMAIN-SUFFIX,steamcontent.com),(DOMAIN-SUFFIX,steamchina.com),(DOMAIN-SUFFIX,wmsjsteam.com),(DOMAIN,steampipe.akamaized.net),(DOMAIN,client-download.steampowered.com),(DOMAIN,cs.steampowered.com),(DOMAIN-KEYWORD,epicgames-download),(DOMAIN,download.epicgames.com),(DOMAIN,download2.epicgames.com),(DOMAIN,download3.epicgames.com),(DOMAIN,download4.epicgames.com),(DOMAIN,fastly-download.epicgames.com),(DOMAIN-SUFFIX,epicgamescdn.com),(DOMAIN,egdownload.fastly-edge.com)),DIRECT
   - OR,((DOMAIN,store.steampowered.com),(DOMAIN-SUFFIX,steamcommunity.com),(DOMAIN,checkout.steampowered.com),(DOMAIN,login.steampowered.com),(DOMAIN,help.steampowered.com),(DOMAIN,api.steampowered.com),(DOMAIN-SUFFIX,steamstatic.com)),Steam

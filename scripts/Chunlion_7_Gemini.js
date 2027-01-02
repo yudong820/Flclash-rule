@@ -736,6 +736,7 @@ function prepareHomeChain(config, cleanProxies, reservedNames) {
         enable: true,
         url: TEST_URL,
         interval: 600,
+        timeout: 5000,
         lazy: true,
         'expected-status': '204',
       },
@@ -806,7 +807,7 @@ function main(config) {
   config.proxies = cleanProxies.concat(homeChain.extraChainProxies, DIRECT_PROXIES);
 
   // 3. 安全通用选项（不覆盖客户端托管的端口、allow-lan、external-controller 与 TUN 栈）
-  config['tcp-concurrent'] = true;
+  config['tcp-concurrent'] = false;
   config['unified-delay'] = true;
   config.profile = Object.assign({}, config.profile, {
     'store-selected': true,
@@ -943,7 +944,7 @@ function main(config) {
     }
 
     const baseProxyServerNs = [
-      'https://dns.alidns.com/dns-query#DIRECT',
+      'tls://dns.alidns.com:853#DIRECT',
       'https://doh.pub/dns-query#DIRECT',
     ];
     const proxyServerNs =
@@ -969,8 +970,8 @@ function main(config) {
       'direct-nameserver-follow-policy': true,
       'nameserver-policy': nameserverPolicy,
       nameserver: [
-        'https://dns.alidns.com/dns-query',
-        'https://doh.pub/dns-query',
+        'tls://dns.alidns.com:853#DIRECT',
+        'https://doh.pub/dns-query#DIRECT',
       ],
     };
     if (Object.keys(proxyServerPolicy).length > 0) {
@@ -984,8 +985,8 @@ function main(config) {
   const selectCommon = {
     type: 'select',
     interval: 600,
-    timeout: 3000,
-    'max-failed-times': 3,
+    timeout: 5000,
+    'max-failed-times': 5,
     'empty-fallback': 'REJECT',
     url: TEST_URL,
     'expected-status': '204',
@@ -993,9 +994,9 @@ function main(config) {
   };
   const autoCommon = {
     type: autoGroupType,
-    interval: 300,
+    interval: 600,
     timeout: 5000,
-    'max-failed-times': 3,
+    'max-failed-times': 5,
     'empty-fallback': 'REJECT',
     url: TEST_URL,
     'expected-status': '204',
@@ -1221,8 +1222,8 @@ function main(config) {
           name: '负载均衡',
           type: 'load-balance',
           interval: 600,
-          timeout: 3000,
-          'max-failed-times': 3,
+          timeout: 5000,
+          'max-failed-times': 5,
           'empty-fallback': 'REJECT',
           url: TEST_URL,
           'expected-status': '204',
@@ -1632,6 +1633,8 @@ function main(config) {
       ? 'OR,((RULE-SET,games_cn_domain),(RULE-SET,steam),(DOMAIN-SUFFIX,steampowered.com),(DOMAIN-SUFFIX,steamserver.net),(DOMAIN-SUFFIX,steamgames.com),(DOMAIN-SUFFIX,epicgames.com)),DIRECT'
       : 'OR,((RULE-SET,games_cn_domain),(DOMAIN-SUFFIX,steampowered.com),(DOMAIN-SUFFIX,steamserver.net),(DOMAIN-SUFFIX,steamgames.com),(DOMAIN-SUFFIX,epicgames.com)),DIRECT';
     rules.push(
+      `DOMAIN,cmp1-tyo3.steamserver.net,${steamMarketTarget}`,
+      `DOMAIN,cmp2-tyo3.steamserver.net,${steamMarketTarget}`,
       'OR,((RULE-SET,steam_cn),(DOMAIN-SUFFIX,steamcontent.com),(DOMAIN-SUFFIX,steamchina.com),(DOMAIN-SUFFIX,wmsjsteam.com),(DOMAIN,steampipe.akamaized.net),(DOMAIN,client-download.steampowered.com),(DOMAIN,cs.steampowered.com),(DOMAIN-KEYWORD,epicgames-download),(DOMAIN,download.epicgames.com),(DOMAIN,download2.epicgames.com),(DOMAIN,download3.epicgames.com),(DOMAIN,download4.epicgames.com),(DOMAIN,fastly-download.epicgames.com),(DOMAIN-SUFFIX,epicgamescdn.com),(DOMAIN,egdownload.fastly-edge.com)),DIRECT',
       `OR,((DOMAIN,store.steampowered.com),(DOMAIN-SUFFIX,steamcommunity.com),(DOMAIN,checkout.steampowered.com),(DOMAIN,login.steampowered.com),(DOMAIN,help.steampowered.com),(DOMAIN,api.steampowered.com),(DOMAIN-SUFFIX,steamstatic.com)),${steamMarketTarget}`,
       'OR,((DOMAIN,store.epicgames.com),(DOMAIN,www.epicgames.com),(DOMAIN,launcher-public-service-prod06.ol.epicgames.com),(DOMAIN,catalog-public-service-prod06.ol.epicgames.com),(DOMAIN,account-public-service-prod03.ol.epicgames.com),(DOMAIN,entitlement-public-service-prod08.ol.epicgames.com),(DOMAIN,ecommerceintegration-public-service-ecomprod02.ol.epicgames.com),(DOMAIN,payment-website-pci.ol.epicgames.com),(DOMAIN-SUFFIX,store-site-backend-static.ak.epicgames.com),(DOMAIN-SUFFIX,store-site-backend-static-ipv4.ak.epicgames.com),(DOMAIN-SUFFIX,cdn1.epicgames.com),(DOMAIN-SUFFIX,cdn2.epicgames.com)),Games',
@@ -1678,6 +1681,8 @@ function main(config) {
     }
   } else {
     rules.push(
+      'DOMAIN,cmp1-tyo3.steamserver.net,默认代理',
+      'DOMAIN,cmp2-tyo3.steamserver.net,默认代理',
       'OR,((RULE-SET,steam_cn),(DOMAIN-SUFFIX,steamcontent.com),(DOMAIN-SUFFIX,steamchina.com),(DOMAIN-SUFFIX,wmsjsteam.com),(DOMAIN,steampipe.akamaized.net),(DOMAIN,client-download.steampowered.com),(DOMAIN,cs.steampowered.com),(DOMAIN-KEYWORD,epicgames-download),(DOMAIN,download.epicgames.com),(DOMAIN,download2.epicgames.com),(DOMAIN,download3.epicgames.com),(DOMAIN,download4.epicgames.com),(DOMAIN,fastly-download.epicgames.com),(DOMAIN-SUFFIX,epicgamescdn.com),(DOMAIN,egdownload.fastly-edge.com)),DIRECT',
       'OR,((DOMAIN,store.steampowered.com),(DOMAIN-SUFFIX,steamcommunity.com),(DOMAIN,checkout.steampowered.com),(DOMAIN,login.steampowered.com),(DOMAIN,help.steampowered.com),(DOMAIN,api.steampowered.com),(DOMAIN-SUFFIX,steamstatic.com)),默认代理',
       'OR,((DOMAIN,store.epicgames.com),(DOMAIN,www.epicgames.com),(DOMAIN,launcher-public-service-prod06.ol.epicgames.com),(DOMAIN,catalog-public-service-prod06.ol.epicgames.com),(DOMAIN,account-public-service-prod03.ol.epicgames.com),(DOMAIN,entitlement-public-service-prod08.ol.epicgames.com),(DOMAIN,ecommerceintegration-public-service-ecomprod02.ol.epicgames.com),(DOMAIN,payment-website-pci.ol.epicgames.com),(DOMAIN-SUFFIX,store-site-backend-static.ak.epicgames.com),(DOMAIN-SUFFIX,store-site-backend-static-ipv4.ak.epicgames.com),(DOMAIN-SUFFIX,cdn1.epicgames.com),(DOMAIN-SUFFIX,cdn2.epicgames.com)),默认代理',
