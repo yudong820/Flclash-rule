@@ -4,29 +4,52 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpenClash · 模块参数生成器</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#183247;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
-main{max-width:1020px;padding:38px 22px 64px;margin:auto}header,nav,.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
-h1{font-size:clamp(24px,4vw,34px);margin:5px 0;letter-spacing:-.6px}h2{font-size:19px;margin:0}
-p{margin:6px 0 14px;color:#455d72}small{color:#126757;font-weight:650;letter-spacing:1px}
-nav{justify-content:start;margin:24px 0 12px}button{background:white;border:1px solid #c9d6df;color:#183247;cursor:pointer;padding:9px 16px;font:inherit;font-weight:600;border-radius:9px}button:hover{border-color:#087669}
-button[aria-pressed=true],#copy{background:#05665e;border-color:#05665e;color:white}button:disabled{opacity:.45;cursor:default}
-section{background:white;border:1px solid #dce5ec;padding:clamp(14px,3vw,28px);border-radius:16px;box-shadow:0 4px 18px #17385407}
-textarea{font:14px/1.65 Consolas,monospace;display:block;width:100%;border-radius:8px;border:1px solid #bacdd8;resize:vertical;padding:12px;margin:6px 0 12px;white-space:pre-wrap;overflow-wrap:anywhere;color:#183247;background:#fafcfd}
-textarea:focus-visible,button:focus-visible{outline:3px solid #60cabc}
-label{font-weight:600}output{color:#126757;overflow-wrap:anywhere}output.bad{color:#a23818}#out{background:#eff8f7}
-footer{font-size:14px;margin-top:20px;color:#455d72}code{color:#06584f}
-</style></head><body><main><header><div><small>OPENCLASH　 /　离线工具</small><h1>模块参数生成器</h1></div><button id="clear">清空全部</button></header>
-<p>每行一项，可直接粘贴旧版编号参数。生成后复制到对应模块齿轮里的「参数」栏。页面不发送请求，不写入本地存储。</p>
-<nav><button data-id="sub" aria-pressed="true">机场订阅</button><button data-id="dns" aria-pressed="false">私有 DoH</button><button data-id="emby" aria-pressed="false">Emby 分流</button></nav>
-<section><div class="bar"><h2 id="title"></h2><div><button id="restore">还原为多行</button> <button id="example">填入示例</button></div></div>
+:root{color-scheme:light;--ink:#17354a;--muted:#526b7d;--line:#d6e1e7;--accent:#08695e}
+*{box-sizing:border-box}body{margin:0;background:#f2f6f7;color:var(--ink);font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1120px;padding:32px 24px 44px;margin:auto}
+header,nav,.bar,.cellhead,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+h1{font-size:clamp(24px,4vw,32px);margin:4px 0;letter-spacing:-.6px}h2{font-size:18px;margin:0}
+p{margin:6px 0 14px;color:var(--muted)}small{color:var(--accent);font-weight:650;letter-spacing:1px}
+nav{justify-content:start;margin:20px 0 12px}
+button{background:white;border:1px solid #c5d4dd;color:var(--ink);cursor:pointer;padding:8px 15px;font:inherit;font-weight:600;border-radius:9px}
+button:hover:not(:disabled){border-color:var(--accent);box-shadow:0 1px 4px #12393914}
+button[aria-pressed=true],.valuebtn{background:var(--accent);border-color:var(--accent);color:white}
+button:disabled{opacity:.44;cursor:default}
+section{background:white;border:1px solid var(--line);padding:clamp(15px,3vw,26px);border-radius:15px;box-shadow:0 4px 18px #17385406;margin-bottom:14px}
+textarea,input{width:100%;display:block;font:14px/1.55 Consolas,monospace;border-radius:8px;border:1px solid #bdcfd9;padding:11px;color:var(--ink);background:#fafcfd;min-width:0}
+textarea{resize:vertical;white-space:pre-wrap;overflow-wrap:anywhere}textarea:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid #63c9bb;outline-offset:1px}
+#rows,#hosts{margin-top:7px}#fixed{margin-top:12px}label{font-weight:600}output{display:block;color:var(--accent);overflow-wrap:anywhere;font-size:14px;margin-top:9px}output.bad{color:#ac331c}
+.tools button,.cellhead button{font-size:14px;padding:6px 12px}.tools{gap:7px}
+#qty{color:var(--accent);font-weight:600;background:#e8f6f2;padding:2px 11px;border-radius:20px;font-size:14px}
+.pair{display:grid;grid-template-columns:215px minmax(0,1fr);gap:18px;padding-top:14px;margin-top:14px;border-top:1px solid var(--line)}
+.pair[hidden]{display:none}.cellhead{margin-bottom:7px}.pair input{font-weight:bold;color:var(--accent);background:#eef8f6}
+.pair textarea{background:#f6fafb;min-height:46px}.cellhead button.done{background:#e3f6ee;border-color:#91cbbb;color:#075340}
+#hint{font-size:14px;margin-bottom:0}footer{font-size:14px;margin-top:18px;color:var(--muted)}
+@media(max-width:660px){main{padding:18px 12px 36px}.pair{grid-template-columns:minmax(0,1fr);gap:10px}.tools button,button{padding:7px 9px;font-size:14px}nav{gap:6px}.bar,.tools{gap:6px}.pair textarea{font-size:13px}h2{font-size:17px}}
+</style></head><body><main>
+<header><div><small>OPENCLASH　 /　离线工具</small><h1>模块参数生成器</h1></div><button id="clear">清空全部</button></header>
+<p>每行输入一项，或粘贴之前保存的完整参数。页面仅在本机处理输入，不发送网络请求，不保存数据。</p>
+<nav aria-label="选择模块"><button data-id="sub" aria-pressed="true">机场订阅</button><button data-id="dns" aria-pressed="false">私有 DoH</button><button data-id="emby" aria-pressed="false">Emby 分流</button></nav>
+<section><div class="bar"><h2 id="title"></h2><div class="tools"><button id="restore">还原为多行</button><button id="example">填入示例</button></div></div>
 <p id="help"></p><label for="rows" id="label"></label>
-<textarea id="rows" rows="7" spellcheck="false" autocomplete="off"></textarea>
-<div id="fixed" hidden><label for="hosts">可选 · 解析器固定地址，每行填 主机名=IP</label>
+<textarea id="rows" rows="4" spellcheck="false" autocomplete="off"></textarea>
+<div id="fixed" hidden><label for="hosts">可选 · 解析器固定地址，每行填写 主机名=IP</label>
 <textarea id="hosts" rows="2" placeholder="resolver.example.invalid=192.0.2.10" spellcheck="false" autocomplete="off"></textarea></div>
-<div class="bar"><label for="out">单行参数</label><button id="copy" disabled>复制参数</button></div>
-<textarea id="out" rows="4" readonly spellcheck="false" placeholder="填写上方内容后自动生成"></textarea>
 <output id="state" aria-live="polite"></output></section>
-<footer>主 YAML 和同名主 CONF 的参数留空。只复制生成的单行参数，保留其中的引号、空格与符号。参数中含有个人信息，请勿公开分享。使用后可清空全部内容，剪贴板需另行清理。</footer>
+<section aria-label="生成的环境变量"><div class="bar"><h2>环境变量</h2><span id="qty"></span></div>
+<p id="hint"></p>
+<div class="pair" id="pair0">
+<div><div class="cellhead"><label for="k0">Key</label><button data-target="k0" disabled>复制 Key</button></div>
+<input id="k0" readonly spellcheck="false" autocomplete="off"></div>
+<div><div class="cellhead"><label for="v0">Value</label><button class="valuebtn" data-target="v0" disabled>复制 Value</button></div>
+<textarea id="v0" rows="3" readonly spellcheck="false" autocomplete="off" placeholder="填写上方内容后自动生成"></textarea></div></div>
+<div class="pair" id="pair1" hidden>
+<div><div class="cellhead"><label for="k1">Key</label><button data-target="k1" disabled>复制 Key</button></div>
+<input id="k1" readonly spellcheck="false" autocomplete="off"></div>
+<div><div class="cellhead"><label for="v1">Value</label><button class="valuebtn" data-target="v1" disabled>复制 Value</button></div>
+<textarea id="v1" rows="1" readonly spellcheck="false" autocomplete="off" placeholder="填写上方内容后自动生成"></textarea></div></div>
+<output id="notice" role="status" aria-live="polite"></output></section>
+<footer>主 YAML 和同名主 CONF 的参数留空。请勿分享含令牌的参数或截图。「清空全部」仅清除页面内容，剪贴板需另行清理。</footer>
 </main>
 <script>
 function convert(kind,source,hosts=''){
@@ -135,18 +158,53 @@ const options={
  dns:['Private_DoH.conf','节点域名后缀=完整 DoH 地址','同一后缀可以重复填写，每行一个地址。自动补 +. 和 #DIRECT。没有私有解析需求时停用此模块。','node-a.example.invalid=https://dns1.example.invalid/dns-query/TOKEN_A\nnode-a.example.invalid=https://dns2.example.invalid/dns-query/TOKEN_B\nnode-b.example.invalid=https://dns3.example.invalid/dns-query/TOKEN_C'],
  emby:['Emby_Custom.conf','主域名、专用子域或独享 IP 网段','仅进阶版使用。每行一个域名，不加协议、端口、路径。仅独享 IP 可用 /32 或 /128，避免共享 CDN。','media-a.example.invalid\nmedia-b.example.invalid']
 };
-let tab='sub';
+let tab='sub', revision=0, current='',copySequence=0;
 const drafts={sub:'',dns:'',emby:''};
-const rows=el('rows'),out=el('out'),state=el('state');
+const keys={sub:['OC_SUBS'],dns:['OC_DOH','OC_HOSTS'],emby:['OC_EMBY']};
+const rows=el('rows'),state=el('state'),notice=el('notice'),hosts=el('hosts');
+const buttons=Array.from(document.querySelectorAll('button[data-target]'));
+function resetButton(b){
+ clearTimeout(b.timer);b.classList.remove('done');
+ b.textContent=b.dataset.target[0]==='k'?'复制 Key':'复制 Value';
+}
 function refresh(){
+ revision++;current='';state.className='';notice.textContent='';notice.className='';
  drafts[tab]=rows.value;
- out.value='';state.className='';
+ const list=keys[tab];
+ el('pair1').hidden=list.length===1;
+ el('qty').textContent='共 '+list.length+' 行';
+ el('hint').textContent='在模块齿轮的「环境变量」中，先复制 Key 粘贴到左栏，再复制 Value 粘贴到同一行右栏。'+(tab==='dns'?'请添加两行，没有固定 IP 时第二行的 Value 保留 {}。':'无需另外输入等号。');
+ let values=[];
  try{
- if(/^OC_/.test(rows.value.trim())&&/^OC_(SUBS|DOH|EMBY)=/.test(rows.value.trim())){state.textContent='点击「还原为多行」即可继续编辑。';el('copy').disabled=true;return}
- out.value=convert(tab,rows.value,tab==='dns'?el('hosts').value:'');
- state.textContent=!out.value?'等待输入':/\.invalid\b|REPLACE_ME|TOKEN_[A-Z]/i.test(out.value)?'当前含示例占位符，使用前请替换。':'已生成 '+out.value.length+' 个字符。请核对地址后复制。';
- }catch(e){state.className='bad';state.textContent=e.message}
- el('copy').disabled=!out.value
+  const raw=rows.value.trim(),fromLine=/^OC_(SUBS|DOH|EMBY)=/.test(raw);
+  let line;
+  if(fromLine){
+   const parsed=restore(tab,raw);
+   if(tab==='dns'&&hosts.value.trim()&&hosts.value.trim()!==parsed.hosts.trim())throw new Error('完整参数已包含固定地址，请先清空下方固定地址栏再导入。');
+   line=raw
+  }else line=convert(tab,rows.value,tab==='dns'?hosts.value:'');
+  if(line){
+   const parts=line.split(';');
+   if(parts.length!==list.length)throw new Error('参数行数不匹配，请检查输入。');
+   const result=parts.map((s,i)=>{
+    const prefix=list[i]+'=';
+    if(!s.startsWith(prefix)||s.length===prefix.length)throw new Error('参数不完整，请检查输入。');
+    return s.slice(prefix.length);
+   });
+   current=line;values=result;
+   state.textContent=(fromLine?'已拆分旧版整行参数。':'')+(/\.invalid\b|REPLACE_ME|TOKEN_[A-Z]/i.test(line)?'含示例占位符，使用前请替换。':'已生成，复制前请核对内容。');
+  }else state.textContent='等待输入，可点「填入示例」查看效果。';
+ }catch(e){state.className='bad';state.textContent=/^OC_/.test(rows.value.trim())?'无法识别完整参数，请检查模块、格式与固定地址栏。':e.message}
+ for(let i=0;i<2;i++){
+  el('k'+i).value=list[i]||'';
+  el('v'+i).value=values[i]||'';
+ }
+ for(const b of buttons){
+  resetButton(b);
+  const id=b.dataset.target,idx=Number(id[1]);
+  b.disabled=!el(id).value;
+  b.setAttribute('aria-label',b.textContent+' · '+(list[idx]||''));
+ }
 }
 function choose(t){
  tab=t;const [name,label,desc,demo]=options[t];
@@ -156,10 +214,45 @@ function choose(t){
  refresh()
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>choose(b.dataset.id));
-rows.oninput=el('hosts').oninput=refresh;
-el('restore').onclick=()=>{try{const data=restore(tab,rows.value.trim().startsWith('OC_')?rows.value.trim():out.value);rows.value=data.rows;if(tab==='dns')el('hosts').value=data.hosts;refresh()}catch{state.className='bad';state.textContent='请先粘贴完整的本模块参数，或使用示例。'}};
-el('example').onclick=()=>{if(rows.value&&!confirm('替换当前输入为示例？'))return;rows.value=options[tab][3];refresh()};
-el('clear').onclick=()=>{if(!confirm('清空三页输入和生成的参数？'))return;for(const k in drafts)drafts[k]='';el('hosts').value='';choose(tab)};
-el('copy').onclick=async()=>{out.select();try{await navigator.clipboard.writeText(out.value);state.textContent='已复制，请粘贴到对应模块的参数栏。'}catch{state.textContent='已选中整行，请按 Ctrl+C 或使用系统复制。'}};
+rows.oninput=hosts.oninput=refresh;
+el('restore').onclick=()=>{
+ try{
+  if(!current)return;
+  const data=restore(tab,current);rows.value=data.rows;
+  if(tab==='dns')hosts.value=data.hosts;
+  refresh()
+ }catch{state.className='bad';state.textContent='请检查参数与所选模块是否匹配。'}
+};
+el('example').onclick=()=>{
+ if((rows.value||(tab==='dns'&&hosts.value))&&!confirm('替换当前页输入为示例？'))return;
+ if(tab==='dns')hosts.value='';
+ rows.value=options[tab][3];refresh()
+};
+el('clear').onclick=()=>{if(!confirm('清空三页输入和生成的参数？'))return;for(const k in drafts)drafts[k]='';hosts.value='';choose(tab)};
+async function copyField(b){
+ const id=b.dataset.target,field=el(id),value=field.value;
+ if(!value||b.disabled)return;
+ const stamp=revision,seq=++copySequence;
+ const active=()=>stamp===revision&&seq===copySequence;
+ const label=el('k'+id[1]).value+' 的 '+(id[0]==='k'?'Key':'Value');
+ for(const item of buttons)resetButton(item);
+ notice.className='';notice.textContent='';
+ try{
+  await navigator.clipboard.writeText(value);
+ }catch{
+  if(!active())return;
+  field.focus();field.select();field.setSelectionRange(0,value.length);
+  let copied=false;
+  try{copied=document.execCommand('copy')===true}catch{}
+  if(!copied){
+   notice.className='bad';notice.textContent='已选中 '+label+'。浏览器未允许自动复制，请按 Ctrl+C 或使用系统复制。';return;
+  }
+ }
+ if(!active())return;
+ b.classList.add('done');b.textContent='已复制';
+ notice.textContent='已复制 '+label+'，请粘贴到'+(id[0]==='k'?'左侧 Key 栏。':'右侧 Value 栏。');
+ b.timer=setTimeout(()=>resetButton(b),1700);
+}
+for(const b of buttons)b.onclick=()=>copyField(b);
 choose(tab);
 </script></body></html>

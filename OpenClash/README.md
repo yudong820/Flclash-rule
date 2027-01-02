@@ -13,7 +13,7 @@
 
 ## 🧩 通用模块（每项功能唯一文件，按需增减不换文件）
 
-每个功能对应一个文件。增减机场、DoH 或 Emby 条目时，在本地浏览器打开离线工具 [Parameters.html](Parameters.html)（下载链接：[jsDelivr](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/Parameters.html) · [Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/Parameters.html)），逐行输入后将生成的**单行参数**复制到对应模块齿轮下的「参数（`param`）」栏。已有旧版编号参数的用户请先按 [PARAMS.md](PARAMS.md) 转换，勿直接沿用旧参数。
+每个功能对应一个文件。增减机场、DoH 或 Emby 条目时，在本地浏览器打开离线工具 [Parameters.html](Parameters.html)（下载链接：[jsDelivr](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/Parameters.html) · [Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/Parameters.html)），逐行输入后在模块齿轮的「环境变量」里逐行填写：先点击 **复制 Key** 粘贴到左栏，再点击 **复制 Value** 粘贴到同一行右栏（机场和 Emby 各 1 行，私有 DoH 用 2 行，无固定 IP 时第 2 行 `OC_HOSTS` 的 Value 为 `{}`）。已有旧版编号参数的用户请先按 [PARAMS.md](PARAMS.md) 转换，勿直接沿用旧参数。
 
 | 模块 | 用途 | 使用条件 | 直链（支持模块订阅） |
 | :--- | :--- | :--- | :--- |

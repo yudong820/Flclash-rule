@@ -47,7 +47,7 @@ Flclash-rule/
 └── OpenClash/                             # OpenClash（OpenWrt 软路由 / 旁路由）专属目录
     ├── README.md                          #   OpenClash 导入、模块直链与排障说明
     ├── PARAMS.md                          #   通用模块参数填写与旧版迁移指南
-    ├── Parameters.html                    #   离线参数生成器（浏览器本地生成单行 param）
+    ├── Parameters.html                    #   离线参数生成器（浏览器本地生成环境变量 Key / Value）
     ├── config-rule.yaml                   #   OpenClash 专属模板（轻量版，提供者留空由模块注入）
     ├── Chunlion_7_Gemini.yaml             #   OpenClash 专属模板（进阶版，提供者留空由模块注入）
     ├── my-ad.yaml                         #   可选：个人自定义本地广告规则
@@ -117,7 +117,7 @@ Flclash-rule/
 
 ### 🔄 静态 YAML 添加多订阅
 - **FlClash / BettBox**：静态 YAML 均启用 `include-all-providers: true` 并省略 `path:`（由内核自动隔离缓存）；在 `proxy-providers` 下取消第二个订阅块的注释，确保名称与 `additional-prefix` 唯一即可。
-- **OpenClash**：两套主模板的 `proxy-providers` 均留空，统一由 [OpenClash/Multi_Sub_.conf](OpenClash/Multi_Sub_.conf) 通过 `OC_SUBS` 单行参数动态注入任意数量机场（使用离线工具 [OpenClash/Parameters.html](OpenClash/Parameters.html) 生成，详见 [OpenClash/PARAMS.md](OpenClash/PARAMS.md)）。
+- **OpenClash**：两套主模板的 `proxy-providers` 均留空，统一由 [OpenClash/Multi_Sub_.conf](OpenClash/Multi_Sub_.conf) 通过「环境变量」`OC_SUBS` 动态注入任意数量机场（使用离线工具 [OpenClash/Parameters.html](OpenClash/Parameters.html) 分别复制 Key / Value，详见 [OpenClash/PARAMS.md](OpenClash/PARAMS.md)）。
 
 ### 🏠 链式家宽落地（`dialer-proxy`）
 `FlClash/scripts/*.js` 与 `BettBox/scripts/*.js` 均内置可选的 **「链式家宽落地」**（默认关闭，流量路径 `本机 → 🚀 前置中转 → 🏠 链式家宽落地 → 目标网站`，自动隔离防死循环）：

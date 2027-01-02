@@ -7,18 +7,24 @@
 1. 解压后在本机浏览器打开 `Parameters.html`。页面离线运行，切换标签页可以保留当前页面里的输入，关闭前请另行妥善备份。示例链接不提供真实服务。
 2. 上传主 YAML 或订阅它的原文链接，保留原文件名。将同名主 CONF 及需要的功能模块分别添加为覆写模块。主 YAML 和同名主 CONF 均不填写个人信息。
 3. 仅匹配当前主配置。进阶版路径为 `/etc/openclash/config/Chunlion_7_Gemini.yaml`，轻量版为 `/etc/openclash/config/config-rule.yaml`。不要选择全部配置。
-4. 在生成器对应页填写多行，复制生成的**整行参数**到该模块齿轮下的「参数（param）」栏。不能直接粘贴多行原始输入。不要删掉引号、空格、星号或方括号。没有使用的功能请关闭对应模块。
-5. 更新前备份。应用可能短暂断网，应用后检查提供者数量、节点前缀、DNS 和 Emby 组。异常时恢复之前的整套配置和参数。
+4. 在生成器选择模块，填写内容。打开 OpenClash 对应模块的 ⚙️，找到「环境变量」，按下表准备好行数。用「添加参数」增加行，用 × 删除多余的空行。
+5. 每行先点 **复制 Key**，立即粘贴到左栏。再点 **复制 Value**，立即粘贴到同一行右栏。第二次复制会覆盖剪贴板中的第一项。若浏览器禁止自动复制，页面会选中对应内容，请手动复制。
+6. 左栏只填变量名，不加 `=`、`$` 或花括号。右栏只填生成的值，保留引号、空格、星号、括号、查询参数中的等号和 `#DIRECT`。不要把 `Key=Value` 整行粘贴到右栏。没有使用的功能请关闭对应模块。
+7. 保存后重新打开，核对每行的内容。应用可能短暂断网，应用后检查提供者数量、节点前缀、DNS 和 Emby 组。异常时恢复之前的整套配置和参数。
 
-| 功能 | 唯一模块文件 | 参数 |
-| --- | --- | --- |
-| 机场，必选 | `Multi_Sub_.conf` | `OC_SUBS` 保存多个名称、订阅地址与前缀 |
-| 节点解析，按需 | `Private_DoH.conf` | `OC_DOH` 保存域名与解析器列表，`OC_HOSTS` 保存可选固定地址 |
-| Emby，按需 | `Emby_Custom.conf` | `OC_EMBY` 保存多条域名或独享 IP 规则 |
+| 模块 | 环境变量行数 | 左栏 Key | 右栏 Value |
+| --- | ---: | --- | --- |
+| 同名主 CONF | 0 | 留空 | 留空 |
+| `Multi_Sub_.conf` | 1 | `OC_SUBS` | 包含所有机场的完整映射 |
+| `Private_DoH.conf` | 2 | 第 1 行 `OC_DOH` | 各节点域名及对应 DoH 地址列表 |
+| 同上 | | 第 2 行 `OC_HOSTS` | 无固定 IP 时填 `{}`，有固定 IP 时粘贴生成的映射 |
+| `Emby_Custom.conf` | 1 | `OC_EMBY` | 包含全部域名和独享 IP 规则的数组 |
+
+机场和域名再多也无需增加环境变量行数。以下示例中的 `.invalid` 和 `TOKEN_` 是占位符，实际使用时先在生成器输入区换成自己的地址，再复制生成结果。
 
 ## 从旧版迁移
 
-先备份旧模块的参数，再切换链接。依次把旧的 `SUB_NAME1=…;SUB_URL1=…`、`DOH_DOMAIN1=…;DOH_URL1=…`、`EMBY_DOMAIN1=…` 分别粘贴到生成器对应页，可识别连续或不连续的编号和 DoH 地址后缀 B、C 等。旧版每个用途有多份时，先整理到同一页，避免同名键。新文件不能直接使用旧编号参数。可按「还原为多行」将旧编号参数或本页生成的整行参数转换成便于增删的多行内容。完成转换后停用旧模块，每个用途只启用一份。
+先备份旧模块的参数，再切换链接。依次把旧的 `SUB_NAME1=…;SUB_URL1=…`、`DOH_DOMAIN1=…;DOH_URL1=…`、`EMBY_DOMAIN1=…` 分别粘贴到生成器对应页，可识别连续或不连续的编号和 DoH 地址后缀 B、C 等。旧版每个用途有多份时，先整理到同一页，避免同名键。新文件不能直接使用旧编号参数。也可直接粘贴以 `OC_SUBS=`、`OC_DOH=` 或 `OC_EMBY=` 开头的旧版完整参数，生成器会自动分栏。私有 DoH 的完整旧参数应同时包含 `;OC_HOSTS=…`。如需编辑，点「还原为多行」。完成转换后停用旧模块，每个用途只启用一份。
 
 使用远程更新时，上传的是无个人信息的模板。订阅地址要返回文件原文。ZIP、文档页和 HTML 工具不能作为模块链接。不要把真实参数放入仓库。继续使用同一模块条目，更新后复查参数。若从他人处取得整行参数，请先检查内容，避免导入未知配置。
 
@@ -31,10 +37,10 @@ Alpha=https://one.example.invalid/sub?token=TOKEN_A
 Beta=https://two.example.invalid/sub?token=TOKEN_B
 ```
 
-生成的单行参数示例
+**第 1 行**　左栏 Key 填 `OC_SUBS`，右栏 Value 单独复制下方内容。
 
 ```text
-OC_SUBS={"Alpha": {<<: *PR, url: "https://one.example.invalid/sub?token=TOKEN_A", override: {additional-prefix: "Alpha "}}, "Beta": {<<: *PR, url: "https://two.example.invalid/sub?token=TOKEN_B", override: {additional-prefix: "Beta "}}}
+{"Alpha": {<<: *PR, url: "https://one.example.invalid/sub?token=TOKEN_A", override: {additional-prefix: "Alpha "}}, "Beta": {<<: *PR, url: "https://two.example.invalid/sub?token=TOKEN_B", override: {additional-prefix: "Beta "}}}
 ```
 
 ## 私有 DoH
@@ -47,10 +53,18 @@ node-a.example.invalid=https://dns2.example.invalid/dns-query/TOKEN_B
 node-b.example.invalid=https://dns3.example.invalid/dns-query/TOKEN_C
 ```
 
-生成的单行参数示例。无固定 IP 时保留 `OC_HOSTS={}`。服务商明确指定固定地址时，在生成器的固定地址栏按行填写 `解析器主机名=IP`。
+服务商指定固定 IP 时，在生成器的固定地址栏按行填写 `解析器主机名=IP`。否则仍需添加第二行，Value 填 `{}`。
+
+**第 1 行**　左栏 Key 填 `OC_DOH`，右栏 Value 单独复制下方内容。
 
 ```text
-OC_DOH={"+.node-a.example.invalid":["https://dns1.example.invalid/dns-query/TOKEN_A#DIRECT","https://dns2.example.invalid/dns-query/TOKEN_B#DIRECT"],"+.node-b.example.invalid":["https://dns3.example.invalid/dns-query/TOKEN_C#DIRECT"]};OC_HOSTS={}
+{"+.node-a.example.invalid":["https://dns1.example.invalid/dns-query/TOKEN_A#DIRECT","https://dns2.example.invalid/dns-query/TOKEN_B#DIRECT"],"+.node-b.example.invalid":["https://dns3.example.invalid/dns-query/TOKEN_C#DIRECT"]}
+```
+
+**第 2 行**　左栏 Key 填 `OC_HOSTS`，右栏 Value 单独复制下方内容。
+
+```text
+{}
 ```
 
 ## Emby 分流
@@ -62,10 +76,10 @@ media-a.example.invalid
 media-b.example.invalid
 ```
 
-生成的单行参数示例
+**第 1 行**　左栏 Key 填 `OC_EMBY`，右栏 Value 单独复制下方内容。
 
 ```text
-OC_EMBY=["DOMAIN-SUFFIX,media-a.example.invalid,Emby","DOMAIN-SUFFIX,media-b.example.invalid,Emby"]
+["DOMAIN-SUFFIX,media-a.example.invalid,Emby","DOMAIN-SUFFIX,media-b.example.invalid,Emby"]
 ```
 
 ## 使用边界
