@@ -33,45 +33,42 @@ Anchor_HS: &Anchor_HS
   empty-fallback: REJECT
   exclude-type: 'direct|reject'
 
-# 高倍率手动组收录 2 倍及以上；自动测速仅排除严格大于 2 倍的节点。
-Anchor_RATE_2X_PLUS: &Anchor_RATE_2X_PLUS '(?i)(?:(?<![0-9.])0*(?:[2-9][0-9]*|1[0-9]+)(?:\.[0-9]+)?\s*(?:倍|[*×✕✖⨯⨉x](?![A-Za-z0-9]))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:[2-9][0-9]*|1[0-9]+)(?:\.[0-9]+)?(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:[2-9][0-9]*|1[0-9]+)(?:\.[0-9]+)?(?![0-9.]))'
-Anchor_RATE_ABOVE_2X: &Anchor_RATE_ABOVE_2X '(?i)(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?![A-Za-z0-9]))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))'
+# 自动及负载均衡组允许 2 倍，排除明确标记为大于 2 倍的节点；手动组仍可单选。
+Anchor_RATE_ABOVE_2X: &Anchor_RATE_ABOVE_2X '(?i)(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))'
 
-# 提示：如仅在 FlClash v0.9.6+（Concord 内核）中使用，可将 Anchor_UT 与 Anchor_Auto 的 type 改为 smart 启用智能选路
-Anchor_UT: &Anchor_UT
-  type: url-test
-  include-all-providers: true
-  empty-fallback: REJECT
-  expected-status: 204
+# 订阅节点共用同一探测地址，按需每 15 分钟检查一次。
+Anchor_Check: &Anchor_Check
   url: 'https://www.gstatic.com/generate_204'
+  expected-status: 204
   interval: 900
   lazy: true
-  tolerance: 80
   timeout: 5000
   max-failed-times: 5
+  empty-fallback: REJECT
+
+Anchor_Nodes: &Anchor_Nodes
   hidden: false
+  <<: *Anchor_Check
+  # 订阅节点组提高连续失败阈值，跨区组仍按更低阈值快速检查。
+  max-failed-times: 8
+  include-all-providers: true
   exclude-type: 'direct|reject'
   exclude-filter: *Anchor_RATE_ABOVE_2X
 
-# 通用策略组参数
+# 提示：如仅在 FlClash v0.9.6+（Concord 内核）中使用，可将 Anchor_UT 的 type 改为 smart 启用智能选路
+Anchor_UT: &Anchor_UT
+  <<: *Anchor_Nodes
+  type: url-test
+  tolerance: 80
+
+Anchor_Auto: &Anchor_Auto
+  <<: *Anchor_UT
+  hidden: true
+
+# 手动选择组依赖下层的健康状态，不单独设置定时探测。
 Anchor_Select: &Anchor_Select
   type: select
   empty-fallback: REJECT
-
-Anchor_Auto: &Anchor_Auto
-  type: 'url-test'
-  include-all-providers: true
-  exclude-filter: *Anchor_RATE_ABOVE_2X
-  interval: 900
-  timeout: 5000
-  max-failed-times: 5
-  empty-fallback: 'REJECT'
-  url: 'https://www.gstatic.com/generate_204'
-  expected-status: 204
-  lazy: true
-  tolerance: 80
-  exclude-type: 'direct|reject'
-  hidden: true
 
 # 应用策略组的候选顺序
 Choices_Proxy: &Choices_Proxy
@@ -81,9 +78,9 @@ Choices_Direct: &Choices_Direct
   ['默认代理', '手动选择', '自动选择', '负载均衡', '直连', '香港自动', '日本自动', '美国自动', '新加坡自动', '台湾自动', '欧洲自动',
    '低倍率节点', '高倍率节点', '家宽节点', '其他节点']
 
-# 规则集模板
-Anchor_DN: &Anchor_DN {type: http, interval: 86400, size-limit: 8388608, proxy: 跨区故障转移, behavior: domain, format: mrs}
-Anchor_IP: &Anchor_IP {type: http, interval: 86400, size-limit: 8388608, proxy: 跨区故障转移, behavior: ipcidr, format: mrs}
+# 规则源按用途分档错峰刷新（间隔在下方各条目中设置，首次加载自动拉取缺失文件）
+Anchor_DN: &Anchor_DN {type: http, size-limit: 8388608, proxy: 规则更新, behavior: domain, format: mrs}
+Anchor_IP: &Anchor_IP {type: http, size-limit: 8388608, proxy: 规则更新, behavior: ipcidr, format: mrs}
 
 # 地区筛选（纯原生 Rust regex 语法，去掉多余前后瞻，Concord 零回溯高速匹配）
 Anchor_HK: &Anchor_HK '(?i)香港|港区|港服|🇭🇰|(?:^|[^a-z0-9])HK(?:$|[^a-z])|Hong[ _-]?Kong|\bHKG\b|\bHKT\b|\bHKBN\b'
@@ -117,8 +114,8 @@ allow-lan: false  # 客户端默认仅本机使用
 bind-address: '*'
 tcp-concurrent: false  # 多 IP 目标按顺序尝试，减少拥塞时的并发拨号与超时告警
 unified-delay: true
-keep-alive-idle: 600
-keep-alive-interval: 60
+keep-alive-idle: 300
+keep-alive-interval: 30
 log-level: warning
 ipv6: false
 profile:
@@ -190,10 +187,9 @@ sniffer:
     - fc00::/7
     - fe80::/10
 
-# Hosts 引导配置
+# Hosts 引导配置（doh.pub 由引导解析动态获取当前节点地址，不锁定旧 IP）
 hosts:
   dns.alidns.com: ['223.5.5.5', '223.6.6.6']
-  doh.pub: ['1.12.12.12', '120.53.53.53']
   'services.googleapis.cn': ['services.googleapis.com']
 
 # DNS 防泄露设置
@@ -244,31 +240,39 @@ dns:
     - "time-ios.apple.com"
     - "time.google.com"
   # 节点解析使用独立上游，避免建立代理时依赖代理自身。
-  default-nameserver: ['https://223.5.5.5/dns-query', 'tls://223.6.6.6:853']
+  default-nameserver:
+    - 'https://223.5.5.5/dns-query'
+    - 'tls://223.6.6.6:853'
+    # 可选第三引导备选（若当地网络可直连 Cloudflare DoT，可按需取消注释）：
+    # - 'tls://1.1.1.1:853'
   proxy-server-nameserver: ['tls://dns.alidns.com:853', 'https://doh.pub/dns-query']
   # 如需为私有机场按节点域名配置私有 DoH，请仅在本机取消注释并填写：
   # proxy-server-nameserver-policy:
   #   '+.你的节点域名':
   #     - 'https://你的私有DoH/dns-query/你的token#DIRECT'
-  direct-nameserver: ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
+  direct-nameserver: &LocalDNS
+    - 'tls://dns.alidns.com:853#DIRECT'
+    - 'https://doh.pub/dns-query#DIRECT'
   direct-nameserver-follow-policy: true
   nameserver-policy:
-    "+.ts.net": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
-    "rule-set:add_direct_domain": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
-    "rule-set:cn_domain": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
-    "rule-set:private_domain": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
-    "rule-set:steam_cn": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
-    "+.steamcontent.com": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
-    "epicgames-download1.akamaized.net": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
-    "+.epicgames-download1-1251447533.file.myqcloud.com": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
-    "fastly-download.epicgames.com": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
-    "download.epicgames.com": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
-    "download2.epicgames.com": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
-    "download3.epicgames.com": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
-    "download4.epicgames.com": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
-    "+.epicgamescdn.com": ['tls://dns.alidns.com:853#DIRECT', 'https://doh.pub/dns-query#DIRECT']
-  # 默认查询经跨区组，直连域名使用上面的加密解析策略。
-  nameserver: ['https://cloudflare-dns.com/dns-query#跨区故障转移', 'https://dns.google/dns-query#跨区故障转移']
+    "+.ts.net": *LocalDNS
+    "rule-set:add_direct_domain": *LocalDNS
+    "rule-set:cn_domain": *LocalDNS
+    "rule-set:private_domain": *LocalDNS
+    "rule-set:steam_cn": *LocalDNS
+    "+.steamcontent.com": *LocalDNS
+    "epicgames-download1.akamaized.net": *LocalDNS
+    "+.epicgames-download1-1251447533.file.myqcloud.com": *LocalDNS
+    "fastly-download.epicgames.com": *LocalDNS
+    "download.epicgames.com": *LocalDNS
+    "download2.epicgames.com": *LocalDNS
+    "download3.epicgames.com": *LocalDNS
+    "download4.epicgames.com": *LocalDNS
+    "+.epicgamescdn.com": *LocalDNS
+  # 默认境外查询经两个独立出口发出（并发查询，避免单出口限流/抽风导致双上游同挂）。
+  nameserver:
+    - 'https://cloudflare-dns.com/dns-query#DNS主出口'
+    - 'https://dns.google/dns-query#DNS第二出口'
 
 # 直连协议选项
 proxies:
@@ -288,31 +292,42 @@ proxy-groups:
       ['跨区故障转移', '香港自动', '日本自动', '美国自动', '新加坡自动', '台湾自动', '欧洲自动', '低倍率节点', '高倍率节点', '家宽节点', '手动选择',
        '自动选择', '负载均衡', '其他节点']
     icon: 'https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg'
+  # 下列三个选择组不做额外定时测速，可分别指定独立出口便于排障与双活冗余。
+  - name: DNS主出口
+    <<: *Anchor_Select
+    default-selected: 跨区故障转移
+    proxies: ['跨区故障转移', '自动选择', '香港自动', '日本自动', '新加坡自动', '台湾自动', '美国稳定', '欧洲自动', '手动选择']
+  - name: DNS第二出口
+    <<: *Anchor_Select
+    default-selected: 自动选择
+    proxies: ['自动选择', '跨区故障转移', '新加坡自动', '日本自动', '台湾自动', '美国稳定', '香港自动', '欧洲自动', '手动选择']
+  - name: 规则更新
+    <<: *Anchor_Select
+    default-selected: 跨区故障转移
+    proxies: ['跨区故障转移', '自动选择', '日本自动', '香港自动', '美国稳定', '新加坡自动', '台湾自动', '欧洲自动', '手动选择']
   # 仅探测候选组当前出口，全部地区均不可用时尝试全区自动组。
   - name: 跨区故障转移
+    <<: *Anchor_Check
     type: fallback
-    proxies: ['香港自动', '日本自动', '新加坡自动', '台湾自动', '自动选择']
-    url: 'https://www.gstatic.com/generate_204'
-    expected-status: 204
     interval: 180
-    timeout: 5000
     max-failed-times: 3
-    lazy: true
-    empty-fallback: REJECT
+    proxies: ['香港自动', '日本自动', '新加坡自动', '台湾自动', '自动选择']
+  # 依订阅顺序选取首个健康美国/日本节点，减少测速波动造成的出口切换。
   - name: 美国稳定
+    <<: *Anchor_Nodes
     type: fallback
-    include-all-providers: true
     filter: *Anchor_US
-    exclude-filter: *Anchor_RATE_ABOVE_2X
-    interval: 900
-    timeout: 5000
-    max-failed-times: 5
-    empty-fallback: 'REJECT'
-    url: 'https://www.gstatic.com/generate_204'
-    expected-status: 204
-    lazy: true
-    exclude-type: 'direct|reject'
-    hidden: false
+  - name: 日本稳定
+    <<: *Anchor_Nodes
+    type: fallback
+    filter: *Anchor_JP
+  # 仅在 AI 组手动选用时允许跨地区切换（默认仍锁定美国稳定避免风控）。
+  - name: AI应急故转
+    <<: *Anchor_Check
+    type: fallback
+    interval: 300
+    max-failed-times: 3
+    proxies: ['美国稳定', '日本稳定', '新加坡自动']
   - name: 手动选择
     <<: *Anchor_Select
     include-all-providers: true
@@ -322,17 +337,9 @@ proxy-groups:
     <<: *Anchor_Auto
     icon: 'https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg'
   - name: 负载均衡
-    type: 'load-balance'
-    include-all-providers: true
-    interval: 900
-    timeout: 5000
-    max-failed-times: 5
-    empty-fallback: 'REJECT'
-    url: 'https://www.gstatic.com/generate_204'
-    expected-status: 204
-    lazy: true
+    <<: *Anchor_Nodes
+    type: load-balance
     strategy: 'sticky-sessions'
-    exclude-type: 'direct|reject'
     icon: 'https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/RoundRobin.svg'
     hidden: true
 
@@ -352,7 +359,7 @@ proxy-groups:
     icon: 'https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Google.svg'
   - name: AI
     <<: *Anchor_Select
-    proxies: ['美国稳定', '美国自动', '默认代理', '手动选择', '自动选择', '负载均衡', '香港自动', '日本自动', '新加坡自动', '台湾自动', '欧洲自动', '低倍率节点', '高倍率节点', '家宽节点', '其他节点']
+    proxies: ['美国稳定', 'AI应急故转', '美国自动', '默认代理', '手动选择', '自动选择', '负载均衡', '香港自动', '日本自动', '新加坡自动', '台湾自动', '欧洲自动', '低倍率节点', '高倍率节点', '家宽节点', '其他节点']
     default-selected: '美国稳定'
     icon: 'https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/OpenAI.svg'
   - name: GitHub
@@ -410,13 +417,13 @@ proxy-groups:
     icon: 'https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Spotify.svg'
   - name: Crypto
     <<: *Anchor_Select
-    proxies: *Choices_Proxy
-    default-selected: '日本自动'
+    proxies: ['日本稳定', '默认代理', '手动选择', '自动选择', '负载均衡', '香港自动', '日本自动', '美国自动', '新加坡自动', '台湾自动', '欧洲自动', '低倍率节点', '高倍率节点', '家宽节点', '其他节点']
+    default-selected: '日本稳定'
     icon: 'https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Bitcoin.svg'
   - name: PayPal
     <<: *Anchor_Select
-    proxies: *Choices_Proxy
-    default-selected: '美国自动'
+    proxies: ['美国稳定', '默认代理', '手动选择', '自动选择', '负载均衡', '香港自动', '日本自动', '美国自动', '新加坡自动', '台湾自动', '欧洲自动', '低倍率节点', '高倍率节点', '家宽节点', '其他节点']
+    default-selected: '美国稳定'
     icon: 'https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/PayPal.svg'
   - name: Patreon
     <<: *Anchor_Select
@@ -486,7 +493,7 @@ proxy-groups:
     <<: *Anchor_Select
     include-all-providers: true
     exclude-type: 'direct|reject'
-    filter: *Anchor_RATE_2X_PLUS
+    filter: *Anchor_RATE_ABOVE_2X
     icon: 'https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Airport.svg'
   - name: 家宽节点
     <<: *Anchor_HS
@@ -618,77 +625,77 @@ rules:
   - RULE-SET,geolocation-!cn,默认代理
   - MATCH,漏网之鱼
 
-# 规则来源（统一使用 fastly.jsdelivr.net / GitHub Raw，规避 cdn.jsdelivr.net SSL 异常）
+# 规则来源（统一使用 fastly.jsdelivr.net / GitHub Raw；按用途分 4 档约 24～26 / 36～38 / 46～47 / 60～61 小时错峰刷新，削平路由器内存与 CPU 尖峰）
 rule-providers:
   # my_custom_ad: {type: file, behavior: classical, format: yaml, path: ./my-ad.yaml}
   # 补充直连和应用 IP 规则集
-  synology: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/synology.mrs"}
-  nvidia_cn: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/nvidia@cn.mrs"}
-  geolocation-cn: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/geolocation-cn.mrs"}
-  microsoft_ip: { <<: *Anchor_IP, url: "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/microsoft.mrs"}
-  apple_ip: { <<: *Anchor_IP, url: "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/apple.mrs"}
-  tiktok_ip: { <<: *Anchor_IP, url: "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/tiktok.mrs"}
+  synology: { <<: *Anchor_DN, interval: 216000, url: "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/synology.mrs"}
+  nvidia_cn: { <<: *Anchor_DN, interval: 216277, url: "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/nvidia@cn.mrs"}
+  geolocation-cn: { <<: *Anchor_DN, interval: 86400, url: "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/geolocation-cn.mrs"}
+  microsoft_ip: { <<: *Anchor_IP, interval: 165600, url: "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/microsoft.mrs"}
+  apple_ip: { <<: *Anchor_IP, interval: 165877, url: "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/apple.mrs"}
+  tiktok_ip: { <<: *Anchor_IP, interval: 166154, url: "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/tiktok.mrs"}
   # 国内直连
-  microsoft_cn: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/microsoft@cn.mrs"}
-  apple_cn: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/apple@cn.mrs"}
-  steam_cn: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/steam@cn.mrs"}
+  microsoft_cn: { <<: *Anchor_DN, interval: 129600, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/microsoft@cn.mrs"}
+  apple_cn: { <<: *Anchor_DN, interval: 129877, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/apple@cn.mrs"}
+  steam_cn: { <<: *Anchor_DN, interval: 86677, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/steam@cn.mrs"}
   # 域名规则
-  fakeip_filter: { <<: *Anchor_DN, url: "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/fakeip-filter.mrs"}
-  ads_domain: { <<: *Anchor_DN, url: "https://anti-ad.net/mihomo.mrs"}
-  private_domain: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/private.mrs"}
-  speedtest_domain: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/ookla-speedtest.mrs"}
-  ai: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-ai-!cn.mrs"}
-  github_domain: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/github.mrs"}
-  youtube_domain: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/youtube.mrs"}
-  instagram_domain: { <<: *Anchor_DN, url: "https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/instagram_domain.mrs"}
-  twitch_domain: { <<: *Anchor_DN, url: "https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/twitch_domain.mrs"}
-  twitch_ip: { <<: *Anchor_IP, url: "https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/twitch_ip.mrs"}
-  google_domain: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/google.mrs"}
-  onedrive_domain: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/onedrive.mrs"}
-  microsoft_domain: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/microsoft.mrs"}
-  appletv_domain: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/apple-tvplus.mrs"}
-  emby: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-emby.mrs"}
-  emby_domain: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/666OS/rules@release/mihomo/domain/Emby.mrs"}
-  add_emby: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/Chunlion/Clash-Icons@main/Emby.mrs"}
-  vowifi: { <<: *Anchor_DN, url: "https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/UK-wifi-call.mrs"}
-  vowifi_ip: { <<: *Anchor_IP, url: "https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/UK-wifi-call-ip.mrs"}
-  apple_domain: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/apple.mrs"}
-  telegram_domain: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/telegram.mrs"}
-  line_domain: { <<: *Anchor_DN, url: "https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/line_domain.mrs"}
-  line_ip: { <<: *Anchor_IP, url: "https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/line_ip.mrs"}
-  whatsapp_domain: { <<: *Anchor_DN, url: "https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/whatsapp_domain.mrs"}
-  whatsapp_ip: { <<: *Anchor_IP, url: "https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/whatsapp_ip.mrs"}
-  douyin_domain: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/douyin.mrs"}
-  tiktok_domain: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/tiktok.mrs"}
-  twitter_domain: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/twitter.mrs"}
-  netflix_domain: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/netflix.mrs"}
-  disney_domain: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/disney.mrs"}
-  spotify_domain: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/spotify.mrs"}
-  crypto_domain: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-cryptocurrency.mrs"}
-  paypal_domain: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/paypal.mrs"}
-  finance_domain: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-finance.mrs"}
-  games_cn_domain: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-games@cn.mrs"}
-  games_domain: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-games.mrs"}
-  geolocation-!cn: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/geolocation-!cn.mrs"}
-  cn_domain: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/cn.mrs"}
-  add_direct_domain: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/Seven1echo/Yaml@main/rules/Seven1_Direct_Domain.mrs"}
+  fakeip_filter: { <<: *Anchor_DN, interval: 86954, url: "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/fakeip-filter.mrs"}
+  ads_domain: { <<: *Anchor_DN, interval: 87231, url: "https://anti-ad.net/mihomo.mrs"}
+  private_domain: { <<: *Anchor_DN, interval: 87508, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/private.mrs"}
+  speedtest_domain: { <<: *Anchor_DN, interval: 216554, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/ookla-speedtest.mrs"}
+  ai: { <<: *Anchor_DN, interval: 87785, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-ai-!cn.mrs"}
+  github_domain: { <<: *Anchor_DN, interval: 130154, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/github.mrs"}
+  youtube_domain: { <<: *Anchor_DN, interval: 88062, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/youtube.mrs"}
+  instagram_domain: { <<: *Anchor_DN, interval: 130431, url: "https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/instagram_domain.mrs"}
+  twitch_domain: { <<: *Anchor_DN, interval: 88339, url: "https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/twitch_domain.mrs"}
+  twitch_ip: { <<: *Anchor_IP, interval: 166431, url: "https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/twitch_ip.mrs"}
+  google_domain: { <<: *Anchor_DN, interval: 88616, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/google.mrs"}
+  onedrive_domain: { <<: *Anchor_DN, interval: 130708, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/onedrive.mrs"}
+  microsoft_domain: { <<: *Anchor_DN, interval: 130985, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/microsoft.mrs"}
+  appletv_domain: { <<: *Anchor_DN, interval: 88893, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/apple-tvplus.mrs"}
+  emby: { <<: *Anchor_DN, interval: 216831, url: "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/category-emby.mrs"}
+  emby_domain: { <<: *Anchor_DN, interval: 217108, url: "https://fastly.jsdelivr.net/gh/666OS/rules@release/mihomo/domain/Emby.mrs"}
+  add_emby: { <<: *Anchor_DN, interval: 217385, url: "https://fastly.jsdelivr.net/gh/Chunlion/Clash-Icons@main/Emby.mrs"}
+  vowifi: { <<: *Anchor_DN, interval: 89170, url: "https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/UK-wifi-call.mrs"}
+  vowifi_ip: { <<: *Anchor_IP, interval: 89447, url: "https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/UK-wifi-call-ip.mrs"}
+  apple_domain: { <<: *Anchor_DN, interval: 131262, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/apple.mrs"}
+  telegram_domain: { <<: *Anchor_DN, interval: 131539, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/telegram.mrs"}
+  line_domain: { <<: *Anchor_DN, interval: 131816, url: "https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/line_domain.mrs"}
+  line_ip: { <<: *Anchor_IP, interval: 166708, url: "https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/line_ip.mrs"}
+  whatsapp_domain: { <<: *Anchor_DN, interval: 132093, url: "https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/whatsapp_domain.mrs"}
+  whatsapp_ip: { <<: *Anchor_IP, interval: 166985, url: "https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/whatsapp_ip.mrs"}
+  douyin_domain: { <<: *Anchor_DN, interval: 132370, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/douyin.mrs"}
+  tiktok_domain: { <<: *Anchor_DN, interval: 89724, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/tiktok.mrs"}
+  twitter_domain: { <<: *Anchor_DN, interval: 132647, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/twitter.mrs"}
+  netflix_domain: { <<: *Anchor_DN, interval: 90001, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/netflix.mrs"}
+  disney_domain: { <<: *Anchor_DN, interval: 90278, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/disney.mrs"}
+  spotify_domain: { <<: *Anchor_DN, interval: 90555, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/spotify.mrs"}
+  crypto_domain: { <<: *Anchor_DN, interval: 132924, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-cryptocurrency.mrs"}
+  paypal_domain: { <<: *Anchor_DN, interval: 133201, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/paypal.mrs"}
+  finance_domain: { <<: *Anchor_DN, interval: 133478, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-finance.mrs"}
+  games_cn_domain: { <<: *Anchor_DN, interval: 90832, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-games@cn.mrs"}
+  games_domain: { <<: *Anchor_DN, interval: 91109, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-games.mrs"}
+  geolocation-!cn: { <<: *Anchor_DN, interval: 91386, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/geolocation-!cn.mrs"}
+  cn_domain: { <<: *Anchor_DN, interval: 91663, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/cn.mrs"}
+  add_direct_domain: { <<: *Anchor_DN, interval: 91940, url: "https://fastly.jsdelivr.net/gh/Seven1echo/Yaml@main/rules/Seven1_Direct_Domain.mrs"}
   # IP 规则
-  private_ip: { <<: *Anchor_IP, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/private.mrs"}
-  google_ip: { <<: *Anchor_IP, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/google.mrs"}
-  emby_ip: { <<: *Anchor_IP, url: "https://fastly.jsdelivr.net/gh/666OS/rules@release/mihomo/ip/Emby.mrs"}
-  telegram_ip: { <<: *Anchor_IP, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/telegram.mrs"}
-  twitter_ip: { <<: *Anchor_IP, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/twitter.mrs"}
-  netflix_ip: { <<: *Anchor_IP, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/netflix.mrs"}
-  cn_ip: { <<: *Anchor_IP, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/cn.mrs"}
+  private_ip: { <<: *Anchor_IP, interval: 92217, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/private.mrs"}
+  google_ip: { <<: *Anchor_IP, interval: 167262, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/google.mrs"}
+  emby_ip: { <<: *Anchor_IP, interval: 217662, url: "https://fastly.jsdelivr.net/gh/666OS/rules@release/mihomo/ip/Emby.mrs"}
+  telegram_ip: { <<: *Anchor_IP, interval: 167539, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/telegram.mrs"}
+  twitter_ip: { <<: *Anchor_IP, interval: 167816, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/twitter.mrs"}
+  netflix_ip: { <<: *Anchor_IP, interval: 168093, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/netflix.mrs"}
+  cn_ip: { <<: *Anchor_IP, interval: 92494, url: "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/cn.mrs"}
   # 独立应用规则集
-  googlefcm: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/googlefcm.mrs"}
-  steam: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/steam.mrs"}
-  meta: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/meta.mrs"}
-  pikpak: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/pikpak.mrs"}
-  patreon: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/patreon.mrs"}
-  ehentai: { <<: *Anchor_DN, url: "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/ehentai.mrs"}
-  steam_ip: { <<: *Anchor_IP, url: "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/steam.mrs"}
-  facebook_ip: { <<: *Anchor_IP, url: "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/facebook.mrs"}
-  spotify_ip: { <<: *Anchor_IP, url: "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/spotify.mrs"}
+  googlefcm: { <<: *Anchor_DN, interval: 133755, url: "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/googlefcm.mrs"}
+  steam: { <<: *Anchor_DN, interval: 92771, url: "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/steam.mrs"}
+  meta: { <<: *Anchor_DN, interval: 134032, url: "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/meta.mrs"}
+  pikpak: { <<: *Anchor_DN, interval: 217939, url: "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/pikpak.mrs"}
+  patreon: { <<: *Anchor_DN, interval: 218216, url: "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/patreon.mrs"}
+  ehentai: { <<: *Anchor_DN, interval: 218493, url: "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/ehentai.mrs"}
+  steam_ip: { <<: *Anchor_IP, interval: 168370, url: "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/steam.mrs"}
+  facebook_ip: { <<: *Anchor_IP, interval: 168647, url: "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/facebook.mrs"}
+  spotify_ip: { <<: *Anchor_IP, interval: 168924, url: "https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/spotify.mrs"}
 
 # ── 配置结束 ──

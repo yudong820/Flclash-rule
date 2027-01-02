@@ -181,13 +181,13 @@ const INFO_NODE_FILTER =
   '群|返利|循环|官网|客服|网站|网址|获取|订阅|流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|地址|频道|电报|说明|提示|教程|关注|更新|作者|加入|优惠|福利|邀请|剩余|重置|套餐|续费|expire|traffic|reset|remaining';
 const INFO_NODE_REGEX = new RegExp(INFO_NODE_FILTER, 'i');
 const RATE_ABOVE_2X_BODY =
-  '(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\\.[0-9]+)?|2\\.[0-9]*[1-9][0-9]*)\\s*(?:倍|[*×✕✖⨯⨉x](?![A-Za-z0-9]))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\\.[0-9]+)?|2\\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\\s*[:：]?\\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\\.[0-9]+)?|2\\.[0-9]*[1-9][0-9]*)(?![0-9.]))';
+  '(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\\.[0-9]+)?|2\\.[0-9]*[1-9][0-9]*)\\s*(?:倍|[*×✕✖⨯⨉x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\\.[0-9]+)?|2\\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\\s*[:：]?\\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\\.[0-9]+)?|2\\.[0-9]*[1-9][0-9]*)(?![0-9.]))';
 
 function extractMultiplier(name) {
   const text = cleanName(name);
   const patterns = [
     /(?:倍率|倍数)\s*[:：]?\s*(\d+(?:\.\d+)?)/i,
-    /(?:^|[^\d.])(\d+(?:\.\d+)?)\s*(?:倍|[×✕✖⨯⨉]|[*x](?![A-Za-z0-9]))/i,
+    /(?:^|[^\d.])(\d+(?:\.\d+)?)\s*(?:倍|[×✕✖⨯⨉]|[*x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))/i,
     /(?:^|[^A-Za-z0-9.])[*×✕✖⨯⨉x]\s*(\d+(?:\.\d+)?)(?![A-Za-z0-9.])/i,
   ];
   for (let i = 0; i < patterns.length; i++) {
@@ -565,7 +565,6 @@ function mergeNodeDnsAndHosts(config, activeProxies) {
   );
   const mergedHosts = Object.assign({}, origHosts, nodeDns.hosts || {}, {
     'dns.alidns.com': ['223.5.5.5', '223.6.6.6'],
-    'doh.pub': ['1.12.12.12', '120.53.53.53'],
     'services.googleapis.cn': ['services.googleapis.com'],
   });
 
@@ -746,6 +745,8 @@ function main(config) {
   // 3. 安全通用选项（不覆盖客户端托管的端口、allow-lan、external-controller 与 TUN 栈）
   config['unified-delay'] = true;
   config['tcp-concurrent'] = false;
+  config['keep-alive-idle'] = 300;
+  config['keep-alive-interval'] = 30;
   config.profile = Object.assign({}, config.profile, {
     'store-selected': true,
     'store-fake-ip': true,
@@ -879,7 +880,7 @@ function main(config) {
       'expected-status': '204',
       interval: 900,
       timeout: 5000,
-      'max-failed-times': 5,
+      'max-failed-times': 8,
       tolerance: 80,
       lazy: true,
       icon: `${ICON_BASE}Auto.svg`,
@@ -935,7 +936,7 @@ function main(config) {
               'expected-status': '204',
               interval: 900,
               timeout: 5000,
-              'max-failed-times': 5,
+              'max-failed-times': 8,
               lazy: true,
               icon: region.icon,
             },
@@ -963,7 +964,7 @@ function main(config) {
                 'expected-status': '204',
                 interval: 900,
                 timeout: 5000,
-                'max-failed-times': 5,
+                'max-failed-times': 8,
                 tolerance: 80,
                 lazy: true,
                 icon: region.icon,
@@ -1162,7 +1163,19 @@ function main(config) {
     }
   }
 
-  for (const provider of Object.values(ruleProviders)) provider.proxy = routeGroup;
+  const RULE_INTERVALS = {
+    adblock: 86400, AdGuard: 86677, AWAvenue: 86954, fakeipfilter_domain: 87231,
+    steam_cn: 87508, private_domain: 87785, proxylite: 88062, ai: 88339,
+    youtube_domain: 88616, google_domain: 88893, netflix_domain: 89170, tiktok_domain: 89447,
+    'geolocation-!cn': 89724, cn_domain: 90001, private_ip: 90278, cn_ip: 90555,
+    github_domain: 129600, telegram_domain: 129877, paypal_domain: 130154,
+    onedrive_domain: 130431, microsoft_domain: 130708, apple_domain: 130985,
+    google_ip: 165600, telegram_ip: 165877, netflix_ip: 166154, apple_ip: 166431,
+  };
+  for (const rpKey of Object.keys(ruleProviders)) {
+    ruleProviders[rpKey].proxy = routeGroup;
+    if (RULE_INTERVALS[rpKey]) ruleProviders[rpKey].interval = RULE_INTERVALS[rpKey];
+  }
   config['rule-providers'] = ruleProviders;
 
   // 8. 分流规则（MATCH 始终位于最后，杜绝 Concord rule_unreachable 告警）
