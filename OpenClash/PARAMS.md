@@ -1,90 +1,43 @@
-# OpenClash 通用模块 · 参数填写指南
+# OpenClash 逐行参数填写指南
 
-两套主 YAML 都用同一份订阅模块。机场、DoH 地址、Emby 域名各自按需增减。数量变化时只更新对应模块的参数，不用换文件。Emby 仅适用于带 Emby 组的进阶版。
+**首次使用先接入一次本地解析片段。** 三个 CONF 标记要启用的功能，片段负责读取编号参数并生成临时配置。只上传 CONF、只填示例或没有有效 SUB 时，这套空模板无法提供机场节点。如不允许设备执行自定义脚本，请继续使用上一版。
 
-## 第一次使用
+## 面板怎么填
 
-1. 解压后在本机浏览器打开 `Parameters.html`。页面离线运行，切换标签页可以保留当前页面里的输入，关闭前请另行妥善备份。示例链接不提供真实服务。
-2. 上传主 YAML 或订阅它的原文链接，保留原文件名。将同名主 CONF 及需要的功能模块分别添加为覆写模块。主 YAML 和同名主 CONF 均不填写个人信息。
-3. 仅匹配当前主配置。进阶版路径为 `/etc/openclash/config/Chunlion_7_Gemini.yaml`，轻量版为 `/etc/openclash/config/config-rule.yaml`。不要选择全部配置。
-4. 在生成器选择模块，填写内容。打开 OpenClash 对应模块的 ⚙️，找到「环境变量」，按下表准备好行数。用「添加参数」增加行，用 × 删除多余的空行。
-5. 每行先点 **复制 Key**，立即粘贴到左栏。再点 **复制 Value**，立即粘贴到同一行右栏。第二次复制会覆盖剪贴板中的第一项。若浏览器禁止自动复制，页面会选中对应内容，请手动复制。
-6. 左栏只填变量名，不加 `=`、`$` 或花括号。右栏只填生成的值，保留引号、空格、星号、括号、查询参数中的等号和 `#DIRECT`。不要把 `Key=Value` 整行粘贴到右栏。没有使用的功能请关闭对应模块。
-7. 保存后重新打开，核对每行的内容。应用可能短暂断网，应用后检查提供者数量、节点前缀、DNS 和 Emby 组。异常时恢复之前的整套配置和参数。
+在对应模块点齿轮 →「环境变量」→「添加参数」。下表每行对应面板的一行。左栏只填 Key，右栏只填 Value。示例的域名、地址和 Token 均为占位符，请在本地替换。
 
-| 模块 | 环境变量行数 | 左栏 Key | 右栏 Value |
-| --- | ---: | --- | --- |
-| 同名主 CONF | 0 | 留空 | 留空 |
-| `Multi_Sub_.conf` | 1 | `OC_SUBS` | 包含所有机场的完整映射 |
-| `Private_DoH.conf` | 2 | 第 1 行 `OC_DOH` | 各节点域名及对应 DoH 地址列表 |
-| 同上 | | 第 2 行 `OC_HOSTS` | 无固定 IP 时填 `{}`，有固定 IP 时粘贴生成的映射 |
-| `Emby_Custom.conf` | 1 | `OC_EMBY` | 包含全部域名和独享 IP 规则的数组 |
+| 模块 | 左栏 Key | 右栏 Value |
+| --- | --- | --- |
+| Multi_Sub_.conf | `SUB1` | `Alpha\|https://one.example.invalid/sub?token=TOKEN_A` |
+| Multi_Sub_.conf | `SUB2` | `Beta\|https://two.example.invalid/sub?token=TOKEN_B` |
+| Private_DoH.conf | `DOH1` | `node-a.example.invalid\|https://dns1.example.invalid/dns-query/TOKEN_A` |
+| Private_DoH.conf | `DOH2` | `node-a.example.invalid\|https://dns2.example.invalid/dns-query/TOKEN_B` |
+| Private_DoH.conf | `DOH3` | `node-b.example.invalid\|https://dns3.example.invalid/dns-query/TOKEN_C` |
+| Private_DoH.conf | `HOST1` | `dns1.example.invalid\|192.0.2.10` |
+| Emby_Custom.conf | `EMBY1` | `media-a.example.invalid` |
+| Emby_Custom.conf | `EMBY2` | `media-b.example.invalid` |
 
-机场和域名再多也无需增加环境变量行数。以下示例中的 `.invalid` 和 `TOKEN_` 是占位符，实际使用时先在生成器输入区换成自己的地址，再复制生成结果。
+**[从纯文本示例复制](EXAMPLES.txt)**。分隔符是半角竖线 `|`，只写一个，不加反斜线。不要在右栏加 Key、引号或等号前缀。链接自带的 `=` 和 `&` 原样保留。英文分号会分隔环境变量，链接中的分号、竖线、引号和空格应按服务商要求进行 URL 编码。不要把真实链接或 Token 放到公开仓库。
 
-## 从旧版迁移
+- 各类 Key 独立使用大写前缀和正整数，不写前导零。允许只填 SUB1 和 SUB3。没有固定槽位上限，仍受设备环境变量和面板容量限制。不要在其他模块复用相同 Key。
+- 空值、纯空白、未添加的行、残缺行和本包示例会跳过。面板若不允许保存空行，直接删掉该行。删除不再使用的旧 Key，避免旧值继续生效。没有固定 IP 无需填 `{}`。
+- **机场**填写 `名称|完整订阅链接`。至少一条有效订阅。名称用中文、字母、数字、短横线或下划线，避开策略组名和保留名。用 HTTP 或 HTTPS 地址，优先 HTTPS。名称或链接重复时按编号保留第一条。有效列表完整替换提供者，沿用原节点前缀、过滤、每天更新与 900 秒按需健康检查。零条有效订阅时保留输入模板的提供者表，本包模板的该表为空。
+- **私有 DoH** 填写 `节点服务器域名后缀|完整 HTTPS 地址`。左边是节点服务器的域名后缀。相同后缀的多个地址分行填，自动去重、合并、补齐 `+.` 和 `#DIRECT`。保留其余 DNS 策略。同一后缀的原列表由本模块替换。没有私有解析的机场无需占行。可选 HOST 行填写 `解析器主机名|固定 IP`，仅在服务商提供固定 IP 时使用。
+- **Emby** 只用于进阶版，填主域名或专用子域名，不带协议、端口或路径。每行生成一条前置 DOMAIN-SUFFIX 规则，匹配本域及其子域，复用原 Emby 组。也可单独填独享 IPv4 加 /32 或 IPv6 加 /128，勿填共享 CDN。空白时不新增规则。
 
-先备份旧模块的参数，再切换链接。依次把旧的 `SUB_NAME1=…;SUB_URL1=…`、`DOH_DOMAIN1=…;DOH_URL1=…`、`EMBY_DOMAIN1=…` 分别粘贴到生成器对应页，可识别连续或不连续的编号和 DoH 地址后缀 B、C 等。旧版每个用途有多份时，先整理到同一页，避免同名键。新文件不能直接使用旧编号参数。也可直接粘贴以 `OC_SUBS=`、`OC_DOH=` 或 `OC_EMBY=` 开头的旧版完整参数，生成器会自动分栏。私有 DoH 的完整旧参数应同时包含 `;OC_HOSTS=…`。如需编辑，点「还原为多行」。完成转换后停用旧模块，每个用途只启用一份。
+## 首次接入
 
-使用远程更新时，上传的是无个人信息的模板。订阅地址要返回文件原文。ZIP、文档页和 HTML 工具不能作为模块链接。不要把真实参数放入仓库。继续使用同一模块条目，更新后复查参数。若从他人处取得整行参数，请先检查内容，避免导入未知配置。
+1. 先备份当前可用配置、模块参数和内置覆写原文。应用配置可能导致短暂断线，请选择方便恢复的时间。此版按 OpenClash v0.48.002 的普通明文模板设计，未经设备运行验证。
+2. 选择进阶版 `Chunlion_7_Gemini.yaml` 或轻量版 `config-rule.yaml`，保留大小写和文件名，搭配同名 CONF。主 YAML 和主 CONF 均无需个人参数。模板和 CONF 可以订阅原文链接。不要混用 `config-rule-overwrite.conf`。
+3. 在「覆写模块」中打开内置 `openclash_custom_overwrite.sh`，确认已有 `CONFIG_FILE="$1"` 或等效接收配置路径的代码。审阅 [LOCAL_OVERWRITE.txt](LOCAL_OVERWRITE.txt)，把 BEGIN 到 END 全段原样粘贴到文件末尾的 `exit 0` **之前**，保留原有代码。若无末尾退出行，放到正常执行路径末尾。保留 LF 换行，结束标记 `OC_ROW_RUBY` 须独占一行且顶格。只加一次，切勿作为普通 CONF 订阅或在电脑终端运行。
+4. 启用同名主 CONF、`Multi_Sub_.conf` 和需要的可选模块，全部只匹配选中的主 YAML，例如 `/etc/openclash/config/Chunlion_7_Gemini.yaml`。停用旧版同类模块。保存各模块参数，重新打开检查有无截断。内置片段只处理这两种文件名的临时副本，并检查模块标记。
+5. 准备好至少一条有效订阅后再应用。若快速启动复用了上次结果，需要完整重载才会重新生成。检查 OpenClash 日志里的 `OC-ROWS`，例如 `SUB=2 DOH=3 HOST=0 EMBY=2`。计数是本次生成的提供者数、解析地址数、固定主机数、前置规则数，不能证明地址可用。再核对面板提供者数量、节点前缀和运行配置的 DNS、规则。不要公开运行配置或包含凭据的截图。
+6. 无计数时检查文件名、模块匹配、片段位置、版本和是否完整重载。计数为零时检查编号、竖线、占位符及重复值。若订阅缺失或出现异常，恢复备份的内置覆写、旧模块和旧参数并切回原配置。更新插件后复查内置片段是否保留。
 
-## 机场订阅
+## 旧版迁移与离线生成器
 
-每行填写 `名称=订阅地址`。至少一行，名称不能重复，建议避免地区或倍率关键词。名称也用作节点前缀。保留 `proxy-providers!` 完整替换、独立锚点和原有健康检查设置。
+直接按上表填即可，无需打开 HTML。可选的 [Parameters.html](Parameters.html) 在浏览器本地执行页面脚本，按模块选择标签页。在输入框中每行粘贴一个 Value，按需在固定地址栏填 HOST 内容。点「复制 Key」粘到左栏，再点「复制 Value」粘到同一行右栏。生成器从 1 重新编号，追加时检查已有编号。不要将生成器或本地片段作为远程模块链接。
 
-```text
-Alpha=https://one.example.invalid/sub?token=TOKEN_A
-Beta=https://two.example.invalid/sub?token=TOKEN_B
-```
+旧版聚合参数可将原来的 Key 和 Value 用等号连接后粘贴到对应页。机场用 `OC_SUBS=…`，私有解析用 `OC_DOH=…;OC_HOSTS={}`（有固定地址时换成原映射），媒体用 `OC_EMBY=…`。支持原生成器格式，若手改过映射，请按表手动拆分。点「还原为多行」可编辑。迁移后移除旧 Key。模块原文更新时保留本地参数并复查，切勿把真实值直接写进远程 CONF。
 
-**第 1 行**　左栏 Key 填 `OC_SUBS`，右栏 Value 单独复制下方内容。
-
-```text
-{"Alpha": {<<: *PR, url: "https://one.example.invalid/sub?token=TOKEN_A", override: {additional-prefix: "Alpha "}}, "Beta": {<<: *PR, url: "https://two.example.invalid/sub?token=TOKEN_B", override: {additional-prefix: "Beta "}}}
-```
-
-## 私有 DoH
-
-每行填写 `节点服务器域名后缀=解析地址`。同一个后缀有多个地址时重复写该后缀，生成器会合并列表。自动补齐 `+.` 和 `#DIRECT`。规则根据节点主机名匹配，未命中的节点继续使用主配置的节点 DNS。机场数量与解析器数量相互独立。
-
-```text
-node-a.example.invalid=https://dns1.example.invalid/dns-query/TOKEN_A
-node-a.example.invalid=https://dns2.example.invalid/dns-query/TOKEN_B
-node-b.example.invalid=https://dns3.example.invalid/dns-query/TOKEN_C
-```
-
-服务商指定固定 IP 时，在生成器的固定地址栏按行填写 `解析器主机名=IP`。否则仍需添加第二行，Value 填 `{}`。
-
-**第 1 行**　左栏 Key 填 `OC_DOH`，右栏 Value 单独复制下方内容。
-
-```text
-{"+.node-a.example.invalid":["https://dns1.example.invalid/dns-query/TOKEN_A#DIRECT","https://dns2.example.invalid/dns-query/TOKEN_B#DIRECT"],"+.node-b.example.invalid":["https://dns3.example.invalid/dns-query/TOKEN_C#DIRECT"]}
-```
-
-**第 2 行**　左栏 Key 填 `OC_HOSTS`，右栏 Value 单独复制下方内容。
-
-```text
-{}
-```
-
-## Emby 分流
-
-每行一个域名，匹配该域及下级域名。共享主域时只填媒体专属子域。登录、播放及独享 CDN 域名均可添加。独享 IP 也可单独写成 `203.0.113.10/32` 或 `2001:db8::10/128`。规则前置并沿用原有 Emby 组。
-
-```text
-media-a.example.invalid
-media-b.example.invalid
-```
-
-**第 1 行**　左栏 Key 填 `OC_EMBY`，右栏 Value 单独复制下方内容。
-
-```text
-["DOMAIN-SUFFIX,media-a.example.invalid,Emby","DOMAIN-SUFFIX,media-b.example.invalid,Emby"]
-```
-
-## 使用边界
-
-- 模板没有按条数预留固定槽位，实际可填规模受插件、浏览器与系统参数长度限制。较长的参数请在保存后重新打开核对完整性。
-- 填写真实地址时使用完整 URL。英文分号是模块参数分隔符，链接中的字面分号、单引号、空格等请使用服务商支持的 URL 编码。不要对整条链接二次编码。
-- 离线页面不会向网络发送数据。生成的文本及剪贴板中可能含令牌，请避免公开。移交给他人的应是原始模板。
-- 适配 OpenClash v0.48.002 的[参数读取](https://github.com/vernesong/OpenClash/blob/v0.48.002/luci-app-openclash/root/etc/init.d/openclash#L3192-L3208)与 [YAML 变量展开](https://github.com/vernesong/OpenClash/blob/v0.48.002/luci-app-openclash/root/etc/init.d/openclash#L3405-L3415)。
+实现依据见 OpenClash v0.48.002 的[环境变量导出](https://github.com/vernesong/OpenClash/blob/v0.48.002/luci-app-openclash/root/etc/init.d/openclash#L3192-L3208)和[内置覆写调用顺序](https://github.com/vernesong/OpenClash/blob/v0.48.002/luci-app-openclash/root/etc/init.d/openclash#L3599-L3609)。

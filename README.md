@@ -46,17 +46,19 @@ Flclash-rule/
 │       └── Chunlion_7_Gemini.js           #     进阶版脚本（兼容合并订阅私有 DoH）
 └── OpenClash/                             # OpenClash（OpenWrt 软路由 / 旁路由）专属目录
     ├── README.md                          #   OpenClash 导入、模块直链与排障说明
-    ├── PARAMS.md                          #   通用模块参数填写与旧版迁移指南
-    ├── Parameters.html                    #   离线参数生成器（浏览器本地生成环境变量 Key / Value）
+    ├── PARAMS.md                          #   逐行环境变量参数填写与旧版迁移指南
+    ├── LOCAL_OVERWRITE.txt                #   一次性接入内置覆写的本地解析片段（Ruby）
+    ├── EXAMPLES.txt                       #   逐行环境变量填写示例（SUB / DOH / HOST / EMBY）
+    ├── Parameters.html                    #   离线参数生成器（浏览器本地转换并逐行复制 Key / Value）
     ├── config-rule.yaml                   #   OpenClash 专属模板（轻量版，提供者留空由模块注入）
     ├── Chunlion_7_Gemini.yaml             #   OpenClash 专属模板（进阶版，提供者留空由模块注入）
     ├── my-ad.yaml                         #   可选：个人自定义本地广告规则
     ├── config-rule.conf                   #   轻量版配套主覆写（参数留空，支持直链订阅）
     ├── Chunlion_7_Gemini.conf             #   进阶版配套主覆写（参数留空，支持直链订阅）
     ├── config-rule-overwrite.conf         #   现有外部订阅纯覆写模块（保留原有节点）
-    ├── Multi_Sub_.conf                    #   多机场统一订阅模块（OC_SUBS 参数，proxy-providers!）
-    ├── Private_DoH.conf                   #   私有 DoH 模块（OC_DOH / OC_HOSTS 参数，按需启用）
-    └── Emby_Custom.conf                   #   自定义 Emby 分流模块（OC_EMBY 参数，仅进阶版）
+    ├── Multi_Sub_.conf                    #   多机场逐行订阅模块（SUB1、SUB2…，完整替换提供者）
+    ├── Private_DoH.conf                   #   私有 DoH 逐行模块（DOH1… / HOST1…，按需启用）
+    └── Emby_Custom.conf                   #   自定义 Emby 逐行分流模块（EMBY1…，仅进阶版）
 ```
 
 ---
@@ -117,7 +119,7 @@ Flclash-rule/
 
 ### 🔄 静态 YAML 添加多订阅
 - **FlClash / BettBox**：静态 YAML 均启用 `include-all-providers: true` 并省略 `path:`（由内核自动隔离缓存）；在 `proxy-providers` 下取消第二个订阅块的注释，确保名称与 `additional-prefix` 唯一即可。
-- **OpenClash**：两套主模板的 `proxy-providers` 均留空，统一由 [OpenClash/Multi_Sub_.conf](OpenClash/Multi_Sub_.conf) 通过「环境变量」`OC_SUBS` 动态注入任意数量机场（使用离线工具 [OpenClash/Parameters.html](OpenClash/Parameters.html) 分别复制 Key / Value，详见 [OpenClash/PARAMS.md](OpenClash/PARAMS.md)）。
+- **OpenClash**：两套主模板的 `proxy-providers` 均留空，接入一次 [OpenClash/LOCAL_OVERWRITE.txt](OpenClash/LOCAL_OVERWRITE.txt) 后，由 [OpenClash/Multi_Sub_.conf](OpenClash/Multi_Sub_.conf) 通过逐行环境变量（`SUB1`、`SUB2`…）动态注入任意数量机场（也可使用离线工具 [OpenClash/Parameters.html](OpenClash/Parameters.html) 转换旧参数并逐行复制，详见 [OpenClash/PARAMS.md](OpenClash/PARAMS.md)）。
 
 ### 🏠 链式家宽落地（`dialer-proxy`）
 `FlClash/scripts/*.js` 与 `BettBox/scripts/*.js` 均内置可选的 **「链式家宽落地」**（默认关闭，流量路径 `本机 → 🚀 前置中转 → 🏠 链式家宽落地 → 目标网站`，自动隔离防死循环）：

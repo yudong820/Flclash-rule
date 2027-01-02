@@ -1,31 +1,33 @@
 # 🌐 OpenClash 分流配置（OpenWrt 软路由 / 旁路由）
 
-> ⬅️ [返回项目总览](../README.md) · 📖 [详细参数填写与迁移指南](PARAMS.md) · 🛠️ [离线参数生成器（`Parameters.html`）](Parameters.html)
+> ⬅️ [返回项目总览](../README.md) · 📖 [逐行参数填写与迁移指南（`PARAMS.md`）](PARAMS.md) · 🧩 [本地解析片段（`LOCAL_OVERWRITE.txt`）](LOCAL_OVERWRITE.txt) · 📝 [逐行示例（`EXAMPLES.txt`）](EXAMPLES.txt) · 🛠️ [离线参数生成器（`Parameters.html`）](Parameters.html)
 
 ## 🚀 选一套主配置
 
-> ⚠️ **URL 导入提醒**：请右键（或手机长按）下方 **jsDelivr 加速** / **GitHub Raw** 超链接选择「复制链接地址」，不要复制网页地址栏链接；国内直连建议优先使用 **jsDelivr 加速**。ZIP、文档页与 `Parameters.html` 不能直接作为模块订阅链接。
+> ⚠️ **URL 导入提醒**：请右键（或手机长按）下方 **jsDelivr 加速** / **GitHub Raw** 超链接选择「复制链接地址」，不要复制网页地址栏链接；国内直连建议优先使用 **jsDelivr 加速**。ZIP、文档页、`LOCAL_OVERWRITE.txt`、`EXAMPLES.txt` 与 `Parameters.html` 不能直接作为远程模块订阅链接。
 
 | 版本 | 主 YAML | 同名主覆写（参数留空） | 策略组 | 规则源 | 直链（支持 OpenClash 原文订阅） |
 | :--- | :--- | :--- | ---: | ---: | :--- |
 | **进阶版** | [Chunlion_7_Gemini.yaml](Chunlion_7_Gemini.yaml) | [Chunlion_7_Gemini.conf](Chunlion_7_Gemini.conf) | 47 | 64 | YAML：[jsDelivr](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/Chunlion_7_Gemini.yaml) · [Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/Chunlion_7_Gemini.yaml)<br>CONF：[jsDelivr](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/Chunlion_7_Gemini.conf) · [Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/Chunlion_7_Gemini.conf) |
 | **轻量版** | [config-rule.yaml](config-rule.yaml) | [config-rule.conf](config-rule.conf) | 28 | 26 | YAML：[jsDelivr](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/config-rule.yaml) · [Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/config-rule.yaml)<br>CONF：[jsDelivr](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/config-rule.conf) · [Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/config-rule.conf) |
 
-## 🧩 通用模块（每项功能唯一文件，按需增减不换文件）
+## 🧩 通用模块（逐行环境变量版）
 
-每个功能对应一个文件。增减机场、DoH 或 Emby 条目时，在本地浏览器打开离线工具 [Parameters.html](Parameters.html)（下载链接：[jsDelivr](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/Parameters.html) · [Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/Parameters.html)），逐行输入后在模块齿轮的「环境变量」里逐行填写：先点击 **复制 Key** 粘贴到左栏，再点击 **复制 Value** 粘贴到同一行右栏（机场和 Emby 各 1 行，私有 DoH 用 2 行，无固定 IP 时第 2 行 `OC_HOSTS` 的 Value 为 `{}`）。已有旧版编号参数的用户请先按 [PARAMS.md](PARAMS.md) 转换，勿直接沿用旧参数。
+**先读 [逐行参数指南（`PARAMS.md`）](PARAMS.md)**。必须先将 [本地解析片段（`LOCAL_OVERWRITE.txt`）](LOCAL_OVERWRITE.txt) 一次性接入 OpenClash 内置覆写脚本（最终 `exit 0` 之前）；**单独导入三个 `.conf` 不会生成提供者**。需要完全禁用自定义脚本时请保留上一版。
+
+在对应模块齿轮的「环境变量」里左侧填 Key，右侧填 Value：每个机场（`SUB1`、`SUB2`…）、每个 DoH 地址（`DOH1`、`DOH2`…，可选 `HOST1`…）、每个 Emby 域名或独享 IP（`EMBY1`、`EMBY2`…）各占一行。编号独立、允许跳号、空值与示例占位符自动跳过；可直接参照 [EXAMPLES.txt](EXAMPLES.txt) 填写，或在本地打开 [Parameters.html](Parameters.html)（[jsDelivr](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/Parameters.html) · [Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/Parameters.html)）转换旧参数并逐行复制。无需填固定 IP 时省略 `HOST` 行。
 
 | 模块 | 用途 | 使用条件 | 直链（支持模块订阅） |
 | :--- | :--- | :--- | :--- |
-| [Multi_Sub_.conf](Multi_Sub_.conf) | 统一管理所有机场名称、订阅及节点前缀（`OC_SUBS`） | **两套模板均须启用**，完整替换提供者 | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/Multi_Sub_.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/Multi_Sub_.conf) |
-| [Private_DoH.conf](Private_DoH.conf) | 多个节点域名、每域多个解析地址与可选固定 IP（`OC_DOH` / `OC_HOSTS`） | 需要私有节点解析时按需启用 | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/Private_DoH.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/Private_DoH.conf) |
-| [Emby_Custom.conf](Emby_Custom.conf) | 多个媒体域名及可选独享 IP 前置分流（`OC_EMBY`） | **仅适用于进阶版**（轻量版无 Emby 组） | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/Emby_Custom.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/Emby_Custom.conf) |
+| [Multi_Sub_.conf](Multi_Sub_.conf) | 统一管理所有机场名称、订阅及节点前缀（`SUB1`、`SUB2`…） | **两套模板均须启用**，完整替换提供者 | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/Multi_Sub_.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/Multi_Sub_.conf) |
+| [Private_DoH.conf](Private_DoH.conf) | 多个节点域名、每域多个解析地址与可选固定 IP（`DOH1`… / `HOST1`…） | 需要私有节点解析时按需启用 | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/Private_DoH.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/Private_DoH.conf) |
+| [Emby_Custom.conf](Emby_Custom.conf) | 多个媒体域名及可选独享 IP 前置分流（`EMBY1`、`EMBY2`…） | **仅适用于进阶版**（轻量版无 Emby 组） | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/Emby_Custom.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/Emby_Custom.conf) |
 | [config-rule-overwrite.conf](config-rule-overwrite.conf) | **现有外部订阅纯覆写**（保留原节点，无需参数） | 单独覆写外部机场配置时使用，**勿与主模板叠加** | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/config-rule-overwrite.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/config-rule-overwrite.conf) |
 
 ### 使用要点
 - 主 YAML 与同名主 CONF **保持原文件名且参数留空**；上述模块**仅匹配你选择的主 YAML**（进阶版 `/etc/openclash/config/Chunlion_7_Gemini.yaml` 或轻量版 `/etc/openclash/config/config-rule.yaml`），切勿选「全部配置」。
 - 停用同用途旧模块，避免重复叠加；无使用的功能关闭对应模块。
-- 详细参数语法、示例与旧版编号迁移步骤请阅读 [PARAMS.md](PARAMS.md)。应用前请备份配置与参数，切换可能短暂断网；切勿公开含真实订阅、令牌或私有地址的参数文本。
+- 详细接入步骤、参数格式与旧版参数迁移请阅读 [PARAMS.md](PARAMS.md)。应用前请备份配置与参数，切换可能短暂断网；切勿公开含真实订阅、令牌或私有地址的参数文本。
 
 ---
 

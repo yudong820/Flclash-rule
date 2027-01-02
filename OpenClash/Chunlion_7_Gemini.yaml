@@ -1,7 +1,7 @@
 # OpenClash · Chunlion 7 Gemini 进阶版 · 通用模板
 # 原项目 https://github.com/yudong820/Flclash-rule  |  https://github.com/Chunlion/Clash_Rule-Set
 # 使用原文件名，主 YAML 和同名主 CONF 无需填写参数。
-# 必须启用 Multi_Sub_.conf 模块。机场名和订阅只填在对应模块的参数栏。
+# 逐行版必须接入 LOCAL_OVERWRITE.txt 并启用 Multi_Sub_.conf，至少填写一个有效 SUB 编号参数。
 # 两个境外 DNS 出口分别选路，均可能发出请求。规则下载跟随默认代理。
 # AI 默认选择「美国故转」，按美国节点顺序回退。
 mode: rule

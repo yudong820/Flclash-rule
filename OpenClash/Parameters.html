@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OpenClash · 模块参数生成器</title>
+<title>OpenClash · 逐行参数生成器</title>
 <style>
 :root{color-scheme:light;--ink:#17354a;--muted:#526b7d;--line:#d6e1e7;--accent:#08695e}
 *{box-sizing:border-box}body{margin:0;background:#f2f6f7;color:var(--ink);font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
@@ -27,27 +27,23 @@ textarea{resize:vertical;white-space:pre-wrap;overflow-wrap:anywhere}textarea:fo
 #hint{font-size:14px;margin-bottom:0}footer{font-size:14px;margin-top:18px;color:var(--muted)}
 @media(max-width:660px){main{padding:18px 12px 36px}.pair{grid-template-columns:minmax(0,1fr);gap:10px}.tools button,button{padding:7px 9px;font-size:14px}nav{gap:6px}.bar,.tools{gap:6px}.pair textarea{font-size:13px}h2{font-size:17px}}
 </style></head><body><main>
-<header><div><small>OPENCLASH　 /　离线工具</small><h1>模块参数生成器</h1></div><button id="clear">清空全部</button></header>
-<p>每行输入一项，或粘贴之前保存的完整参数。页面仅在本机处理输入，不发送网络请求，不保存数据。</p>
+<header><div><small>OPENCLASH　 /　离线工具</small><h1>逐行参数生成器</h1></div><button id="clear">清空全部</button></header>
+<p>先按 PARAMS.md 接入 LOCAL_OVERWRITE.txt。每行输入一个项目，空行跳过。也可粘贴旧版 OC_ 完整参数。页面仅在本机处理输入，不发送网络请求，不保存数据。</p>
 <nav aria-label="选择模块"><button data-id="sub" aria-pressed="true">机场订阅</button><button data-id="dns" aria-pressed="false">私有 DoH</button><button data-id="emby" aria-pressed="false">Emby 分流</button></nav>
 <section><div class="bar"><h2 id="title"></h2><div class="tools"><button id="restore">还原为多行</button><button id="example">填入示例</button></div></div>
 <p id="help"></p><label for="rows" id="label"></label>
 <textarea id="rows" rows="4" spellcheck="false" autocomplete="off"></textarea>
-<div id="fixed" hidden><label for="hosts">可选 · 解析器固定地址，每行填写 主机名=IP</label>
-<textarea id="hosts" rows="2" placeholder="resolver.example.invalid=192.0.2.10" spellcheck="false" autocomplete="off"></textarea></div>
+<div id="fixed" hidden><label for="hosts">可选 · 解析器固定地址，每行填写 主机名|IP</label>
+<textarea id="hosts" rows="2" placeholder="resolver.example.invalid|192.0.2.10" spellcheck="false" autocomplete="off"></textarea></div>
 <output id="state" aria-live="polite"></output></section>
 <section aria-label="生成的环境变量"><div class="bar"><h2>环境变量</h2><span id="qty"></span></div>
 <p id="hint"></p>
-<div class="pair" id="pair0">
+<div id="pairs"></div>
+<template id="pairTemplate"><div class="pair">
 <div><div class="cellhead"><label for="k0">Key</label><button data-target="k0" disabled>复制 Key</button></div>
 <input id="k0" readonly spellcheck="false" autocomplete="off"></div>
 <div><div class="cellhead"><label for="v0">Value</label><button class="valuebtn" data-target="v0" disabled>复制 Value</button></div>
-<textarea id="v0" rows="3" readonly spellcheck="false" autocomplete="off" placeholder="填写上方内容后自动生成"></textarea></div></div>
-<div class="pair" id="pair1" hidden>
-<div><div class="cellhead"><label for="k1">Key</label><button data-target="k1" disabled>复制 Key</button></div>
-<input id="k1" readonly spellcheck="false" autocomplete="off"></div>
-<div><div class="cellhead"><label for="v1">Value</label><button class="valuebtn" data-target="v1" disabled>复制 Value</button></div>
-<textarea id="v1" rows="1" readonly spellcheck="false" autocomplete="off" placeholder="填写上方内容后自动生成"></textarea></div></div>
+<textarea id="v0" rows="2" readonly spellcheck="false" autocomplete="off"></textarea></div></div></template>
 <output id="notice" role="status" aria-live="polite"></output></section>
 <footer>主 YAML 和同名主 CONF 的参数留空。请勿分享含令牌的参数或截图。「清空全部」仅清除页面内容，剪贴板需另行清理。</footer>
 </main>
@@ -62,7 +58,7 @@ function convert(kind,source,hosts=''){
   return v
  }
  const lines=s=>s.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
- const pair=x=>{const i=x.indexOf('=');if(i<1)fail('请按左侧名称或域名、等号、右侧地址填写。');return [x.slice(0,i).trim(),x.slice(i+1).trim()]};
+ const pair=x=>{const i=x.search(/[|=]/);if(i<1)fail('请用英文竖线 | 分隔名称或域名和地址。');return [x.slice(0,i).trim(),x.slice(i+1).trim()]};
  function domain(s){
   s=clean(s).toLowerCase().replace(/^\+\./,'').replace(/\.$/,'');
   if(s.length>253||!s.includes('.')||/^[0-9.]+$/.test(s)||s.split('.').some(t=>!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(t)))fail('域名格式有误。请去掉协议、端口、路径和通配符，国际化域名请用 Punycode。');
@@ -71,7 +67,10 @@ function convert(kind,source,hosts=''){
  function url(s,doh=false){
   s=clean(s);
   if(doh)s=s.replace(/#DIRECT$/i,'');
-  if(/\s/.test(s)||!/^https?:\/\//i.test(s)||!validURL(s)|| (doh&&(!/^https:\/\//i.test(s)||s.includes('#'))))fail('地址格式有误。请填完整链接，DoH 使用 HTTPS，模板自动加 #DIRECT。');
+  if(/[\s|<>#]/.test(s)||!/^https?:\/\/(?:\[[a-fA-F0-9:]+\]|[a-zA-Z0-9.-]+)(?::[0-9]{1,5})?(?:[/?].*)?$/.test(s)||!validURL(s)||(doh&&!s.startsWith('https://')))fail('地址格式有误。请填完整链接，DoH 使用 HTTPS，模板自动加 #DIRECT。');
+  const parsed=new URL(s);
+  if(parsed.port==='0')fail('请检查端口号。');
+  if(!parsed.hostname.includes(':')&&!/^[\d.]+$/.test(parsed.hostname))domain(parsed.hostname);
   return s
  }
  function ip(s){
@@ -154,15 +153,39 @@ function restore(kind,line){
 }
 const el=id=>document.getElementById(id);
 const options={
- sub:['Multi_Sub_.conf','机场名称=完整订阅链接','使用唯一的简短名称，避开空格和地区关键词。完整替换已有提供者，至少需要一个机场。','Alpha=https://one.example.invalid/sub?token=TOKEN_A\nBeta=https://two.example.invalid/sub?token=TOKEN_B'],
- dns:['Private_DoH.conf','节点域名后缀=完整 DoH 地址','同一后缀可以重复填写，每行一个地址。自动补 +. 和 #DIRECT。没有私有解析需求时停用此模块。','node-a.example.invalid=https://dns1.example.invalid/dns-query/TOKEN_A\nnode-a.example.invalid=https://dns2.example.invalid/dns-query/TOKEN_B\nnode-b.example.invalid=https://dns3.example.invalid/dns-query/TOKEN_C'],
+ sub:['Multi_Sub_.conf','机场名称|完整订阅链接','名称须唯一，避开空格、策略组名和地区关键词。至少填写一个有效机场。','Alpha|https://one.example.invalid/sub?token=TOKEN_A\nBeta|https://two.example.invalid/sub?token=TOKEN_B'],
+ dns:['Private_DoH.conf','节点域名后缀|完整 DoH 地址','同一后缀可以重复填写，每行一个地址。自动补 +. 和 #DIRECT。无固定地址时下栏留空。','node-a.example.invalid|https://dns1.example.invalid/dns-query/TOKEN_A\nnode-a.example.invalid|https://dns2.example.invalid/dns-query/TOKEN_B\nnode-b.example.invalid|https://dns3.example.invalid/dns-query/TOKEN_C'],
  emby:['Emby_Custom.conf','主域名、专用子域或独享 IP 网段','仅进阶版使用。每行一个域名，不加协议、端口、路径。仅独享 IP 可用 /32 或 /128，避免共享 CDN。','media-a.example.invalid\nmedia-b.example.invalid']
 };
 let tab='sub', revision=0, current='',copySequence=0;
 const drafts={sub:'',dns:'',emby:''};
-const keys={sub:['OC_SUBS'],dns:['OC_DOH','OC_HOSTS'],emby:['OC_EMBY']};
 const rows=el('rows'),state=el('state'),notice=el('notice'),hosts=el('hosts');
-const buttons=Array.from(document.querySelectorAll('button[data-target]'));
+let buttons=[];
+function unpack(kind,line){
+ const data=restore(kind,line);
+ const normal=s=>s.split('\n').filter(Boolean).map(x=>x.replace('=','|'));
+ const items=kind==='emby'?data.rows.split('\n').filter(Boolean):normal(data.rows);
+ const fixed=normal(data.hosts);
+ const key={sub:'SUB',dns:'DOH',emby:'EMBY'}[kind];
+ return {items,fixed,fields:items.map((v,i)=>[key+(i+1),v]).concat(fixed.map((v,i)=>['HOST'+(i+1),v]))}
+}
+function showPairs(fields){
+ const box=el('pairs');box.replaceChildren();buttons=[];
+ fields.forEach(([key,value],i)=>{
+  const row=el('pairTemplate').content.cloneNode(true);
+  for(const [kind,content] of [['k',key],['v',value]]){
+   const field=row.querySelector('#'+kind+'0'),id=kind+i;
+   const button=row.querySelector('[data-target="'+kind+'0"]');
+   row.querySelector('label[for="'+kind+'0"]').htmlFor=id;
+   field.id=id;field.value=content;button.dataset.target=id;
+   button.setAttribute('aria-label',button.textContent+' · '+key);
+   button.disabled=false;button.onclick=()=>copyField(button);buttons.push(button)
+  }
+  box.append(row)
+ });
+ el('qty').textContent='共 '+fields.length+' 行';
+ el('restore').disabled=!current
+}
 function resetButton(b){
  clearTimeout(b.timer);b.classList.remove('done');
  b.textContent=b.dataset.target[0]==='k'?'复制 Key':'复制 Value';
@@ -170,10 +193,7 @@ function resetButton(b){
 function refresh(){
  revision++;current='';state.className='';notice.textContent='';notice.className='';
  drafts[tab]=rows.value;
- const list=keys[tab];
- el('pair1').hidden=list.length===1;
- el('qty').textContent='共 '+list.length+' 行';
- el('hint').textContent='在模块齿轮的「环境变量」中，先复制 Key 粘贴到左栏，再复制 Value 粘贴到同一行右栏。'+(tab==='dns'?'请添加两行，没有固定 IP 时第二行的 Value 保留 {}。':'无需另外输入等号。');
+ el('hint').textContent='每组对应环境变量的一行。左栏填 Key，右栏填 Value。生成器从 1 重新编号，追加时请避开已有 Key。';
  let values=[];
  try{
   const raw=rows.value.trim(),fromLine=/^OC_(SUBS|DOH|EMBY)=/.test(raw);
@@ -184,27 +204,11 @@ function refresh(){
    line=raw
   }else line=convert(tab,rows.value,tab==='dns'?hosts.value:'');
   if(line){
-   const parts=line.split(';');
-   if(parts.length!==list.length)throw new Error('参数行数不匹配，请检查输入。');
-   const result=parts.map((s,i)=>{
-    const prefix=list[i]+'=';
-    if(!s.startsWith(prefix)||s.length===prefix.length)throw new Error('参数不完整，请检查输入。');
-    return s.slice(prefix.length);
-   });
-   current=line;values=result;
-   state.textContent=(fromLine?'已拆分旧版整行参数。':'')+(/\.invalid\b|REPLACE_ME|TOKEN_[A-Z]/i.test(line)?'含示例占位符，使用前请替换。':'已生成，复制前请核对内容。');
+   values=unpack(tab,line).fields;current=line;
+   state.textContent=(fromLine?'已拆分旧版整行参数。':'')+(/\.invalid\b|REPLACE_ME|TOKEN_[A-Z]|192\.0\.2\.|198\.51\.100\.|203\.0\.113\.|2001:db8:/i.test(line)?'示例占位符不会生效，请替换后使用。':'已生成，复制前请核对内容。');
   }else state.textContent='等待输入，可点「填入示例」查看效果。';
  }catch(e){state.className='bad';state.textContent=/^OC_/.test(rows.value.trim())?'无法识别完整参数，请检查模块、格式与固定地址栏。':e.message}
- for(let i=0;i<2;i++){
-  el('k'+i).value=list[i]||'';
-  el('v'+i).value=values[i]||'';
- }
- for(const b of buttons){
-  resetButton(b);
-  const id=b.dataset.target,idx=Number(id[1]);
-  b.disabled=!el(id).value;
-  b.setAttribute('aria-label',b.textContent+' · '+(list[idx]||''));
- }
+ showPairs(values)
 }
 function choose(t){
  tab=t;const [name,label,desc,demo]=options[t];
@@ -218,8 +222,8 @@ rows.oninput=hosts.oninput=refresh;
 el('restore').onclick=()=>{
  try{
   if(!current)return;
-  const data=restore(tab,current);rows.value=data.rows;
-  if(tab==='dns')hosts.value=data.hosts;
+  const data=unpack(tab,current);rows.value=data.items.join('\n');
+  if(tab==='dns')hosts.value=data.fixed.join('\n');
   refresh()
  }catch{state.className='bad';state.textContent='请检查参数与所选模块是否匹配。'}
 };
@@ -234,7 +238,7 @@ async function copyField(b){
  if(!value||b.disabled)return;
  const stamp=revision,seq=++copySequence;
  const active=()=>stamp===revision&&seq===copySequence;
- const label=el('k'+id[1]).value+' 的 '+(id[0]==='k'?'Key':'Value');
+ const label=el('k'+id.slice(1)).value+' 的 '+(id[0]==='k'?'Key':'Value');
  for(const item of buttons)resetButton(item);
  notice.className='';notice.textContent='';
  try{
@@ -253,6 +257,5 @@ async function copyField(b){
  notice.textContent='已复制 '+label+'，请粘贴到'+(id[0]==='k'?'左侧 Key 栏。':'右侧 Value 栏。');
  b.timer=setTimeout(()=>resetButton(b),1700);
 }
-for(const b of buttons)b.onclick=()=>copyField(b);
 choose(tab);
 </script></body></html>
