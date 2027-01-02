@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenClash · 模块参数生成器</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#183247;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1020px;padding:38px 22px 64px;margin:auto}header,nav,.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+h1{font-size:clamp(24px,4vw,34px);margin:5px 0;letter-spacing:-.6px}h2{font-size:19px;margin:0}
+p{margin:6px 0 14px;color:#455d72}small{color:#126757;font-weight:650;letter-spacing:1px}
+nav{justify-content:start;margin:24px 0 12px}button{background:white;border:1px solid #c9d6df;color:#183247;cursor:pointer;padding:9px 16px;font:inherit;font-weight:600;border-radius:9px}button:hover{border-color:#087669}
+button[aria-pressed=true],#copy{background:#05665e;border-color:#05665e;color:white}button:disabled{opacity:.45;cursor:default}
+section{background:white;border:1px solid #dce5ec;padding:clamp(14px,3vw,28px);border-radius:16px;box-shadow:0 4px 18px #17385407}
+textarea{font:14px/1.65 Consolas,monospace;display:block;width:100%;border-radius:8px;border:1px solid #bacdd8;resize:vertical;padding:12px;margin:6px 0 12px;white-space:pre-wrap;overflow-wrap:anywhere;color:#183247;background:#fafcfd}
+textarea:focus-visible,button:focus-visible{outline:3px solid #60cabc}
+label{font-weight:600}output{color:#126757;overflow-wrap:anywhere}output.bad{color:#a23818}#out{background:#eff8f7}
+footer{font-size:14px;margin-top:20px;color:#455d72}code{color:#06584f}
+</style></head><body><main><header><div><small>OPENCLASH　 /　离线工具</small><h1>模块参数生成器</h1></div><button id="clear">清空全部</button></header>
+<p>每行一项，可直接粘贴旧版编号参数。生成后复制到对应模块齿轮里的「参数」栏。页面不发送请求，不写入本地存储。</p>
+<nav><button data-id="sub" aria-pressed="true">机场订阅</button><button data-id="dns" aria-pressed="false">私有 DoH</button><button data-id="emby" aria-pressed="false">Emby 分流</button></nav>
+<section><div class="bar"><h2 id="title"></h2><div><button id="restore">还原为多行</button> <button id="example">填入示例</button></div></div>
+<p id="help"></p><label for="rows" id="label"></label>
+<textarea id="rows" rows="7" spellcheck="false" autocomplete="off"></textarea>
+<div id="fixed" hidden><label for="hosts">可选 · 解析器固定地址，每行填 主机名=IP</label>
+<textarea id="hosts" rows="2" placeholder="resolver.example.invalid=192.0.2.10" spellcheck="false" autocomplete="off"></textarea></div>
+<div class="bar"><label for="out">单行参数</label><button id="copy" disabled>复制参数</button></div>
+<textarea id="out" rows="4" readonly spellcheck="false" placeholder="填写上方内容后自动生成"></textarea>
+<output id="state" aria-live="polite"></output></section>
+<footer>主 YAML 和同名主 CONF 的参数留空。只复制生成的单行参数，保留其中的引号、空格与符号。参数中含有个人信息，请勿公开分享。使用后可清空全部内容，剪贴板需另行清理。</footer>
+</main>
+<script>
+function convert(kind,source,hosts=''){
+ function validURL(v){try{new URL(v);return true}catch{return false}}
+ const input=source.trim(), q=JSON.stringify;
+ if(!input && !(kind==='dns' && hosts.trim()))return '';
+ function fail(msg){throw new Error(msg)}
+ function clean(v){
+  if(!v || /[;'\\\x00-\x1F"]/.test(v))fail('有空值或不支持的字符。请检查英文分号、引号、反斜线和换行。');
+  return v
+ }
+ const lines=s=>s.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const pair=x=>{const i=x.indexOf('=');if(i<1)fail('请按左侧名称或域名、等号、右侧地址填写。');return [x.slice(0,i).trim(),x.slice(i+1).trim()]};
+ function domain(s){
+  s=clean(s).toLowerCase().replace(/^\+\./,'').replace(/\.$/,'');
+  if(s.length>253||!s.includes('.')||/^[0-9.]+$/.test(s)||s.split('.').some(t=>!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(t)))fail('域名格式有误。请去掉协议、端口、路径和通配符，国际化域名请用 Punycode。');
+  return s
+ }
+ function url(s,doh=false){
+  s=clean(s);
+  if(doh)s=s.replace(/#DIRECT$/i,'');
+  if(/\s/.test(s)||!/^https?:\/\//i.test(s)||!validURL(s)|| (doh&&(!/^https:\/\//i.test(s)||s.includes('#'))))fail('地址格式有误。请填完整链接，DoH 使用 HTTPS，模板自动加 #DIRECT。');
+  return s
+ }
+ function ip(s){
+  if(!s.includes(':')){const oct=s.split('.');if(oct.length===4&&oct.every(x=>/^(0|[1-9]\d{0,2})$/.test(x)&&+x<=255))return 4}
+  else if(/^[0-9a-f:.]+$/i.test(s)&&validURL('https://['+s+']/'))return 6;
+  fail('IP 地址格式有误。')
+ }
+ const seen=new Set(), entries=[],set={},names=new Set(),addresses=new Set(),rules=[],ans=new Map(),fixed=new Map();
+ function addHost(d,v){d=domain(d);ip(v);if(fixed.has(d))fail('同一解析器域名只能指定一次固定 IP。');fixed.set(d,v)}
+ let inputRows=lines(input);
+ const numbered=/^(?:SUB_(?:NAME|URL)\d+|DOH_(?:DOMAIN\d+|URL\d+[A-Z]?|HOST|IP)|EMBY_(?:DOMAIN\d+|CIDR[46]))=/;
+ if(numbered.test(input)){
+  for(const row of inputRows.flatMap(x=>x.split(';')).filter(Boolean)){
+   const [key,v]=pair(row.trim());
+   if(!numbered.test(key+'=')||Object.prototype.hasOwnProperty.call(set,key))fail('旧参数有重复或未知键，请检查模块类型和分隔符。');
+   set[key]=clean(v)
+  }
+  inputRows=[];
+  const take=k=>{if(!Object.prototype.hasOwnProperty.call(set,k))fail('缺少配对参数 '+k);seen.add(k);return set[k]};
+  for(const k of Object.keys(set)){
+   let m;
+   if(kind==='sub'&&(m=k.match(/^SUB_NAME(\d+)$/)))inputRows.push(take(k)+'='+take('SUB_URL'+m[1]));
+   if(kind==='dns'&&(m=k.match(/^DOH_URL(\d+)[A-Z]?$/)))inputRows.push(take('DOH_DOMAIN'+m[1])+'='+take(k));
+   if(kind==='dns'&&k==='DOH_HOST')addHost(take(k),take('DOH_IP'));
+   if(kind==='emby'&&/^EMBY_(DOMAIN\d+|CIDR[46])$/.test(k))inputRows.push(take(k))
+  }
+  if(seen.size!==Object.keys(set).length)fail('存在不配对的旧参数，或粘贴到了其他模块。')
+ }
+ for(const row of inputRows){
+  if(kind==='sub'){
+   const [n,v]=pair(row),u=url(v);
+   if(!/^[\p{L}\p{N}_-]+$/u.test(n)||/^(?:DIRECT|REJECT|GLOBAL|PASS|REJECT-DROP)$/i.test(n))fail('机场名请使用中文、字母、数字、短横线或下划线，避开保留名称。');
+   if(names.has(n)||addresses.has(u))fail('机场名称或订阅地址重复。');
+   names.add(n);addresses.add(u);
+   entries.push(q(n)+': {<<: *PR, url: '+q(u)+', override: {additional-prefix: '+q(n+' ')+'}}')
+  }else if(kind==='dns'){
+   const [n,v]=pair(row),d='+.'+domain(n),u=url(v,true)+'#DIRECT';
+   if(!ans.has(d))ans.set(d,[]);
+   if(!ans.get(d).includes(u))ans.get(d).push(u)
+  }else{
+   if(row.includes('/')){
+    const [a,p,...rest]=row.split('/'),v=ip(a);
+    if(rest.length||!/^\d{1,3}$/.test(p)||+p!==(v===4?32:128))fail('仅接受独享 IP，IPv4 用 /32，IPv6 用 /128。');
+    rules.push((v===4?'IP-CIDR':'IP-CIDR6')+','+a+'/'+p+',Emby,no-resolve')
+   }else rules.push('DOMAIN-SUFFIX,'+domain(row)+',Emby')
+  }
+ }
+ for(const s of lines(hosts))addHost(...pair(s));
+ if(kind==='sub')return 'OC_SUBS={'+entries.join(', ')+'}';
+ if(kind==='dns')return 'OC_DOH='+q(Object.fromEntries(ans))+';OC_HOSTS='+q(Object.fromEntries(fixed));
+ return 'OC_EMBY='+q([...new Set(rules)])
+}
+function restore(kind,line){
+ function bad(){throw new Error('参数格式不匹配。请粘贴本页生成的完整单行参数或旧版编号参数。')}
+ const result=[],fixed=[];
+ const pairs=o=>Object.entries(o).map(([k,v])=>k+'='+v);
+ if(kind==='sub'&&line.startsWith('OC_SUBS={')&&line.endsWith('}')){
+  let body=line.slice('OC_SUBS={'.length,-1);
+  while(body){
+   const m=body.match(/^"([^"]+)": \{<<: \*PR, url: "([^"]+)", override: \{additional-prefix: "([^"]+)"\}\}(, |$)/);
+   if(!m||m[1]+' '!==m[3])bad();
+   result.push(m[1]+'='+m[2]);body=body.slice(m[0].length)
+  }
+ }else if(kind==='dns'&&line.startsWith('OC_DOH=')){
+  const [d,h,...rest]=line.slice(7).split(';OC_HOSTS=');if(!h||rest.length)bad();
+  for(const [k,urls] of Object.entries(JSON.parse(d))){
+   if(!Array.isArray(urls))bad();
+   for(const link of urls)result.push(k.replace(/^\+\./,'')+'='+link.replace(/#DIRECT$/,''))
+  }
+  fixed.push(...pairs(JSON.parse(h)))
+ }else if(kind==='emby'&&line.startsWith('OC_EMBY=')){
+  for(const rule of JSON.parse(line.slice(8))){
+   const match=rule.match(/^(?:DOMAIN-SUFFIX|IP-CIDR6?),([^,]+),Emby(?:,no-resolve)?$/);
+   if(!match)bad();result.push(match[1])
+  }
+ }else bad();
+ const rows=result.join('\n'),hosts=fixed.join('\n');
+ if(convert(kind,rows,hosts)!==line)bad();
+ return {rows,hosts}
+}
+const el=id=>document.getElementById(id);
+const options={
+ sub:['Multi_Sub_.conf','机场名称=完整订阅链接','使用唯一的简短名称，避开空格和地区关键词。完整替换已有提供者，至少需要一个机场。','Alpha=https://one.example.invalid/sub?token=TOKEN_A\nBeta=https://two.example.invalid/sub?token=TOKEN_B'],
+ dns:['Private_DoH.conf','节点域名后缀=完整 DoH 地址','同一后缀可以重复填写，每行一个地址。自动补 +. 和 #DIRECT。没有私有解析需求时停用此模块。','node-a.example.invalid=https://dns1.example.invalid/dns-query/TOKEN_A\nnode-a.example.invalid=https://dns2.example.invalid/dns-query/TOKEN_B\nnode-b.example.invalid=https://dns3.example.invalid/dns-query/TOKEN_C'],
+ emby:['Emby_Custom.conf','主域名、专用子域或独享 IP 网段','仅进阶版使用。每行一个域名，不加协议、端口、路径。仅独享 IP 可用 /32 或 /128，避免共享 CDN。','media-a.example.invalid\nmedia-b.example.invalid']
+};
+let tab='sub';
+const drafts={sub:'',dns:'',emby:''};
+const rows=el('rows'),out=el('out'),state=el('state');
+function refresh(){
+ drafts[tab]=rows.value;
+ out.value='';state.className='';
+ try{
+ if(/^OC_/.test(rows.value.trim())&&/^OC_(SUBS|DOH|EMBY)=/.test(rows.value.trim())){state.textContent='点击「还原为多行」即可继续编辑。';el('copy').disabled=true;return}
+ out.value=convert(tab,rows.value,tab==='dns'?el('hosts').value:'');
+ state.textContent=!out.value?'等待输入':/\.invalid\b|REPLACE_ME|TOKEN_[A-Z]/i.test(out.value)?'当前含示例占位符，使用前请替换。':'已生成 '+out.value.length+' 个字符。请核对地址后复制。';
+ }catch(e){state.className='bad';state.textContent=e.message}
+ el('copy').disabled=!out.value
+}
+function choose(t){
+ tab=t;const [name,label,desc,demo]=options[t];
+ el('title').textContent=name;el('label').textContent=label;el('help').textContent=desc;
+ el('fixed').hidden=t!=='dns';rows.value=drafts[t];rows.placeholder=demo;
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===t)));
+ refresh()
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>choose(b.dataset.id));
+rows.oninput=el('hosts').oninput=refresh;
+el('restore').onclick=()=>{try{const data=restore(tab,rows.value.trim().startsWith('OC_')?rows.value.trim():out.value);rows.value=data.rows;if(tab==='dns')el('hosts').value=data.hosts;refresh()}catch{state.className='bad';state.textContent='请先粘贴完整的本模块参数，或使用示例。'}};
+el('example').onclick=()=>{if(rows.value&&!confirm('替换当前输入为示例？'))return;rows.value=options[tab][3];refresh()};
+el('clear').onclick=()=>{if(!confirm('清空三页输入和生成的参数？'))return;for(const k in drafts)drafts[k]='';el('hosts').value='';choose(tab)};
+el('copy').onclick=async()=>{out.select();try{await navigator.clipboard.writeText(out.value);state.textContent='已复制，请粘贴到对应模块的参数栏。'}catch{state.textContent='已选中整行，请按 Ctrl+C 或使用系统复制。'}};
+choose(tab);
+</script></body></html>

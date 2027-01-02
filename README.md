@@ -45,25 +45,18 @@ Flclash-rule/
 │       ├── config-rule.js                 #     轻量版脚本（兼容合并订阅私有 DoH）
 │       └── Chunlion_7_Gemini.js           #     进阶版脚本（兼容合并订阅私有 DoH）
 └── OpenClash/                             # OpenClash（OpenWrt 软路由 / 旁路由）专属目录
-    ├── README.md                          #   OpenClash 导入与排障说明
-    ├── config-rule.yaml                   #   OpenClash 专属静态配置（轻量版）
-    ├── Chunlion_7_Gemini.yaml             #   OpenClash 专属模板配置（进阶版，提供者留空供模块传参）
+    ├── README.md                          #   OpenClash 导入、模块直链与排障说明
+    ├── PARAMS.md                          #   通用模块参数填写与旧版迁移指南
+    ├── Parameters.html                    #   离线参数生成器（浏览器本地生成单行 param）
+    ├── config-rule.yaml                   #   OpenClash 专属模板（轻量版，提供者留空由模块注入）
+    ├── Chunlion_7_Gemini.yaml             #   OpenClash 专属模板（进阶版，提供者留空由模块注入）
     ├── my-ad.yaml                         #   可选：个人自定义本地广告规则
-    ├── config-rule.conf                   #   本地模板传参模块（轻量版）
+    ├── config-rule.conf                   #   轻量版配套主覆写（参数留空，支持直链订阅）
     ├── Chunlion_7_Gemini.conf             #   进阶版配套主覆写（参数留空，支持直链订阅）
-    ├── config-rule-overwrite.conf         #   现有订阅纯覆写模块（保留原有节点）
-    ├── Multi_Sub_Param.conf               #   参数化多机场模块：多机场 param 传参（proxy-providers!）
-    ├── Private_DoH_3_1_1.conf             #   参数化私有 DoH 模块：3 组节点域名 3+1+1（param 传参）
-    ├── Multi_Sub.conf                     #   本地编辑版：追加第 2/3 个机场订阅（proxy-providers+）
-    ├── Private_DoH.conf                   #   本地编辑版：按节点域名合并私有 DoH
-    ├── Emby_Custom.conf                   #   本地编辑版：自定义 Emby 域名分流（仅进阶版，+rules 前置）
-    └── Emby/                              #   参数化 Emby 分流模块（1～6 个域名，param 传参，仅进阶版）
-        ├── Emby_Custom_1.conf             #     1 个 Emby 域名
-        ├── Emby_Custom_2.conf             #     2 个 Emby 域名
-        ├── Emby_Custom_3.conf             #     3 个 Emby 域名
-        ├── Emby_Custom_4.conf             #     4 个 Emby 域名
-        ├── Emby_Custom_5.conf             #     5 个 Emby 域名
-        └── Emby_Custom.conf               #     6 个 Emby 域名
+    ├── config-rule-overwrite.conf         #   现有外部订阅纯覆写模块（保留原有节点）
+    ├── Multi_Sub_.conf                    #   多机场统一订阅模块（OC_SUBS 参数，proxy-providers!）
+    ├── Private_DoH.conf                   #   私有 DoH 模块（OC_DOH / OC_HOSTS 参数，按需启用）
+    └── Emby_Custom.conf                   #   自定义 Emby 分流模块（OC_EMBY 参数，仅进阶版）
 ```
 
 ---
@@ -114,7 +107,7 @@ Flclash-rule/
 | :--- | :--- | :--- |
 | **FlClash**（Concord 内核） | 已有订阅优先绑定 `scripts/*.js`；或直接导入静态 `*.yaml` | [🚀 查看 FlClash 快速上手](FlClash/README.md) |
 | **BettBox**（Mihomo 内核） | 已有订阅优先绑定 `scripts/*.js`（原生图形化开关与私有 DoH）；或导入 `*.yaml` | [🧰 查看 BettBox 快速上手](BettBox/README.md) |
-| **OpenClash**（OpenWrt 软路由） | 直接上传 `*.yaml`、本地模板传参 `*.conf` 或现有订阅纯覆写 | [🌐 查看 OpenClash 快速上手](OpenClash/README.md) |
+| **OpenClash**（OpenWrt 软路由） | 主模板 YAML + 同名主 CONF + `Multi_Sub_.conf` 等通用参数化模块（配合离线 `Parameters.html`）或现有订阅纯覆写 | [🌐 查看 OpenClash 快速上手](OpenClash/README.md) |
 
 > 💡 **Clash Verge Rev / Clash Party / Clash Meta for Android** 用户可直接参考 [BettBox/README.md](BettBox/README.md) 获取通用 Mihomo 静态配置与脚本直链。
 
@@ -123,7 +116,8 @@ Flclash-rule/
 ## ⚙️ 进阶配置与常见问题
 
 ### 🔄 静态 YAML 添加多订阅
-所有静态 YAML 均启用 `include-all-providers: true` 并省略 `path:`（由内核自动隔离缓存）。在 `proxy-providers` 下取消第二个订阅块的注释，确保名称与 `additional-prefix` 唯一即可（使用同名 `.conf` 传参模块时保留首个键名 `Airport1` / `Provider1`）。
+- **FlClash / BettBox**：静态 YAML 均启用 `include-all-providers: true` 并省略 `path:`（由内核自动隔离缓存）；在 `proxy-providers` 下取消第二个订阅块的注释，确保名称与 `additional-prefix` 唯一即可。
+- **OpenClash**：两套主模板的 `proxy-providers` 均留空，统一由 [OpenClash/Multi_Sub_.conf](OpenClash/Multi_Sub_.conf) 通过 `OC_SUBS` 单行参数动态注入任意数量机场（使用离线工具 [OpenClash/Parameters.html](OpenClash/Parameters.html) 生成，详见 [OpenClash/PARAMS.md](OpenClash/PARAMS.md)）。
 
 ### 🏠 链式家宽落地（`dialer-proxy`）
 `FlClash/scripts/*.js` 与 `BettBox/scripts/*.js` 均内置可选的 **「链式家宽落地」**（默认关闭，流量路径 `本机 → 🚀 前置中转 → 🏠 链式家宽落地 → 目标网站`，自动隔离防死循环）：
@@ -156,7 +150,7 @@ Flclash-rule/
 - 全部 6 份主配置及衍生样例（含脚本输出、多订阅、本地广告与模拟覆写）共 **69 项**通过 **Mihomo v1.19.36** 配置校验；
 - `FlClash/` 两份主配置及衍生样例通过 **Concord v0.1.1.3** 桌面端与 Android 端配置校验（各 **36 项**）；
 - 4 份拓展脚本完成 **264 项**单开关组合与静态/动态节点模拟测试（校验不涉及真实机场节点测速、私有 DNS 实机连通或路由器端模块命令）；
-- 本次更新已完成全部静态 YAML / 覆写模块的策略组引用一致性校验、4 份拓展脚本 Node.js 实跑输出校验，以及 `OpenClash/Multi_Sub.conf` / `OpenClash/Emby_Custom.conf` 离线合并模拟校验（以上 Mihomo / Concord 内核批量校验为早期基线记录）。
+- 本次更新已完成全部静态 YAML / 覆写模块的策略组引用一致性校验、4 份拓展脚本 Node.js 实跑输出校验，以及 OpenClash 通用参数化模块（`Multi_Sub_.conf` / `Private_DoH.conf` / `Emby_Custom.conf`）离线变量展开与合并模拟校验（以上 Mihomo / Concord 内核批量校验为早期基线记录）。
 
 ---
 
