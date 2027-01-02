@@ -198,6 +198,13 @@ proxy-groups:
       - 🇺🇲 美国节点
       - 🌐 全部节点
       - 直连
+  - type: select
+    include-all-providers: true
+    empty-fallback: REJECT
+    exclude-type: direct|reject
+    name: 🌐 全部节点
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
+    exclude-filter: (?i)直连|拒绝
   - name: 跨区故障转移
     type: fallback
     proxies:
@@ -213,12 +220,28 @@ proxy-groups:
     max-failed-times: 3
     lazy: true
     empty-fallback: REJECT
-  - name: 📹 YouTube
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Bypass.svg
+  - type: url-test
+    include-all-providers: true
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 900
+    timeout: 5000
+    max-failed-times: 8
+    empty-fallback: REJECT
+    tolerance: 80
+    lazy: true
+    exclude-type: direct|reject
+    name: ♻️ 自动选择
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+    exclude-filter: (?i)直连|拒绝|(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))
+  - name: 🤖 ChatGPT
     type: select
-    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/YouTube.svg
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/OpenAI.svg
     proxies:
-      - 🚀 默认代理
       - 🔯 美国故转
+      - AI应急故转
+      - 🚀 默认代理
       - 🔯 香港故转
       - 🔯 日本故转
       - 🔯 狮城故转
@@ -253,13 +276,12 @@ proxy-groups:
       - 🇺🇲 美国节点
       - 🌐 全部节点
       - 直连
-  - name: 🤖 ChatGPT
+  - name: 👨🏿‍💻 GitHub
     type: select
-    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/OpenAI.svg
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/GitHub.svg
     proxies:
-      - 🔯 美国故转
-      - AI应急故转
       - 🚀 默认代理
+      - 🔯 美国故转
       - 🔯 香港故转
       - 🔯 日本故转
       - 🔯 狮城故转
@@ -274,9 +296,9 @@ proxy-groups:
       - 🇺🇲 美国节点
       - 🌐 全部节点
       - 直连
-  - name: 👨🏿‍💻 GitHub
+  - name: 🪟 Microsoft
     type: select
-    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/GitHub.svg
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Microsoft.svg
     proxies:
       - 🚀 默认代理
       - 🔯 美国故转
@@ -314,9 +336,29 @@ proxy-groups:
       - 🇺🇲 美国节点
       - 🌐 全部节点
       - 直连
-  - name: 🪟 Microsoft
+  - name: 📹 YouTube
     type: select
-    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Microsoft.svg
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/YouTube.svg
+    proxies:
+      - 🚀 默认代理
+      - 🔯 美国故转
+      - 🔯 香港故转
+      - 🔯 日本故转
+      - 🔯 狮城故转
+      - ♻️ 美国自动
+      - ♻️ 香港自动
+      - ♻️ 日本自动
+      - ♻️ 狮城自动
+      - ♻️ 自动选择
+      - 🇭🇰 香港节点
+      - 🇯🇵 日本节点
+      - 🇸🇬 狮城节点
+      - 🇺🇲 美国节点
+      - 🌐 全部节点
+      - 直连
+  - name: 🎥 NETFLIX
+    type: select
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Netflix.svg
     proxies:
       - 🚀 默认代理
       - 🔯 美国故转
@@ -374,26 +416,6 @@ proxy-groups:
       - 🇺🇲 美国节点
       - 🌐 全部节点
       - 直连
-  - name: 🎥 NETFLIX
-    type: select
-    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Netflix.svg
-    proxies:
-      - 🚀 默认代理
-      - 🔯 美国故转
-      - 🔯 香港故转
-      - 🔯 日本故转
-      - 🔯 狮城故转
-      - ♻️ 美国自动
-      - ♻️ 香港自动
-      - ♻️ 日本自动
-      - ♻️ 狮城自动
-      - ♻️ 自动选择
-      - 🇭🇰 香港节点
-      - 🇯🇵 日本节点
-      - 🇸🇬 狮城节点
-      - 🇺🇲 美国节点
-      - 🌐 全部节点
-      - 直连
   - name: 💶 PayPal
     type: select
     icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/PayPal.svg
@@ -434,6 +456,59 @@ proxy-groups:
       - 🇺🇲 美国节点
       - 🌐 全部节点
       - 直连
+  - name: DNS主出口
+    type: select
+    proxies:
+      - 跨区故障转移
+      - ♻️ 自动选择
+      - ♻️ 香港自动
+      - ♻️ 日本自动
+      - ♻️ 狮城自动
+      - ♻️ 美国自动
+      - 🌐 全部节点
+    default-selected: 跨区故障转移
+    empty-fallback: REJECT
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Server.svg
+  - name: DNS第二出口
+    type: select
+    proxies:
+      - ♻️ 自动选择
+      - 跨区故障转移
+      - ♻️ 香港自动
+      - ♻️ 日本自动
+      - ♻️ 狮城自动
+      - ♻️ 美国自动
+      - 🌐 全部节点
+    default-selected: ♻️ 自动选择
+    empty-fallback: REJECT
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Global.svg
+  - name: 规则更新
+    type: select
+    proxies:
+      - 跨区故障转移
+      - ♻️ 自动选择
+      - ♻️ 香港自动
+      - ♻️ 日本自动
+      - ♻️ 狮城自动
+      - ♻️ 美国自动
+      - 🌐 全部节点
+    default-selected: 跨区故障转移
+    empty-fallback: REJECT
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  - name: AI应急故转
+    type: fallback
+    proxies:
+      - 🔯 美国故转
+      - 🔯 日本故转
+      - 🔯 狮城故转
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 300
+    timeout: 5000
+    lazy: true
+    max-failed-times: 3
+    empty-fallback: REJECT
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Smart.svg
   - type: select
     include-all-providers: true
     empty-fallback: REJECT
@@ -442,86 +517,6 @@ proxy-groups:
     icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
     filter: (?i)香港|港区|港服|🇭🇰|hong[ _-]?kong|(?:^|[^a-z0-9])(?:hk|hkg|hkbn)(?:$|[^a-z])
     exclude-filter: (?i)台|日|韩|新加坡|狮城|獅城|美
-  - type: select
-    include-all-providers: true
-    empty-fallback: REJECT
-    exclude-type: direct|reject
-    name: 🇯🇵 日本节点
-    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
-    filter: (?i)日本|日区|日服|东京|大阪|🇯🇵|japan|tokyo|osaka|(?:^|[^a-z0-9])(?:jp|jpn|tyo|osa|nrt|hnd|kix)(?:$|[^a-z])
-    exclude-filter: (?i)港|台|韩|新加坡|狮城|獅城|美
-  - type: select
-    include-all-providers: true
-    empty-fallback: REJECT
-    exclude-type: direct|reject
-    name: 🇸🇬 狮城节点
-    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Singapore.svg
-    filter: (?i)新加坡|狮城|獅城|坡区|🇸🇬|singapore|(?:^|[^a-z0-9])(?:sg|sgp|sin|xsp)(?:$|[^a-z])
-    exclude-filter: (?i)港|台|日|韩|美
-  - type: select
-    include-all-providers: true
-    empty-fallback: REJECT
-    exclude-type: direct|reject
-    name: 🇺🇲 美国节点
-    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg
-    filter: (?i)美国|美國|美区|美服|洛杉矶|洛杉磯|硅谷|西雅图|🇺🇸|🇺🇲|united[ _-]?states|(?:^|[^a-z0-9])(?:us|usa|lax|sjc|sfo|jfk|ord|atl|dfw|mia|sea|iad)(?:$|[^a-z])
-    exclude-filter: (?i)港|台|日|韩|新加坡|狮城|獅城
-  - type: fallback
-    include-all-providers: true
-    url: https://www.gstatic.com/generate_204
-    expected-status: 204
-    interval: 900
-    timeout: 5000
-    max-failed-times: 8
-    empty-fallback: REJECT
-    lazy: true
-    exclude-type: direct|reject
-    name: 🔯 香港故转
-    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
-    filter: (?i)香港|港区|港服|🇭🇰|hong[ _-]?kong|(?:^|[^a-z0-9])(?:hk|hkg|hkbn)(?:$|[^a-z])
-    exclude-filter: (?i)台|日|韩|新加坡|狮城|獅城|美|(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))
-  - type: fallback
-    include-all-providers: true
-    url: https://www.gstatic.com/generate_204
-    expected-status: 204
-    interval: 900
-    timeout: 5000
-    max-failed-times: 8
-    empty-fallback: REJECT
-    lazy: true
-    exclude-type: direct|reject
-    name: 🔯 日本故转
-    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
-    filter: (?i)日本|日区|日服|东京|大阪|🇯🇵|japan|tokyo|osaka|(?:^|[^a-z0-9])(?:jp|jpn|tyo|osa|nrt|hnd|kix)(?:$|[^a-z])
-    exclude-filter: (?i)港|台|韩|新加坡|狮城|獅城|美|(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))
-  - type: fallback
-    include-all-providers: true
-    url: https://www.gstatic.com/generate_204
-    expected-status: 204
-    interval: 900
-    timeout: 5000
-    max-failed-times: 8
-    empty-fallback: REJECT
-    lazy: true
-    exclude-type: direct|reject
-    name: 🔯 狮城故转
-    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Singapore.svg
-    filter: (?i)新加坡|狮城|獅城|坡区|🇸🇬|singapore|(?:^|[^a-z0-9])(?:sg|sgp|sin|xsp)(?:$|[^a-z])
-    exclude-filter: (?i)港|台|日|韩|美|(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))
-  - type: fallback
-    include-all-providers: true
-    url: https://www.gstatic.com/generate_204
-    expected-status: 204
-    interval: 900
-    timeout: 5000
-    max-failed-times: 8
-    empty-fallback: REJECT
-    lazy: true
-    exclude-type: direct|reject
-    name: 🔯 美国故转
-    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg
-    filter: (?i)美国|美國|美区|美服|洛杉矶|洛杉磯|硅谷|西雅图|🇺🇸|🇺🇲|united[ _-]?states|(?:^|[^a-z0-9])(?:us|usa|lax|sjc|sfo|jfk|ord|atl|dfw|mia|sea|iad)(?:$|[^a-z])
-    exclude-filter: (?i)港|台|日|韩|新加坡|狮城|獅城|(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))
   - type: url-test
     include-all-providers: true
     url: https://www.gstatic.com/generate_204
@@ -537,6 +532,28 @@ proxy-groups:
     icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
     filter: (?i)香港|港区|港服|🇭🇰|hong[ _-]?kong|(?:^|[^a-z0-9])(?:hk|hkg|hkbn)(?:$|[^a-z])
     exclude-filter: (?i)台|日|韩|新加坡|狮城|獅城|美|(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))
+  - type: fallback
+    include-all-providers: true
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 900
+    timeout: 5000
+    max-failed-times: 8
+    empty-fallback: REJECT
+    lazy: true
+    exclude-type: direct|reject
+    name: 🔯 香港故转
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/HongKong.svg
+    filter: (?i)香港|港区|港服|🇭🇰|hong[ _-]?kong|(?:^|[^a-z0-9])(?:hk|hkg|hkbn)(?:$|[^a-z])
+    exclude-filter: (?i)台|日|韩|新加坡|狮城|獅城|美|(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))
+  - type: select
+    include-all-providers: true
+    empty-fallback: REJECT
+    exclude-type: direct|reject
+    name: 🇯🇵 日本节点
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
+    filter: (?i)日本|日区|日服|东京|大阪|🇯🇵|japan|tokyo|osaka|(?:^|[^a-z0-9])(?:jp|jpn|tyo|osa|nrt|hnd|kix)(?:$|[^a-z])
+    exclude-filter: (?i)港|台|韩|新加坡|狮城|獅城|美
   - type: url-test
     include-all-providers: true
     url: https://www.gstatic.com/generate_204
@@ -552,6 +569,28 @@ proxy-groups:
     icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
     filter: (?i)日本|日区|日服|东京|大阪|🇯🇵|japan|tokyo|osaka|(?:^|[^a-z0-9])(?:jp|jpn|tyo|osa|nrt|hnd|kix)(?:$|[^a-z])
     exclude-filter: (?i)港|台|韩|新加坡|狮城|獅城|美|(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))
+  - type: fallback
+    include-all-providers: true
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 900
+    timeout: 5000
+    max-failed-times: 8
+    empty-fallback: REJECT
+    lazy: true
+    exclude-type: direct|reject
+    name: 🔯 日本故转
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
+    filter: (?i)日本|日区|日服|东京|大阪|🇯🇵|japan|tokyo|osaka|(?:^|[^a-z0-9])(?:jp|jpn|tyo|osa|nrt|hnd|kix)(?:$|[^a-z])
+    exclude-filter: (?i)港|台|韩|新加坡|狮城|獅城|美|(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))
+  - type: select
+    include-all-providers: true
+    empty-fallback: REJECT
+    exclude-type: direct|reject
+    name: 🇸🇬 狮城节点
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Singapore.svg
+    filter: (?i)新加坡|狮城|獅城|坡区|🇸🇬|singapore|(?:^|[^a-z0-9])(?:sg|sgp|sin|xsp)(?:$|[^a-z])
+    exclude-filter: (?i)港|台|日|韩|美
   - type: url-test
     include-all-providers: true
     url: https://www.gstatic.com/generate_204
@@ -567,6 +606,28 @@ proxy-groups:
     icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Singapore.svg
     filter: (?i)新加坡|狮城|獅城|坡区|🇸🇬|singapore|(?:^|[^a-z0-9])(?:sg|sgp|sin|xsp)(?:$|[^a-z])
     exclude-filter: (?i)港|台|日|韩|美|(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))
+  - type: fallback
+    include-all-providers: true
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 900
+    timeout: 5000
+    max-failed-times: 8
+    empty-fallback: REJECT
+    lazy: true
+    exclude-type: direct|reject
+    name: 🔯 狮城故转
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Singapore.svg
+    filter: (?i)新加坡|狮城|獅城|坡区|🇸🇬|singapore|(?:^|[^a-z0-9])(?:sg|sgp|sin|xsp)(?:$|[^a-z])
+    exclude-filter: (?i)港|台|日|韩|美|(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))
+  - type: select
+    include-all-providers: true
+    empty-fallback: REJECT
+    exclude-type: direct|reject
+    name: 🇺🇲 美国节点
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg
+    filter: (?i)美国|美國|美区|美服|洛杉矶|洛杉磯|硅谷|西雅图|🇺🇸|🇺🇲|united[ _-]?states|(?:^|[^a-z0-9])(?:us|usa|lax|sjc|sfo|jfk|ord|atl|dfw|mia|sea|iad)(?:$|[^a-z])
+    exclude-filter: (?i)港|台|日|韩|新加坡|狮城|獅城
   - type: url-test
     include-all-providers: true
     url: https://www.gstatic.com/generate_204
@@ -582,7 +643,7 @@ proxy-groups:
     icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg
     filter: (?i)美国|美國|美区|美服|洛杉矶|洛杉磯|硅谷|西雅图|🇺🇸|🇺🇲|united[ _-]?states|(?:^|[^a-z0-9])(?:us|usa|lax|sjc|sfo|jfk|ord|atl|dfw|mia|sea|iad)(?:$|[^a-z])
     exclude-filter: (?i)港|台|日|韩|新加坡|狮城|獅城|(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))
-  - type: url-test
+  - type: fallback
     include-all-providers: true
     url: https://www.gstatic.com/generate_204
     expected-status: 204
@@ -590,68 +651,12 @@ proxy-groups:
     timeout: 5000
     max-failed-times: 8
     empty-fallback: REJECT
-    tolerance: 80
     lazy: true
     exclude-type: direct|reject
-    name: ♻️ 自动选择
-    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
-    exclude-filter: (?i)直连|拒绝|(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))
-  - type: select
-    include-all-providers: true
-    empty-fallback: REJECT
-    exclude-type: direct|reject
-    name: 🌐 全部节点
-    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
-    exclude-filter: (?i)直连|拒绝
-  - name: DNS主出口
-    type: select
-    proxies:
-      - 跨区故障转移
-      - ♻️ 自动选择
-      - ♻️ 香港自动
-      - ♻️ 日本自动
-      - ♻️ 狮城自动
-      - ♻️ 美国自动
-      - 🌐 全部节点
-    default-selected: 跨区故障转移
-    empty-fallback: REJECT
-  - name: DNS第二出口
-    type: select
-    proxies:
-      - ♻️ 自动选择
-      - 跨区故障转移
-      - ♻️ 香港自动
-      - ♻️ 日本自动
-      - ♻️ 狮城自动
-      - ♻️ 美国自动
-      - 🌐 全部节点
-    default-selected: ♻️ 自动选择
-    empty-fallback: REJECT
-  - name: 规则更新
-    type: select
-    proxies:
-      - 跨区故障转移
-      - ♻️ 自动选择
-      - ♻️ 香港自动
-      - ♻️ 日本自动
-      - ♻️ 狮城自动
-      - ♻️ 美国自动
-      - 🌐 全部节点
-    default-selected: 跨区故障转移
-    empty-fallback: REJECT
-  - name: AI应急故转
-    type: fallback
-    proxies:
-      - 🔯 美国故转
-      - 🔯 日本故转
-      - 🔯 狮城故转
-    url: https://www.gstatic.com/generate_204
-    expected-status: 204
-    interval: 300
-    timeout: 5000
-    lazy: true
-    max-failed-times: 3
-    empty-fallback: REJECT
+    name: 🔯 美国故转
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg
+    filter: (?i)美国|美國|美区|美服|洛杉矶|洛杉磯|硅谷|西雅图|🇺🇸|🇺🇲|united[ _-]?states|(?:^|[^a-z0-9])(?:us|usa|lax|sjc|sfo|jfk|ord|atl|dfw|mia|sea|iad)(?:$|[^a-z])
+    exclude-filter: (?i)港|台|日|韩|新加坡|狮城|獅城|(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))
 
 rules:
   - DOMAIN-SUFFIX,capy.ai,🤖 ChatGPT

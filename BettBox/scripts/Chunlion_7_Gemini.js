@@ -1810,5 +1810,26 @@ function clientTune(config,opts) {
     }
   }
   if(doTime){config['keep-alive-idle']=300;config['keep-alive-interval']=30;}
+  // 仅调整面板展示，保留组内候选、默认出口和规则优先级。
+  const panelOrder = [
+    "默认代理", "手动选择", "跨区故障转移", "自动选择", "负载均衡",
+    "AI", "Google", "GitHub", "Microsoft", "Apple",
+    "YouTube", "Emby", "Netflix", "Spotify", "TikTok", "Streaming", "EHentai",
+    "Telegram", "Twitter", "Meta", "Line", "FCM", "VoWiFi",
+    "Steam", "Games", "PikPak", "PayPal", "Crypto", "Patreon",
+    "AdBlock", "直连", "漏网之鱼",
+    "DNS主出口", "DNS第二出口", "规则更新", "AI应急故转",
+    "香港自动", "日本自动", "日本稳定", "新加坡自动", "台湾自动", "美国自动", "美国稳定", "欧洲自动",
+    "低倍率节点", "低倍率节点-自动选择", "高倍率节点", "家宽节点", "家宽节点-自动选择", "🏠 链式家宽落地", "🚀 前置中转", "其他节点",
+  ];
+  const panelIcons = {"跨区故障转移":"Bypass","DNS主出口":"Server","DNS第二出口":"Global","规则更新":"Auto","AI应急故转":"Smart","美国稳定":"America","日本稳定":"Japan"};
+  for (const group of groups) {
+    if (!group.icon && panelIcons[group.name]) group.icon = ICON_BASE + panelIcons[group.name] + ".svg";
+  }
+  const panelRank = name => {
+    const i = panelOrder.indexOf(name);
+    return i < 0 ? panelOrder.length : i;
+  };
+  groups.sort((a, b) => panelRank(a.name) - panelRank(b.name));
   return config;
 }

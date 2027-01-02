@@ -256,48 +256,12 @@ proxy-groups:
       - 负载均衡
       - 其他节点
     icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Proxy.svg
-  - name: DNS主出口
+  - name: 手动选择
     type: select
     empty-fallback: REJECT
-    default-selected: 跨区故障转移
-    proxies:
-      - 跨区故障转移
-      - 自动选择
-      - 香港自动
-      - 日本自动
-      - 新加坡自动
-      - 台湾自动
-      - 美国稳定
-      - 欧洲自动
-      - 手动选择
-  - name: DNS第二出口
-    type: select
-    empty-fallback: REJECT
-    default-selected: 自动选择
-    proxies:
-      - 自动选择
-      - 跨区故障转移
-      - 新加坡自动
-      - 日本自动
-      - 台湾自动
-      - 美国稳定
-      - 香港自动
-      - 欧洲自动
-      - 手动选择
-  - name: 规则更新
-    type: select
-    empty-fallback: REJECT
-    default-selected: 跨区故障转移
-    proxies:
-      - 跨区故障转移
-      - 自动选择
-      - 日本自动
-      - 香港自动
-      - 美国稳定
-      - 新加坡自动
-      - 台湾自动
-      - 欧洲自动
-      - 手动选择
+    include-all-providers: true
+    exclude-type: direct|reject
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
   - name: 跨区故障转移
     url: https://www.gstatic.com/generate_204
     expected-status: 204
@@ -313,53 +277,7 @@ proxy-groups:
       - 新加坡自动
       - 台湾自动
       - 自动选择
-  - name: 美国稳定
-    hidden: false
-    url: https://www.gstatic.com/generate_204
-    expected-status: 204
-    interval: 900
-    lazy: true
-    timeout: 5000
-    max-failed-times: 8
-    empty-fallback: REJECT
-    include-all-providers: true
-    exclude-type: direct|reject
-    exclude-filter: (?i)(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))
-    type: fallback
-    filter: (?i)美国|美区|美服|洛杉矶|洛杉磯|硅谷|西雅图|美國|🇺🇸|🇺🇲|(?:^|[^a-z0-9])US(?:$|[^a-z])|\bUSA\b|United[ _-]?States|\bSJC\b|\bJFK\b|\bLAX\b|\bORD\b|\bATL\b|\bDFW\b|\bSFO\b|\bMIA\b|\bSEA\b|\bIAD\b
-  - name: 日本稳定
-    hidden: false
-    url: https://www.gstatic.com/generate_204
-    expected-status: 204
-    interval: 900
-    lazy: true
-    timeout: 5000
-    max-failed-times: 8
-    empty-fallback: REJECT
-    include-all-providers: true
-    exclude-type: direct|reject
-    exclude-filter: (?i)(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))
-    type: fallback
-    filter: (?i)日本|东京|大阪|日区|日服|🇯🇵|(?:^|[^a-z0-9])JP(?:$|[^a-z])|Japan|Tokyo|Osaka|Fukuoka|\bTYO\b|\bOSA\b|\bNRT\b|\bHND\b|\bKIX\b|\bCTS\b|\bFUK\b
-  - name: AI应急故转
-    url: https://www.gstatic.com/generate_204
-    expected-status: 204
-    interval: 300
-    lazy: true
-    timeout: 5000
-    max-failed-times: 3
-    empty-fallback: REJECT
-    type: fallback
-    proxies:
-      - 美国稳定
-      - 日本稳定
-      - 新加坡自动
-  - name: 手动选择
-    type: select
-    empty-fallback: REJECT
-    include-all-providers: true
-    exclude-type: direct|reject
-    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Static.svg
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Bypass.svg
   - name: 自动选择
     hidden: true
     url: https://www.gstatic.com/generate_204
@@ -390,65 +308,6 @@ proxy-groups:
     type: load-balance
     strategy: sticky-sessions
     icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/RoundRobin.svg
-  - name: FCM
-    type: select
-    empty-fallback: REJECT
-    proxies:
-      - 直连
-      - 默认代理
-      - 手动选择
-      - 自动选择
-      - 负载均衡
-      - 香港自动
-      - 日本自动
-      - 美国自动
-      - 新加坡自动
-      - 台湾自动
-      - 欧洲自动
-      - 低倍率节点
-      - 高倍率节点
-      - 家宽节点
-      - 其他节点
-    default-selected: 直连
-    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Fcm.svg
-  - name: YouTube
-    type: select
-    empty-fallback: REJECT
-    proxies:
-      - 默认代理
-      - 手动选择
-      - 自动选择
-      - 负载均衡
-      - 香港自动
-      - 日本自动
-      - 美国自动
-      - 新加坡自动
-      - 台湾自动
-      - 欧洲自动
-      - 低倍率节点
-      - 高倍率节点
-      - 家宽节点
-      - 其他节点
-    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/YouTube.svg
-  - name: Google
-    type: select
-    empty-fallback: REJECT
-    proxies:
-      - 默认代理
-      - 手动选择
-      - 自动选择
-      - 负载均衡
-      - 香港自动
-      - 日本自动
-      - 美国自动
-      - 新加坡自动
-      - 台湾自动
-      - 欧洲自动
-      - 低倍率节点
-      - 高倍率节点
-      - 家宽节点
-      - 其他节点
-    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Google.svg
   - name: AI
     type: select
     empty-fallback: REJECT
@@ -471,6 +330,25 @@ proxy-groups:
       - 家宽节点
       - 其他节点
     icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/OpenAI.svg
+  - name: Google
+    type: select
+    empty-fallback: REJECT
+    proxies:
+      - 默认代理
+      - 手动选择
+      - 自动选择
+      - 负载均衡
+      - 香港自动
+      - 日本自动
+      - 美国自动
+      - 新加坡自动
+      - 台湾自动
+      - 欧洲自动
+      - 低倍率节点
+      - 高倍率节点
+      - 家宽节点
+      - 其他节点
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Google.svg
   - name: GitHub
     type: select
     empty-fallback: REJECT
@@ -530,7 +408,7 @@ proxy-groups:
       - 家宽节点
       - 其他节点
     icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Apple.svg
-  - name: Telegram
+  - name: YouTube
     type: select
     empty-fallback: REJECT
     proxies:
@@ -548,8 +426,8 @@ proxy-groups:
       - 高倍率节点
       - 家宽节点
       - 其他节点
-    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Telegram.svg
-  - name: Steam
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/YouTube.svg
+  - name: Emby
     type: select
     empty-fallback: REJECT
     proxies:
@@ -568,7 +446,46 @@ proxy-groups:
       - 高倍率节点
       - 家宽节点
       - 其他节点
-    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Steam.svg
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Emby.svg
+  - name: Netflix
+    type: select
+    empty-fallback: REJECT
+    proxies:
+      - 默认代理
+      - 手动选择
+      - 自动选择
+      - 负载均衡
+      - 香港自动
+      - 日本自动
+      - 美国自动
+      - 新加坡自动
+      - 台湾自动
+      - 欧洲自动
+      - 低倍率节点
+      - 高倍率节点
+      - 家宽节点
+      - 其他节点
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Netflix.svg
+  - name: Spotify
+    type: select
+    empty-fallback: REJECT
+    proxies:
+      - 默认代理
+      - 手动选择
+      - 自动选择
+      - 负载均衡
+      - 直连
+      - 香港自动
+      - 日本自动
+      - 美国自动
+      - 新加坡自动
+      - 台湾自动
+      - 欧洲自动
+      - 低倍率节点
+      - 高倍率节点
+      - 家宽节点
+      - 其他节点
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Spotify.svg
   - name: TikTok
     type: select
     empty-fallback: REJECT
@@ -589,6 +506,63 @@ proxy-groups:
       - 其他节点
     default-selected: 日本自动
     icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/TikTok.svg
+  - name: Streaming
+    type: select
+    default-selected: 默认代理
+    proxies:
+      - 默认代理
+      - 负载均衡
+      - 家宽节点
+      - 手动选择
+      - 香港自动
+      - 日本自动
+      - 台湾自动
+      - 新加坡自动
+      - 美国自动
+      - 欧洲自动
+      - 其他节点
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/YouTube.svg
+    hidden: true
+  - name: EHentai
+    type: select
+    empty-fallback: REJECT
+    proxies:
+      - 美国自动
+      - 默认代理
+      - 手动选择
+      - 自动选择
+      - 负载均衡
+      - 直连
+      - 香港自动
+      - 日本自动
+      - 新加坡自动
+      - 台湾自动
+      - 欧洲自动
+      - 低倍率节点
+      - 高倍率节点
+      - 家宽节点
+      - 其他节点
+    default-selected: 美国自动
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/EHentai.svg
+  - name: Telegram
+    type: select
+    empty-fallback: REJECT
+    proxies:
+      - 默认代理
+      - 手动选择
+      - 自动选择
+      - 负载均衡
+      - 香港自动
+      - 日本自动
+      - 美国自动
+      - 新加坡自动
+      - 台湾自动
+      - 欧洲自动
+      - 低倍率节点
+      - 高倍率节点
+      - 家宽节点
+      - 其他节点
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Telegram.svg
   - name: Twitter
     type: select
     empty-fallback: REJECT
@@ -646,10 +620,11 @@ proxy-groups:
       - 家宽节点
       - 其他节点
     icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Line.svg
-  - name: Netflix
+  - name: FCM
     type: select
     empty-fallback: REJECT
     proxies:
+      - 直连
       - 默认代理
       - 手动选择
       - 自动选择
@@ -664,8 +639,18 @@ proxy-groups:
       - 高倍率节点
       - 家宽节点
       - 其他节点
-    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Netflix.svg
-  - name: Emby
+    default-selected: 直连
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Fcm.svg
+  - name: VoWiFi
+    type: select
+    default-selected: 欧洲自动
+    proxies:
+      - 欧洲自动
+      - 美国自动
+      - DIRECT
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Fcm.svg
+    hidden: true
+  - name: Steam
     type: select
     empty-fallback: REJECT
     proxies:
@@ -684,7 +669,25 @@ proxy-groups:
       - 高倍率节点
       - 家宽节点
       - 其他节点
-    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Emby.svg
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Steam.svg
+  - name: Games
+    type: select
+    default-selected: 默认代理
+    proxies:
+      - 默认代理
+      - 负载均衡
+      - 家宽节点
+      - 手动选择
+      - 香港自动
+      - 日本自动
+      - 台湾自动
+      - 新加坡自动
+      - 美国自动
+      - 欧洲自动
+      - 其他节点
+      - DIRECT
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Steam.svg
+    hidden: true
   - name: PikPak
     type: select
     empty-fallback: REJECT
@@ -705,47 +708,6 @@ proxy-groups:
       - 家宽节点
       - 其他节点
     icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/PikPak.svg
-  - name: Spotify
-    type: select
-    empty-fallback: REJECT
-    proxies:
-      - 默认代理
-      - 手动选择
-      - 自动选择
-      - 负载均衡
-      - 直连
-      - 香港自动
-      - 日本自动
-      - 美国自动
-      - 新加坡自动
-      - 台湾自动
-      - 欧洲自动
-      - 低倍率节点
-      - 高倍率节点
-      - 家宽节点
-      - 其他节点
-    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Spotify.svg
-  - name: Crypto
-    type: select
-    empty-fallback: REJECT
-    proxies:
-      - 日本自动
-      - 日本稳定
-      - 默认代理
-      - 手动选择
-      - 自动选择
-      - 负载均衡
-      - 香港自动
-      - 美国自动
-      - 新加坡自动
-      - 台湾自动
-      - 欧洲自动
-      - 低倍率节点
-      - 高倍率节点
-      - 家宽节点
-      - 其他节点
-    default-selected: 日本自动
-    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Bitcoin.svg
   - name: PayPal
     type: select
     empty-fallback: REJECT
@@ -767,6 +729,27 @@ proxy-groups:
       - 其他节点
     default-selected: 美国自动
     icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/PayPal.svg
+  - name: Crypto
+    type: select
+    empty-fallback: REJECT
+    proxies:
+      - 日本自动
+      - 日本稳定
+      - 默认代理
+      - 手动选择
+      - 自动选择
+      - 负载均衡
+      - 香港自动
+      - 美国自动
+      - 新加坡自动
+      - 台湾自动
+      - 欧洲自动
+      - 低倍率节点
+      - 高倍率节点
+      - 家宽节点
+      - 其他节点
+    default-selected: 日本自动
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Bitcoin.svg
   - name: Patreon
     type: select
     empty-fallback: REJECT
@@ -787,27 +770,6 @@ proxy-groups:
       - 其他节点
     default-selected: 香港自动
     icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Patreon.svg
-  - name: EHentai
-    type: select
-    empty-fallback: REJECT
-    proxies:
-      - 美国自动
-      - 默认代理
-      - 手动选择
-      - 自动选择
-      - 负载均衡
-      - 直连
-      - 香港自动
-      - 日本自动
-      - 新加坡自动
-      - 台湾自动
-      - 欧洲自动
-      - 低倍率节点
-      - 高倍率节点
-      - 家宽节点
-      - 其他节点
-    default-selected: 美国自动
-    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/EHentai.svg
   - name: AdBlock
     type: select
     empty-fallback: REJECT
@@ -816,6 +778,17 @@ proxy-groups:
       - REJECT-DROP
       - PASS
     icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/AdBlock.svg
+  - name: 直连
+    type: select
+    empty-fallback: REJECT
+    proxies:
+      - 🇨🇳 直连 | IPv4优先
+      - 🇨🇳 直连 | 双栈
+      - 🇨🇳 直连 | IPv6优先
+      - 🇨🇳 直连 | 仅IPv4
+      - 🇨🇳 直连 | 仅IPv6
+    default-selected: 🇨🇳 直连 | IPv4优先
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/China.svg
   - name: 漏网之鱼
     type: select
     empty-fallback: REJECT
@@ -836,17 +809,65 @@ proxy-groups:
       - 家宽节点
       - 其他节点
     icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Stack.svg
-  - name: 直连
+  - name: DNS主出口
     type: select
     empty-fallback: REJECT
+    default-selected: 跨区故障转移
     proxies:
-      - 🇨🇳 直连 | IPv4优先
-      - 🇨🇳 直连 | 双栈
-      - 🇨🇳 直连 | IPv6优先
-      - 🇨🇳 直连 | 仅IPv4
-      - 🇨🇳 直连 | 仅IPv6
-    default-selected: 🇨🇳 直连 | IPv4优先
-    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/China.svg
+      - 跨区故障转移
+      - 自动选择
+      - 香港自动
+      - 日本自动
+      - 新加坡自动
+      - 台湾自动
+      - 美国稳定
+      - 欧洲自动
+      - 手动选择
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Server.svg
+  - name: DNS第二出口
+    type: select
+    empty-fallback: REJECT
+    default-selected: 自动选择
+    proxies:
+      - 自动选择
+      - 跨区故障转移
+      - 新加坡自动
+      - 日本自动
+      - 台湾自动
+      - 美国稳定
+      - 香港自动
+      - 欧洲自动
+      - 手动选择
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Global.svg
+  - name: 规则更新
+    type: select
+    empty-fallback: REJECT
+    default-selected: 跨区故障转移
+    proxies:
+      - 跨区故障转移
+      - 自动选择
+      - 日本自动
+      - 香港自动
+      - 美国稳定
+      - 新加坡自动
+      - 台湾自动
+      - 欧洲自动
+      - 手动选择
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Auto.svg
+  - name: AI应急故转
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 300
+    lazy: true
+    timeout: 5000
+    max-failed-times: 3
+    empty-fallback: REJECT
+    type: fallback
+    proxies:
+      - 美国稳定
+      - 日本稳定
+      - 新加坡自动
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Smart.svg
   - name: 香港自动
     hidden: false
     url: https://www.gstatic.com/generate_204
@@ -879,7 +900,7 @@ proxy-groups:
     tolerance: 80
     filter: (?i)日本|东京|大阪|日区|日服|🇯🇵|(?:^|[^a-z0-9])JP(?:$|[^a-z])|Japan|Tokyo|Osaka|Fukuoka|\bTYO\b|\bOSA\b|\bNRT\b|\bHND\b|\bKIX\b|\bCTS\b|\bFUK\b
     icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
-  - name: 美国自动
+  - name: 日本稳定
     hidden: false
     url: https://www.gstatic.com/generate_204
     expected-status: 204
@@ -891,10 +912,9 @@ proxy-groups:
     include-all-providers: true
     exclude-type: direct|reject
     exclude-filter: (?i)(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))
-    type: url-test
-    tolerance: 80
-    filter: (?i)美国|美区|美服|洛杉矶|洛杉磯|硅谷|西雅图|美國|🇺🇸|🇺🇲|(?:^|[^a-z0-9])US(?:$|[^a-z])|\bUSA\b|United[ _-]?States|\bSJC\b|\bJFK\b|\bLAX\b|\bORD\b|\bATL\b|\bDFW\b|\bSFO\b|\bMIA\b|\bSEA\b|\bIAD\b
-    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg
+    type: fallback
+    filter: (?i)日本|东京|大阪|日区|日服|🇯🇵|(?:^|[^a-z0-9])JP(?:$|[^a-z])|Japan|Tokyo|Osaka|Fukuoka|\bTYO\b|\bOSA\b|\bNRT\b|\bHND\b|\bKIX\b|\bCTS\b|\bFUK\b
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Japan.svg
   - name: 新加坡自动
     hidden: false
     url: https://www.gstatic.com/generate_204
@@ -927,6 +947,37 @@ proxy-groups:
     tolerance: 80
     filter: (?i)台湾|台区|台灣|🇹🇼|(?:^|[^a-z0-9])TW(?:$|[^a-z])|\bTPE\b|\bTSA\b|\bKHH\b|Taiwan|Taipei|Kaohsiung
     icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Taiwan.svg
+  - name: 美国自动
+    hidden: false
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 900
+    lazy: true
+    timeout: 5000
+    max-failed-times: 8
+    empty-fallback: REJECT
+    include-all-providers: true
+    exclude-type: direct|reject
+    exclude-filter: (?i)(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))
+    type: url-test
+    tolerance: 80
+    filter: (?i)美国|美区|美服|洛杉矶|洛杉磯|硅谷|西雅图|美國|🇺🇸|🇺🇲|(?:^|[^a-z0-9])US(?:$|[^a-z])|\bUSA\b|United[ _-]?States|\bSJC\b|\bJFK\b|\bLAX\b|\bORD\b|\bATL\b|\bDFW\b|\bSFO\b|\bMIA\b|\bSEA\b|\bIAD\b
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg
+  - name: 美国稳定
+    hidden: false
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 900
+    lazy: true
+    timeout: 5000
+    max-failed-times: 8
+    empty-fallback: REJECT
+    include-all-providers: true
+    exclude-type: direct|reject
+    exclude-filter: (?i)(?:(?<![0-9.])0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)\s*(?:倍|[*×✕✖⨯⨉x](?:(?![A-Za-z0-9])|(?=VIP|IPLC|IEPL|BGP|专线)))|(?<![A-Za-z0-9.])[*×✕✖⨯⨉x]\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![A-Za-z0-9.])|(?:倍率|倍数)\s*[:：]?\s*0*(?:(?:[3-9][0-9]*|[12][0-9]+)(?:\.[0-9]+)?|2\.[0-9]*[1-9][0-9]*)(?![0-9.]))
+    type: fallback
+    filter: (?i)美国|美区|美服|洛杉矶|洛杉磯|硅谷|西雅图|美國|🇺🇸|🇺🇲|(?:^|[^a-z0-9])US(?:$|[^a-z])|\bUSA\b|United[ _-]?States|\bSJC\b|\bJFK\b|\bLAX\b|\bORD\b|\bATL\b|\bDFW\b|\bSFO\b|\bMIA\b|\bSEA\b|\bIAD\b
+    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/America.svg
   - name: 欧洲自动
     hidden: false
     url: https://www.gstatic.com/generate_204
@@ -1007,50 +1058,6 @@ proxy-groups:
     exclude-type: direct|reject
     exclude-filter: (?i)香港|港区|港服|🇭🇰|(?:^|[^a-z0-9])HK(?:$|[^a-z])|Hong[ _-]?Kong|\bHKG\b|\bHKT\b|\bHKBN\b|日本|东京|大阪|日区|日服|🇯🇵|(?:^|[^a-z0-9])JP(?:$|[^a-z])|Japan|Tokyo|Osaka|Fukuoka|\bTYO\b|\bOSA\b|\bNRT\b|\bHND\b|\bKIX\b|\bCTS\b|\bFUK\b|美国|美区|美服|洛杉矶|洛杉磯|硅谷|西雅图|美國|🇺🇸|🇺🇲|(?:^|[^a-z0-9])US(?:$|[^a-z])|\bUSA\b|United[ _-]?States|\bSJC\b|\bJFK\b|\bLAX\b|\bORD\b|\bATL\b|\bDFW\b|\bSFO\b|\bMIA\b|\bSEA\b|\bIAD\b|新加坡|狮城|獅城|🇸🇬|(?:^|[^a-z0-9])SG(?:$|[^a-z])|Singapore|\bSGP\b|\bSIN\b|\bXSP\b|台湾|台区|台灣|🇹🇼|(?:^|[^a-z0-9])TW(?:$|[^a-z])|\bTPE\b|\bTSA\b|\bKHH\b|Taiwan|Taipei|Kaohsiung|欧洲|歐洲|🇪🇺|\bEurope\b|\bEU\b|奥地利|奥地利共和国|比利时|保加利亚|克罗地亚|塞浦路斯|捷克|丹麦|爱沙尼亚|芬兰|法国|德国|希腊|匈牙利|爱尔兰|意大利|拉脱维亚|立陶宛|卢森堡|荷兰|波兰|葡萄牙|罗马尼亚|斯洛伐克|斯洛文尼亚|西班牙|瑞典|英国|London|United\s?Kingdom|England|Germany|France|Netherlands|Amsterdam|Frankfurt|Paris|\bLON\b|\bUK\b|\bGB\b|\bGBR\b|🇧🇪|🇨🇿|🇩🇰|🇫🇮|🇫🇷|🇩🇪|🇮🇪|🇮🇹|🇱🇹|🇱🇺|🇳🇱|🇵🇱|🇸🇪|🇬🇧|\bCDG\b|\bFRA\b|\bAMS\b|\bMAD\b|\bBCN\b|\bFCO\b|\bMUC\b|\bBRU\b|\bLHR\b|\bLGW\b
     icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/WorldMap.svg
-  - name: Streaming
-    type: select
-    default-selected: 默认代理
-    proxies:
-      - 默认代理
-      - 负载均衡
-      - 家宽节点
-      - 手动选择
-      - 香港自动
-      - 日本自动
-      - 台湾自动
-      - 新加坡自动
-      - 美国自动
-      - 欧洲自动
-      - 其他节点
-    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/YouTube.svg
-    hidden: true
-  - name: Games
-    type: select
-    default-selected: 默认代理
-    proxies:
-      - 默认代理
-      - 负载均衡
-      - 家宽节点
-      - 手动选择
-      - 香港自动
-      - 日本自动
-      - 台湾自动
-      - 新加坡自动
-      - 美国自动
-      - 欧洲自动
-      - 其他节点
-      - DIRECT
-    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Steam.svg
-    hidden: true
-  - name: VoWiFi
-    type: select
-    default-selected: 欧洲自动
-    proxies:
-      - 欧洲自动
-      - 美国自动
-      - DIRECT
-    icon: https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Fcm.svg
-    hidden: true
 
 rules:
   - OR,((PROCESS-NAME,tailscaled),(PROCESS-NAME,tailscaled.exe),(PROCESS-NAME,tailscale),(PROCESS-NAME,tailscale.exe),(PROCESS-NAME,tailscale-ipn.exe),(PROCESS-NAME,com.tailscale.ipn)),DIRECT
