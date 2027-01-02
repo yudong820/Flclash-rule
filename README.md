@@ -52,9 +52,9 @@ Flclash-rule/
     ├── config-rule.conf                   #   本地模板传参模块（轻量版）
     ├── Chunlion_7_Gemini.conf             #   本地模板传参模块（进阶版）
     ├── config-rule-overwrite.conf         #   现有订阅纯覆写模块（保留原有节点）
-    ├── Multi_Sub.conf                     #   补充模块：追加第 2/3 个机场订阅
+    ├── Multi_Sub.conf                     #   补充模块：追加第 2/3 个机场订阅（proxy-providers+）
     ├── Private_DoH.conf                   #   补充模块：按节点域名合并私有 DoH
-    └── Emby_Custom.conf                   #   补充模块：自定义 Emby 域名分流（+rules 前置）
+    └── Emby_Custom.conf                   #   补充模块：自定义 Emby 域名分流（仅进阶版，+rules 前置）
 ```
 
 ---
@@ -143,7 +143,8 @@ Flclash-rule/
 
 - 全部 6 份主配置及衍生样例（含脚本输出、多订阅、本地广告与模拟覆写）共 **69 项**通过 **Mihomo v1.19.36** 配置校验；
 - `FlClash/` 两份主配置及衍生样例通过 **Concord v0.1.1.3** 桌面端与 Android 端配置校验（各 **36 项**）；
-- 4 份拓展脚本完成 **264 项**单开关组合与静态/动态节点模拟测试（校验不涉及真实机场节点测速、私有 DNS 实机连通或路由器端模块命令）。
+- 4 份拓展脚本完成 **264 项**单开关组合与静态/动态节点模拟测试（校验不涉及真实机场节点测速、私有 DNS 实机连通或路由器端模块命令）；
+- `OpenClash/Multi_Sub.conf` 与 `OpenClash/Emby_Custom.conf` 完成离线 YAML 解析与合并模拟校验。
 
 ---
 
