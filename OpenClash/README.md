@@ -17,6 +17,7 @@ OpenClash **不支持 `.js` 脚本**。本目录提供专属静态 YAML 与非�
 | `config-rule-overwrite.conf` | **现有订阅纯覆写**（保留原节点，不替换配置） | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/config-rule-overwrite.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/config-rule-overwrite.conf) |
 | `Multi_Sub.conf` | 补充模块 · 追加第 2/3 个机场订阅 | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/Multi_Sub.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/Multi_Sub.conf) |
 | `Private_DoH.conf` | 补充模块 · 按节点域名合并私有 DoH | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/Private_DoH.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/Private_DoH.conf) |
+| `Emby_Custom.conf` | 补充模块 · 前置自定义 Emby 域名分流（配套 `Chunlion_7_Gemini.yaml`） | [jsDelivr 加速](https://fastly.jsdelivr.net/gh/yudong820/Flclash-rule@main/OpenClash/Emby_Custom.conf) · [GitHub Raw](https://raw.githubusercontent.com/yudong820/Flclash-rule/main/OpenClash/Emby_Custom.conf) |
 
 ### 导入方式（以下三种任选其一，应用前请先备份配置）
 
@@ -33,7 +34,8 @@ OpenClash **不支持 `.js` 脚本**。本目录提供专属静态 YAML 与非�
    - 单独加载 `config-rule-overwrite.conf` 并**仅匹配目标订阅**（无需参数）。将替换策略组和规则、合并防泄露 DNS 并保留原有节点与私有 DoH；应用前请核实最终生效配置有可用的 `proxy-server-nameserver`。
 
 ### 可选补充模块与安全提醒
-- `Multi_Sub.conf` 可选追加多订阅；`Private_DoH.conf` 可选按节点域名合并私有解析映射。填入真实参数后再启用并限定匹配同一目标配置，勿重复添加同一订阅或映射。
+- `Multi_Sub.conf` 可选追加多订阅；`Private_DoH.conf` 可选按节点域名合并私有解析映射；`Emby_Custom.conf` 可选通过 `+rules:` 前置自定义 Emby 服务器域名到 `Emby` 组（配套 `Chunlion_7_Gemini.yaml`，复用原有故障转移而不新增测速任务；若用于 `config-rule.yaml` 请将目标 `Emby` 改为 `🚀 默认代理`）。
+- 填入真实参数或域名后再启用并限定匹配同一目标配置，勿重复添加同一订阅、映射或同类旧模块。
 - 局域网监听、混合端口认证和防火墙规则请在 OpenClash 插件中核对。重启可能短暂断开连接；如遇异常，停用新增模块、切回原配置并恢复之前的插件设置即可回退。
 
 ---

@@ -53,7 +53,8 @@ Flclash-rule/
     ├── Chunlion_7_Gemini.conf             #   本地模板传参模块（进阶版）
     ├── config-rule-overwrite.conf         #   现有订阅纯覆写模块（保留原有节点）
     ├── Multi_Sub.conf                     #   补充模块：追加第 2/3 个机场订阅
-    └── Private_DoH.conf                   #   补充模块：按节点域名合并私有 DoH
+    ├── Private_DoH.conf                   #   补充模块：按节点域名合并私有 DoH
+    └── Emby_Custom.conf                   #   补充模块：自定义 Emby 域名分流（+rules 前置）
 ```
 
 ---
