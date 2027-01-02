@@ -1,7 +1,7 @@
 # OpenClash · Chunlion 7 Gemini 进阶版 · 通用模板
 # 原项目 https://github.com/yudong820/Flclash-rule  |  https://github.com/Chunlion/Clash_Rule-Set
-# 导入前填写 Provider1.url，保留外侧引号。填写后仅供自用。
-# 也可仅使用同名模块传入 SUB_URL1。保留文件名、订阅键名，只匹配本文件。
+# 使用原文件名，主 YAML 和同名主 CONF 无需填写参数。
+# 必须启用一份 Multi_Sub 模块。机场名和订阅只填在对应模块的参数栏。
 # 两个境外 DNS 出口分别选路，均可能发出请求。规则下载跟随默认代理。
 # AI 默认选择「美国故转」，按美国节点顺序回退。
 mode: rule
@@ -9,49 +9,8 @@ mixed-port: 7893
 allow-lan: true
 bind-address: '*'
 
-proxy-providers:
-  Provider1:
-    type: http
-    interval: 86400
-    proxy: DIRECT
-    health-check:
-      enable: true
-      url: https://www.gstatic.com/generate_204
-      interval: 900
-      timeout: 5000
-      lazy: true
-      expected-status: 204
-    exclude-filter: (?i)群|返利|邀请|客服|工单|官网|网站|网址|邮箱|订阅|套餐|流量|到期|过期|剩余|重置|通知|更新|作者|频道|获取|下次|版本|官址|已用|联系|贩卖|倒卖|地址|说明|教程|关注|加入|http|expire|traffic|reset|subscription|remaining|used|total|email|panel|channel|author
-    url: 'https://你的订阅链接1'
-    override: {additional-prefix: 'Provider1 '}
-  # Provider2:
-  #   type: http
-  #   interval: 86400
-  #   proxy: DIRECT
-  #   health-check:
-  #     enable: true
-  #     url: https://www.gstatic.com/generate_204
-  #     interval: 900
-  #     timeout: 5000
-  #     lazy: true
-  #     expected-status: 204
-  #   exclude-filter: (?i)群|返利|邀请|客服|工单|官网|网站|网址|邮箱|订阅|套餐|流量|到期|过期|剩余|重置|通知|更新|作者|频道|获取|下次|版本|官址|已用|联系|贩卖|倒卖|地址|说明|教程|关注|加入|http|expire|traffic|reset|subscription|remaining|used|total|email|panel|channel|author
-  #   url: 'https://你的订阅链接2'
-  #   override: {additional-prefix: 'Provider2 '}
-  # Provider3:
-  #   type: http
-  #   interval: 86400
-  #   proxy: DIRECT
-  #   health-check:
-  #     enable: true
-  #     url: https://www.gstatic.com/generate_204
-  #     interval: 900
-  #     timeout: 5000
-  #     lazy: true
-  #     expected-status: 204
-  #   exclude-filter: (?i)群|返利|邀请|客服|工单|官网|网站|网址|邮箱|订阅|套餐|流量|到期|过期|剩余|重置|通知|更新|作者|频道|获取|下次|版本|官址|已用|联系|贩卖|倒卖|地址|说明|教程|关注|加入|http|expire|traffic|reset|subscription|remaining|used|total|email|panel|channel|author
-  #   url: 'https://你的订阅链接3'
-  #   override: {additional-prefix: 'Provider3 '}
+# 提供者由 Multi_Sub.conf 完整写入，保留空映射。
+proxy-providers: {}
 
 find-process-mode: strict
 tcp-concurrent: false
@@ -178,10 +137,7 @@ dns:
     - https://223.5.5.5/dns-query
     - tls://223.6.6.6:853
     - tls://1.1.1.1:853
-  # 仅在服务商要求专属 DNS 时取消下面三行注释，并替换域名和解析地址。
-  # proxy-server-nameserver-policy:
-  #   '+.node.example.invalid':
-  #     - 'https://resolver.example.invalid/dns-query/REPLACE_ME#DIRECT'
+  # 机场私有解析通过 Private_DoH 模块参数配置，公共解析保持原样。
   proxy-server-nameserver:
     - tls://dns.alidns.com:853
     - https://doh.pub/dns-query

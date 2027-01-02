@@ -47,14 +47,23 @@ Flclash-rule/
 └── OpenClash/                             # OpenClash（OpenWrt 软路由 / 旁路由）专属目录
     ├── README.md                          #   OpenClash 导入与排障说明
     ├── config-rule.yaml                   #   OpenClash 专属静态配置（轻量版）
-    ├── Chunlion_7_Gemini.yaml             #   OpenClash 专属静态配置（进阶版）
+    ├── Chunlion_7_Gemini.yaml             #   OpenClash 专属模板配置（进阶版，提供者留空供模块传参）
     ├── my-ad.yaml                         #   可选：个人自定义本地广告规则
     ├── config-rule.conf                   #   本地模板传参模块（轻量版）
-    ├── Chunlion_7_Gemini.conf             #   本地模板传参模块（进阶版）
+    ├── Chunlion_7_Gemini.conf             #   进阶版配套主覆写（参数留空，支持直链订阅）
     ├── config-rule-overwrite.conf         #   现有订阅纯覆写模块（保留原有节点）
-    ├── Multi_Sub.conf                     #   补充模块：追加第 2/3 个机场订阅（proxy-providers+）
-    ├── Private_DoH.conf                   #   补充模块：按节点域名合并私有 DoH
-    └── Emby_Custom.conf                   #   补充模块：自定义 Emby 域名分流（仅进阶版，+rules 前置）
+    ├── Multi_Sub_7.conf                   #   参数化多订阅模块：7 机场 param 传参（proxy-providers!）
+    ├── Private_DoH_3_1_1.conf             #   参数化私有 DoH 模块：3 组节点域名 3+1+1（param 传参）
+    ├── Multi_Sub.conf                     #   本地编辑版：追加第 2/3 个机场订阅（proxy-providers+）
+    ├── Private_DoH.conf                   #   本地编辑版：按节点域名合并私有 DoH
+    ├── Emby_Custom.conf                   #   本地编辑版：自定义 Emby 域名分流（仅进阶版，+rules 前置）
+    └── Emby/                              #   参数化 Emby 分流模块（1～6 个域名，param 传参，仅进阶版）
+        ├── Emby_Custom_1.conf             #     1 个 Emby 域名
+        ├── Emby_Custom_2.conf             #     2 个 Emby 域名
+        ├── Emby_Custom_3.conf             #     3 个 Emby 域名
+        ├── Emby_Custom_4.conf             #     4 个 Emby 域名
+        ├── Emby_Custom_5.conf             #     5 个 Emby 域名
+        └── Emby_Custom.conf               #     6 个 Emby 域名
 ```
 
 ---
